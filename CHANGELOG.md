@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.12.0] — 2026-12-18
+
 ### Changed
 - **The camera bubble is now live on the page instead of being burned into the video.** It appears with the 3-2-1 countdown on the page being recorded (the shared tab; the active tab of a shared window; under screen capture, the tab you are looking at) and follows tab switches; the recording shows it exactly where the tester sees it. It can be dragged anywhere before the recording starts and while it runs, remembers its place for the next recording (`cameraBubblePosition` in local storage, saved when a drag ends) and comes back at that place after a page reload. Browser-internal pages and the recorder tab cannot host it, so it is hidden there. When the recording ends — normally, by closing the recorder tab, or by an aborted start — the bubble is removed from every tab and the camera turns off.
 - Ticking "Camera bubble" asks for the camera once on the recorder page, so the extension holds the grant and the bubble does not prompt on each site. The recorder no longer opens or composites a camera itself; only the timestamp is still drawn into the frames.
@@ -209,7 +213,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.9.1...v0.10.0
