@@ -113,7 +113,7 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 
 ![Panel podczas nagrywania — licznik czasu i numer klipu](images/recorder-recording.png)
 
-Podczas nagrania na stronach widoczne są: **żółte kręgi** przy kliknięciach (niebieskie dla prawego przycisku), **podpisy klawiszy** (np. `Ctrl + S` — zwykłe pisanie nie jest pokazywane, prywatność!) oraz **zegar** w rogu:
+Podczas nagrania na stronach widoczne są: **żółte kręgi** przy kliknięciach (niebieskie dla prawego przycisku), **podpisy klawiszy** (np. `Ctrl + S` — zwykłe pisanie nie jest pokazywane, prywatność!) oraz dymek kamerki, jeśli go włączono. Samo nagranie ma też **zegar** w rogu (wypalony w klatkach, nie rysowany na stronie):
 
 ![Strona podczas nagrywania — dymek kamerki, ripple kliknięcia i podpis klawisza](images/recording-overlay.png)
 

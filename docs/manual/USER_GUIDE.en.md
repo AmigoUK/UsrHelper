@@ -113,7 +113,7 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 
 ![Panel while recording — elapsed timer and clip number](images/recorder-recording.png)
 
-While recording, pages show: **yellow ripples** on clicks (blue for right-click), **key captions** (e.g. `Ctrl + S` — plain typing is never shown, for privacy), and a **clock** in the corner:
+While recording, pages show: **yellow ripples** on clicks (blue for right-click), **key captions** (e.g. `Ctrl + S` — plain typing is never shown, for privacy), and the camera bubble, if you turned it on. The recorded video also carries a **clock** in the corner (burned into the frames, not drawn on the page):
 
 ![A page during recording — camera bubble, click ripple and key caption](images/recording-overlay.png)
 
