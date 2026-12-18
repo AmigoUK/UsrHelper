@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Security
+- Cleared all 21 `npm audit` findings in the build toolchain (2 critical, 9 high, 10 moderate; none reached the shipped extension): `npm audit fix` moved vite to 8.4.4, vitest to 4.1.12 and other transitive packages to patched releases.
+- Raised the `adm-zip` (`^0.6.1`) and `shell-quote` (`^1.12.0`) overrides to the patched releases.
+- New override `node-html-parser` `^9.0.22`: `@preact/preset-vite`'s prerender plugin still pins 6.x, which pulls in a vulnerable `css-what`. Prerendering is not used here; drop the override once the plugin ships the newer parser.
+
+### Changed
+- Playwright 1.61 → 1.66 for the E2E suite (run `npx playwright install chromium` after `npm install`).
 
 ## [0.10.0] — 2026-07-24
 
