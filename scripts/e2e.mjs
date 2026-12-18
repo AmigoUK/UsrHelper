@@ -536,6 +536,11 @@ const setupCard = await recorder.textContent('.card');
 const micOk = (await recorder.locator('.card div[style*="height: 12px"]').count()) > 0;
 check('Mic detected with level meter (fake device)', micOk, micOk ? '' : `card says: ${setupCard.trim().slice(0, 100)}`);
 
+// Live camera bubble: it follows the tab the tester looks at (screen capture).
+await recorder.locator('label:has-text("Camera bubble") input').check();
+await recorder.waitForTimeout(800);
+const siteHasBubble = () => site.evaluate(() => !!document.getElementById('usrhelper-camera-bubble')).catch(() => false);
+
 const beforeRec = idsOf(await completedDownloads());
 await recorder.locator('button:has-text("Start recording")').click();
 // During the countdown the toolbar badge must still be empty.
@@ -547,6 +552,8 @@ await recorder.waitForSelector('button:has-text("Pause")', { timeout: 10_000 }).
 
 const recordingVisible = await recorder.locator('button:has-text("Pause")').isVisible().catch(() => false);
 check('Recording starts after countdown (timer + pause visible)', recordingVisible);
+await recorder.waitForTimeout(500);
+check('No camera bubble on the site tab while the recorder tab is active', !(await siteHasBubble()));
 
 const sampleBadgeColors = async (n, intervalMs) => {
   const out = [];
@@ -572,6 +579,15 @@ await recPopup.close();
 
 // Overlays on a normal page while recording.
 await site.bringToFront();
+const bubbleFollowed = await waitFor(siteHasBubble, 'camera bubble on the site tab', 2000);
+let camState = null;
+const camLive = await waitFor(async () => {
+  const frame = site.frames().find((f) => f.url().includes('/camera.html'));
+  camState = frame ? await frame.evaluate(() => document.getElementById('cam')?.readyState ?? -1).catch(() => null) : null;
+  return camState >= 2;
+}, 'bubble camera video', 4000);
+check('Camera bubble follows to the site tab within 2 s', bubbleFollowed);
+check('Bubble shows the live (fake) camera (video readyState >= 2)', camLive, `readyState=${camState}`);
 await site.waitForTimeout(700);
 const overlayPresent = await site.evaluate(() => !!document.getElementById('usrhelper-recording-overlay'));
 await site.mouse.click(400, 300);
@@ -653,6 +669,7 @@ if (recJson[0] && existsSync(recJson[0].filename)) {
 
 const overlayGone = await site.evaluate(() => !!document.getElementById('usrhelper-recording-overlay'));
 check('Overlays removed after recording stops', !overlayGone);
+check('Camera bubble removed from the site tab after the recording', await waitFor(async () => !(await siteHasBubble()), 'bubble removal', 3000));
 
 // ================================================================== 6. Popup
 console.log('— Popup & history —');
