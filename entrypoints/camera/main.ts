@@ -1,4 +1,5 @@
 import { loadLanguage, translate } from '@/lib/i18n';
+import { RECORDING_SESSION_KEY } from '@/lib/messages';
 
 const video = document.getElementById('cam') as HTMLVideoElement;
 const msg = document.getElementById('msg') as HTMLDivElement;
@@ -33,6 +34,16 @@ async function start(): Promise<void> {
       video: { width: 640, height: 480 },
     });
     video.srcObject = stream;
+    // When the recording ends or the bubble moves to another tab, this frame lets go of the
+    // camera even if it was not removed (e.g. a page kept its own copy of the frame).
+    chrome.storage.session.onChanged.addListener((changes) => {
+      if (!(RECORDING_SESSION_KEY in changes)) return;
+      void mayStart().then((allowed) => {
+        if (allowed) return;
+        for (const track of stream.getTracks()) track.stop();
+        video.srcObject = null;
+      });
+    });
     for (const track of stream.getVideoTracks()) {
       track.addEventListener('ended', () => {
         video.srcObject = null;

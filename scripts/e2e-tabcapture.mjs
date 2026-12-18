@@ -387,6 +387,37 @@ check(
 );
 await rogue.close().catch(() => {});
 
+// ---------------------------------- 5. A page's own copy of the frame, made during a recording, lets go at Stop
+console.log('— camera.html copy made by the page during a recording —');
+const capture5 = await openCapturePage();
+const recorder5 = await openRecorder();
+await startRecording(recorder5, capture5);
+check('Fifth run reaches REC', await waitFor(async () => (await badgeText()) === 'REC', 'REC badge (5th run)', 12_000));
+await capture5.evaluate((src) => {
+  const f = document.createElement('iframe');
+  f.id = 'page-own-camera';
+  f.setAttribute('allow', 'camera *');
+  f.src = src;
+  f.style.cssText = 'width:120px;height:120px';
+  document.body.append(f);
+}, camUrl);
+await sleep(2500);
+const copyStream = async () => {
+  for (const frame of capture5.frames()) {
+    if (!frame.url().includes('/camera.html')) continue;
+    if (!(await frame.frameElement().then((el) => el.evaluate((e) => e.id === 'page-own-camera')).catch(() => false))) continue;
+    return frame.evaluate(() => document.getElementById('cam')?.srcObject != null).catch(() => null);
+  }
+  return null;
+};
+const copyLiveDuring = await copyStream();
+await recorder5.locator('button:has-text("Stop")').click().catch(() => {});
+await recorder5.waitForSelector('text=Recording saved', { timeout: 20_000 }).catch(() => {});
+const copyOff = await waitFor(async () => (await copyStream()) === false, 'page copy released', 3000);
+check('Page-made camera.html copy is released when the recording stops', copyOff, `during=${copyLiveDuring} after=${await copyStream()}`);
+await recorder5.close().catch(() => {});
+await capture5.close().catch(() => {});
+
 // ------------------------------------------------------------------- summary
 console.log('\n================= SUMMARY =================');
 const failed = results.filter((r) => !r.ok);
