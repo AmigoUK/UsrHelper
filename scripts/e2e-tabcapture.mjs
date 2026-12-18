@@ -360,6 +360,33 @@ const bubbleGone3 = await waitFor(async () => (await tabsWithBubble()).length ==
 check('Closing the recorder tab removes the camera bubble from the captured page', bubbleGone3, (await tabsWithBubble()).join(' '));
 await capture3.close().catch(() => {});
 
+// ---------------------------------- 4. A page that embeds camera.html itself cannot turn the camera on
+console.log('— camera.html embedded by a page, no recording running —');
+const rogue = await openCapturePage();
+const camUrl = await sw.evaluate(() => `chrome-extension://${chrome.runtime.dynamicId ?? chrome.runtime.id}/camera.html`);
+await rogue.evaluate((src) => {
+  const f = document.createElement('iframe');
+  f.setAttribute('allow', 'camera *');
+  f.src = src;
+  f.style.cssText = 'width:200px;height:200px';
+  document.body.append(f);
+}, camUrl);
+await sleep(2500);
+const rogueVideo = await bubbleVideo(rogue);
+const rogueStream = await (async () => {
+  for (const frame of rogue.frames()) {
+    if (!frame.url().includes('/camera.html')) continue;
+    return frame.evaluate(() => document.getElementById('cam')?.srcObject != null).catch(() => null);
+  }
+  return null;
+})();
+check(
+  'Embedded camera.html outside a recording leaves the camera off',
+  rogueVideo !== null && rogueStream === false && rogueVideo.readyState === 0,
+  JSON.stringify({ rogueVideo, rogueStream }),
+);
+await rogue.close().catch(() => {});
+
 // ------------------------------------------------------------------- summary
 console.log('\n================= SUMMARY =================');
 const failed = results.filter((r) => !r.ok);

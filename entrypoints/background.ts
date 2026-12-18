@@ -34,10 +34,10 @@ export default defineBackground(() => {
       chrome.storage.session
         .get('recordingOverlay')
         .then(async (stored) => {
-          const session = await readSession();
-          const bubble = session?.camera === true && sender.tab?.id !== undefined && sender.tab.id === session.hostTabId;
+          const bubble = isBubbleHost(await readSession(), sender.tab?.id);
           sendResponse({ ...(stored.recordingOverlay ?? { enabled: false }), bubble });
-        });
+        })
+        .catch(() => sendResponse({ enabled: false, bubble: false }));
       return true;
     }
     if (message?.type === 'recording:begin' && sender.tab?.id !== undefined) {
@@ -48,6 +48,12 @@ export default defineBackground(() => {
     }
     if (message?.type === 'recording:countdown') {
       relayCountdown(message.n as number, message.label as string).then(() => sendResponse({ ok: true }));
+      return true;
+    }
+    if (message?.type === 'camera:mayStart') {
+      readSession()
+        .then((session) => sendResponse(isBubbleHost(session, sender.tab?.id)))
+        .catch(() => sendResponse(false));
       return true;
     }
     if (message?.type === 'camera:failed' && sender.tab?.id !== undefined) {
@@ -92,6 +98,11 @@ export default defineBackground(() => {
 async function readSession(): Promise<RecordingSession | undefined> {
   const stored = await chrome.storage.session.get(RECORDING_SESSION_KEY);
   return stored[RECORDING_SESSION_KEY] as RecordingSession | undefined;
+}
+
+/** True when this tab hosts the camera bubble of the running recording. */
+function isBubbleHost(session: RecordingSession | undefined, tabId: number | undefined): boolean {
+  return session?.camera === true && tabId !== undefined && tabId === session.hostTabId;
 }
 
 async function activeOfLastFocusedWindow() {
@@ -174,6 +185,8 @@ async function sendBubble(tabId: number, show: boolean, ensure = false): Promise
     await Promise.race([
       (async () => {
         if (ensure) await ensureContentScript(tabId);
+        // Injection can outlive the timeout: by now the recording may have ended or moved on.
+        if (show && !isBubbleHost(await readSession(), tabId)) return;
         await sendToTab(tabId, { type: 'recording:bubble', show });
       })(),
       timeout,

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - `camera.html` is a web-accessible resource with `use_dynamic_url: true`, so pages see a per-session URL rather than the fixed extension id. No new permission: the camera is opened through `getUserMedia` by that extension frame, the page it sits on cannot read the picture, and nothing leaves the machine except inside the recording the tester saves (see `PRIVACY.md` and `docs/STORE_LISTING.md`).
+- The camera frame turns the camera on only in the tab that hosts the bubble of a running recording. A page that embeds `camera.html` itself, or a bubble request that arrives after the recording has stopped, leaves the camera off. If the camera stops during a recording, the bubble says so and is removed, instead of showing a frozen picture.
 
 ## [0.11.0] — 2026-12-18
 

@@ -32,6 +32,7 @@ export type BackgroundMessage =
   | { type: 'recording:countdown'; n: number; label: string }
   | { type: 'recording:end' }
   | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' }
+  | { type: 'camera:mayStart' }
   | { type: 'camera:failed' };
 
 /** background → content script */
