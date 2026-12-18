@@ -10,6 +10,7 @@
   "popup.record.resume": "Resume",
   "popup.record.inProgress": "Recording in progress…",
   "popup.record.paused": "Recording paused",
+  "popup.record.starting": "Recording is about to start…",
   "popup.history.title": "Recent reports",
   "popup.history.empty": "No reports yet",
   "popup.history.open": "Show file",

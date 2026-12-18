@@ -242,3 +242,33 @@ label {
   margin: 0 8px;
   color: var(--border);
 }
+
+.rec-panel {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.rec-panel:has(> .rec-dot) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rec-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dc2626;
+  animation: rec-dot-pulse 1s infinite;
+}
+.rec-dot.paused {
+  background: #6b7280;
+  animation: none;
+}
+@keyframes rec-dot-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.2; }
+}

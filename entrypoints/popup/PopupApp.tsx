@@ -3,6 +3,8 @@ import { AppVersion } from '@/components/AppVersion';
 import { useT } from '@/lib/i18n';
 import type { CaptureMode } from '@/lib/messages';
 import { isRestrictedUrl, sendToBackground } from '@/lib/messages';
+import type { RecordingState } from '@/lib/recordingState';
+import { RECORDING_STATE_KEY, elapsedAt, formatElapsed } from '@/lib/recordingState';
 import { loadSettings, saveSettings } from '@/lib/storage';
 import type { Settings } from '@/lib/types';
 import { HistoryList } from './HistoryList';
@@ -11,6 +13,35 @@ export function PopupApp() {
   const { t } = useT();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [restricted, setRestricted] = useState(false);
+  const [rec, setRec] = useState<RecordingState | null>(null);
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    void chrome.storage.session
+      .get(RECORDING_STATE_KEY)
+      .then((r) => setRec((r[RECORDING_STATE_KEY] as RecordingState | undefined) ?? null));
+    const onChanged = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string,
+    ) => {
+      if (area !== 'session' || !(RECORDING_STATE_KEY in changes)) return;
+      setRec((changes[RECORDING_STATE_KEY].newValue as RecordingState | undefined) ?? null);
+    };
+    chrome.storage.onChanged.addListener(onChanged);
+    return () => chrome.storage.onChanged.removeListener(onChanged);
+  }, []);
+
+  const hasRec = rec !== null;
+  useEffect(() => {
+    if (!hasRec) return;
+    const id = setInterval(() => setTick((n) => n + 1), 500);
+    return () => clearInterval(id);
+  }, [hasRec]);
+
+  const command = async (c: 'pause' | 'resume' | 'stop') => {
+    await sendToBackground({ type: 'recording:command', command: c });
+    if (c === 'stop') window.close();
+  };
 
   useEffect(() => {
     void loadSettings().then(setSettings);
@@ -80,7 +111,32 @@ export function PopupApp() {
         <button disabled={restricted} onClick={() => capture('region')}>
           ✂ {t('popup.screenshot.region')}
         </button>
-        <button onClick={startRecording}>🎥 {t('popup.record.start')}</button>
+        {rec === null ? (
+          <button onClick={startRecording}>🎥 {t('popup.record.start')}</button>
+        ) : rec.phase === 'countdown' ? (
+          <div class="rec-panel">
+            <span class="rec-dot" />
+            <span>{t('popup.record.starting')}</span>
+          </div>
+        ) : (
+          <div class="rec-panel">
+            <div class="row">
+              <span class={`rec-dot${rec.phase === 'paused' ? ' paused' : ''}`} />
+              <span style="flex: 1;">
+                {rec.phase === 'paused' ? t('popup.record.paused') : t('popup.record.inProgress')}
+              </span>
+              <strong>{formatElapsed(elapsedAt(rec, Date.now()))}</strong>
+            </div>
+            <div class="row" style="margin-top: 6px;">
+              <button onClick={() => command(rec.phase === 'paused' ? 'resume' : 'pause')}>
+                {rec.phase === 'paused' ? t('popup.record.resume') : t('popup.record.pause')}
+              </button>
+              <button class="primary" onClick={() => command('stop')}>
+                {t('popup.record.stop')}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <HistoryList />

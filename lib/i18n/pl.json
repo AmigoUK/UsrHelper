@@ -10,6 +10,7 @@
   "popup.record.resume": "Wznów",
   "popup.record.inProgress": "Trwa nagrywanie…",
   "popup.record.paused": "Nagrywanie wstrzymane",
+  "popup.record.starting": "Nagrywanie zaraz się zacznie…",
   "popup.history.title": "Ostatnie zgłoszenia",
   "popup.history.empty": "Brak zgłoszeń",
   "popup.history.open": "Pokaż plik",
