@@ -1,7 +1,7 @@
 # Live, draggable camera bubble and a visible recording start
 
 **Date:** 2026-12-18
-**Status:** awaiting approval
+**Status:** approved
 
 Two user complaints about the screencast recorder, designed together because
 both change what the recorded page shows. They ship as two separate changes;
