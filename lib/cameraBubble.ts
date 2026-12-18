@@ -8,16 +8,27 @@ import {
 
 const BUBBLE_ID = 'usrhelper-camera-bubble';
 let resizeHandler: (() => void) | null = null;
+/** Bumped by every show and hide; a show that finds it changed after its await was superseded. */
+let generation = 0;
+
+/** Chrome 130+: the per-session id the page-facing URL of a use_dynamic_url resource uses. */
+function cameraUrl(): string {
+  const dynamicId = (chrome.runtime as unknown as { dynamicId?: string }).dynamicId;
+  return dynamicId
+    ? `chrome-extension://${dynamicId}/camera.html`
+    : chrome.runtime.getURL('/camera.html');
+}
 
 /** Shows the draggable live camera bubble (an extension iframe) on the page. Idempotent. */
 export async function showCameraBubble(): Promise<void> {
   if (document.getElementById(BUBBLE_ID)) return;
+  const mine = ++generation;
 
   const stored = (await chrome.storage.local.get(BUBBLE_POSITION_KEY).catch(() => ({})))[
     BUBBLE_POSITION_KEY as never
   ];
-  // A concurrent call may have created it while storage was read.
-  if (document.getElementById(BUBBLE_ID)) return;
+  // A hide, or a newer show, may have run while storage was read.
+  if (mine !== generation || document.getElementById(BUBBLE_ID)) return;
   let position: BubblePosition = parsePosition(stored);
 
   const wrapper = document.createElement('div');
@@ -27,7 +38,7 @@ export async function showCameraBubble(): Promise<void> {
     'box-shadow:0 2px 12px rgba(0,0,0,.35);z-index:2147483647;cursor:grab;background:#000;touch-action:none;';
 
   const frame = document.createElement('iframe');
-  frame.src = chrome.runtime.getURL('/camera.html');
+  frame.src = cameraUrl();
   // The frame is redirected to the per-session dynamic origin; a bare 'camera' delegates only to the src origin.
   frame.allow = 'camera *';
   frame.style.cssText =
@@ -88,6 +99,7 @@ export async function showCameraBubble(): Promise<void> {
 
 /** Removes the bubble; unloading the iframe turns the camera off. */
 export function hideCameraBubble(): void {
+  generation++;
   document.getElementById(BUBBLE_ID)?.remove();
   if (resizeHandler) {
     window.removeEventListener('resize', resizeHandler);
