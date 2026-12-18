@@ -6,8 +6,16 @@ import { buildMailtoUrl, buildReportBody } from '@/lib/mailto';
 import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
+import type { CaptureSurface } from '@/lib/captureTarget';
 import { ClipRecorder, composeStreams } from '@/lib/recording';
-import { formatElapsed } from '@/lib/recordingState';
+import { sendToBackground, type BackgroundMessage } from '@/lib/messages';
+import {
+  badgeFor,
+  formatElapsed,
+  RECORDING_STATE_KEY,
+  type RecordingPhase,
+  type RecordingState,
+} from '@/lib/recordingState';
 import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, getActiveProfile, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
@@ -51,6 +59,100 @@ export function RecorderApp() {
   const baseNameRef = useRef('');
   const startedAtRef = useRef('');
   const audioCtxRef = useRef<AudioContext | null>(null);
+  /** Mirrors `phase` for callbacks that outlive the render they were created in. */
+  const phaseRef = useRef<Phase>('setup');
+  const stateRef = useRef<RecordingState | null>(null);
+  const tickWorkerRef = useRef<Worker | null>(null);
+  const blinkRef = useRef({ on: true, ticks: 0 });
+  const lastPausedRef = useRef(false);
+  const tabIdRef = useRef<number | null>(null);
+  const countdownAbortedRef = useRef(false);
+  const handlersRef = useRef<{ stop: () => void; pause: () => void; resume: () => void }>({
+    stop: () => {},
+    pause: () => {},
+    resume: () => {},
+  });
+  handlersRef.current = {
+    stop: () => void stopRecording(),
+    pause: () => recorderRef.current?.pause(),
+    resume: () => recorderRef.current?.resume(),
+  };
+
+  function enterPhase(next: Phase) {
+    phaseRef.current = next;
+    setPhase(next);
+  }
+
+  function applyBadge() {
+    const { text, color } = badgeFor(stateRef.current, blinkRef.current.on);
+    void chrome.action.setBadgeText({ text }).catch(() => {});
+    if (text) void chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
+  }
+
+  /** Publish a new recording state to storage.session and refresh the badge. */
+  function publishState(next: RecordingPhase, elapsedMs: number) {
+    const tabId = tabIdRef.current;
+    if (tabId === null) return;
+    const state: RecordingState = { phase: next, elapsedMs, updatedAt: Date.now(), recorderTabId: tabId };
+    stateRef.current = state;
+    void chrome.storage.session.set({ [RECORDING_STATE_KEY]: state }).catch(() => {});
+    applyBadge();
+  }
+
+  function clearRecordingState() {
+    stateRef.current = null;
+    tickWorkerRef.current?.postMessage({ type: 'stop' });
+    tickWorkerRef.current?.terminate();
+    tickWorkerRef.current = null;
+    void chrome.storage.session.remove(RECORDING_STATE_KEY).catch(() => {});
+    void chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  }
+
+  function startBadgeClock() {
+    blinkRef.current = { on: true, ticks: 0 };
+    const worker = new Worker(chrome.runtime.getURL('/tick-worker.js'));
+    worker.onmessage = () => {
+      const blink = blinkRef.current;
+      blink.ticks++;
+      if (blink.ticks % 2 === 0) {
+        blink.on = !blink.on;
+        applyBadge();
+      }
+    };
+    worker.postMessage({ type: 'start' });
+    tickWorkerRef.current = worker;
+  }
+
+  /** After a recording ends, bring this tab and its window back to the front. */
+  async function focusSelf() {
+    try {
+      const tab = await chrome.tabs.getCurrent();
+      if (!tab?.id) return;
+      await chrome.tabs.update(tab.id, { active: true });
+      await chrome.windows.update(tab.windowId, { focused: true });
+    } catch {
+      // Focusing is a courtesy; the recording is already safe.
+    }
+  }
+
+  useEffect(() => {
+    const onMessage = (message: BackgroundMessage) => {
+      if (message?.type !== 'recording:command') return;
+      const h = handlersRef.current;
+      if (message.command === 'stop') h.stop();
+      else if (message.command === 'pause') h.pause();
+      else if (message.command === 'resume') h.resume();
+    };
+    chrome.runtime.onMessage.addListener(onMessage);
+    // The tab can be closed mid-recording; do not leave the badge or state behind.
+    const onPageHide = () => clearRecordingState();
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      chrome.runtime.onMessage.removeListener(onMessage);
+      window.removeEventListener('pagehide', onPageHide);
+      clearRecordingState();
+    };
+  }, []);
 
   useEffect(() => {
     void loadSettings().then((s) => {
@@ -119,7 +221,16 @@ export function RecorderApp() {
       return;
     }
     streamsRef.current.display = display;
-    display.getVideoTracks()[0].addEventListener('ended', () => void stopRecording());
+    const displayTrack = display.getVideoTracks()[0];
+    const surface = (displayTrack.getSettings().displaySurface ?? 'monitor') as CaptureSurface;
+    countdownAbortedRef.current = false;
+    displayTrack.addEventListener('ended', () => {
+      // Before the recorder exists there is nothing to stop: flag the countdown instead.
+      if (recorderRef.current) void stopRecording();
+      else countdownAbortedRef.current = true;
+    });
+    tabIdRef.current = (await chrome.tabs.getCurrent())?.id ?? null;
+    await sendToBackground({ type: 'recording:begin', surface, camera: false }).catch(() => {});
 
     let camera: MediaStream | undefined;
     if (cameraOn) {
@@ -132,10 +243,19 @@ export function RecorderApp() {
     }
 
     // Countdown 3-2-1 before recording starts.
-    setPhase('countdown');
-    for (let n = 3; n > 0; n--) {
+    enterPhase('countdown');
+    publishState('countdown', 0);
+    for (let n = 3; n > 0 && !countdownAbortedRef.current; n--) {
       setCountdown(n);
+      void sendToBackground({ type: 'recording:countdown', n, label: t('recorder.countdown', { n }) }).catch(() => {});
       await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!countdownAbortedRef.current) {
+      await sendToBackground({ type: 'recording:countdown', n: 0, label: '' }).catch(() => {});
+    }
+    if (countdownAbortedRef.current) {
+      await abortCountdown();
+      return;
     }
 
     const audioTracks = mic.stream?.getAudioTracks() ?? [];
@@ -179,6 +299,10 @@ export function RecorderApp() {
         setElapsed(total);
         setClipIndex(clip);
         setPaused(isPaused);
+        if (isPaused !== lastPausedRef.current) {
+          lastPausedRef.current = isPaused;
+          publishState(isPaused ? 'paused' : 'recording', total);
+        }
       },
       onLimit: () => {
         setLimitHit(true);
@@ -187,7 +311,21 @@ export function RecorderApp() {
     });
     recorderRef.current = recorder;
     recorder.start();
-    setPhase('recording');
+    lastPausedRef.current = false;
+    publishState('recording', 0);
+    startBadgeClock();
+    enterPhase('recording');
+  }
+
+  /** The shared screen ended during the countdown: drop everything and return to setup. */
+  async function abortCountdown() {
+    clearRecordingState();
+    await sendToBackground({ type: 'recording:end' }).catch(() => {});
+    streamsRef.current.display?.getTracks().forEach((tr) => tr.stop());
+    streamsRef.current.camera?.getTracks().forEach((tr) => tr.stop());
+    streamsRef.current = {};
+    enterPhase('setup');
+    void focusSelf();
   }
 
   async function saveClip(blob: Blob, index: number) {
@@ -208,12 +346,15 @@ export function RecorderApp() {
   }
 
   async function finishRecording() {
-    if (phase === 'saving' || phase === 'done') return;
-    setPhase('saving');
+    if (phaseRef.current === 'saving' || phaseRef.current === 'done') return;
+    enterPhase('saving');
+    clearRecordingState();
+    void sendToBackground({ type: 'recording:end' }).catch(() => {});
+    void focusSelf();
     // Give the last clip's save a moment to register.
     await new Promise((r) => setTimeout(r, 300));
     cleanupStreams();
-    setPhase('done');
+    enterPhase('done');
   }
 
   async function buildMetadata(files: string[]): Promise<ReportMetadata> {

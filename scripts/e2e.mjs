@@ -538,7 +538,8 @@ check('Mic detected with level meter (fake device)', micOk, micOk ? '' : `card s
 
 const beforeRec = idsOf(await completedDownloads());
 await recorder.locator('button:has-text("Start recording")').click();
-await recorder.waitForTimeout(3500); // countdown 3-2-1
+// countdown 3-2-1, plus the background's begin/relay round trips (up to ~1 s each)
+await recorder.waitForSelector('button:has-text("Pause")', { timeout: 10_000 }).catch(() => {});
 
 const recordingVisible = await recorder.locator('button:has-text("Pause")').isVisible().catch(() => false);
 check('Recording starts after countdown (timer + pause visible)', recordingVisible);

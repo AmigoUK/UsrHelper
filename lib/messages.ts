@@ -30,7 +30,8 @@ export type BackgroundMessage =
   | { type: 'recording:queryOverlay' }
   | { type: 'recording:begin'; surface: CaptureSurface; camera: boolean }
   | { type: 'recording:countdown'; n: number; label: string }
-  | { type: 'recording:end' };
+  | { type: 'recording:end' }
+  | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' };
 
 /** background → content script */
 export type ContentMessage =
