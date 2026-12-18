@@ -53,6 +53,7 @@
   "recorder.mic.none": "Nie wykryto mikrofonu — nagrywanie bez dźwięku.",
   "recorder.mic.denied": "Odmówiono dostępu do mikrofonu. Zezwól w ustawieniach witryny, aby nagrać głos.",
   "recorder.camera.label": "Dymek z kamerką",
+  "recorder.camera.denied": "Brak dostępu do kamery — kółko zapyta o zgodę na każdej stronie.",
   "recorder.countdown": "Nagrywanie za {n}…",
   "recorder.elapsed": "Czas",
   "recorder.clip": "Klip {n}",

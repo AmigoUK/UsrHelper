@@ -35,6 +35,7 @@ export function RecorderApp() {
   const [mic, setMic] = useState<MicState>({ status: 'pending' });
   const [micLevel, setMicLevel] = useState(0);
   const [cameraOn, setCameraOn] = useState(false);
+  const [cameraDenied, setCameraDenied] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [elapsed, setElapsed] = useState(0);
   const [clipIndex, setClipIndex] = useState(1);
@@ -54,7 +55,7 @@ export function RecorderApp() {
   }, []);
 
   const recorderRef = useRef<ClipRecorder | null>(null);
-  const streamsRef = useRef<{ display?: MediaStream; camera?: MediaStream; compositorStop?: () => void }>({});
+  const streamsRef = useRef<{ display?: MediaStream; compositorStop?: () => void }>({});
   const clipsRef = useRef<{ blob: Blob; index: number }[]>([]);
   const baseNameRef = useRef('');
   const startedAtRef = useRef('');
@@ -154,6 +155,27 @@ export function RecorderApp() {
     };
   }, []);
 
+  // Grant the camera to the extension origin once, so the on-page bubble does not prompt per site.
+  useEffect(() => {
+    if (!cameraOn) {
+      setCameraDenied(false);
+      return;
+    }
+    let cancelled = false;
+    navigator.mediaDevices
+      .getUserMedia({ video: true })
+      .then((stream) => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        if (!cancelled) setCameraDenied(false);
+      })
+      .catch(() => {
+        if (!cancelled) setCameraDenied(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cameraOn]);
+
   useEffect(() => {
     void loadSettings().then((s) => {
       setSettings(s);
@@ -200,7 +222,6 @@ export function RecorderApp() {
   function cleanupStreams() {
     streamsRef.current.compositorStop?.();
     streamsRef.current.display?.getTracks().forEach((t) => t.stop());
-    streamsRef.current.camera?.getTracks().forEach((t) => t.stop());
     mic.stream?.getTracks().forEach((t) => t.stop());
     void audioCtxRef.current?.close();
     audioCtxRef.current = null;
@@ -230,17 +251,7 @@ export function RecorderApp() {
       else countdownAbortedRef.current = true;
     });
     tabIdRef.current = (await chrome.tabs.getCurrent())?.id ?? null;
-    await sendToBackground({ type: 'recording:begin', surface, camera: false }).catch(() => {});
-
-    let camera: MediaStream | undefined;
-    if (cameraOn) {
-      try {
-        camera = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-        streamsRef.current.camera = camera;
-      } catch {
-        camera = undefined;
-      }
-    }
+    await sendToBackground({ type: 'recording:begin', surface, camera: cameraOn }).catch(() => {});
 
     // Countdown 3-2-1 before recording starts.
     enterPhase('countdown');
@@ -271,9 +282,8 @@ export function RecorderApp() {
     }
     const audioTracks = mic.stream?.getAudioTracks() ?? [];
     let recordedStream: MediaStream;
-    if (camera || settings.showTimestampOverlay) {
+    if (settings.showTimestampOverlay) {
       const composed = composeStreams(display, audioTracks, {
-        cameraStream: camera,
         timestamp: settings.showTimestampOverlay,
       });
       recordedStream = composed.stream;
@@ -341,7 +351,6 @@ export function RecorderApp() {
     void chrome.runtime.sendMessage({ type: 'recording:setOverlays', enabled: false }).catch(() => {});
     await sendToBackground({ type: 'recording:end' }).catch(() => {});
     streamsRef.current.display?.getTracks().forEach((tr) => tr.stop());
-    streamsRef.current.camera?.getTracks().forEach((tr) => tr.stop());
     streamsRef.current = {};
     enterPhase('setup');
     void focusSelf();
@@ -459,6 +468,7 @@ export function RecorderApp() {
             <input type="checkbox" checked={cameraOn} onChange={(e) => setCameraOn(e.currentTarget.checked)} />
             {t('recorder.camera.label')}
           </label>
+          {cameraOn && cameraDenied && <div class="hint">{t('recorder.camera.denied')}</div>}
 
           {profile && (
             <div class="hint" style="margin-top: 8px;">

@@ -1,6 +1,6 @@
 /**
  * Compositing worker: draws each display VideoFrame onto an OffscreenCanvas,
- * overlays the camera bubble and timestamp, and emits composed frames.
+ * overlays the timestamp, and emits composed frames.
  * Runs in a worker because the recorder tab is usually hidden while the user
  * demos their app — page rAF/timers are throttled there, workers are not.
  */
@@ -8,12 +8,10 @@
 interface InitMessage {
   readable: ReadableStream<VideoFrame>;
   writable: WritableStream<VideoFrame>;
-  cameraReadable?: ReadableStream<VideoFrame>;
   timestamp: boolean;
 }
 
 let stopped = false;
-let latestCamera: VideoFrame | null = null;
 
 export default defineUnlistedScript(() => {
   self.addEventListener('message', (event) => {
@@ -26,9 +24,7 @@ export default defineUnlistedScript(() => {
   });
 });
 
-async function run({ readable, writable, cameraReadable, timestamp }: InitMessage): Promise<void> {
-  if (cameraReadable) void pumpCamera(cameraReadable);
-
+async function run({ readable, writable, timestamp }: InitMessage): Promise<void> {
   const reader = readable.getReader();
   const writer = writable.getWriter();
   let canvas: OffscreenCanvas | null = null;
@@ -48,7 +44,6 @@ async function run({ readable, writable, cameraReadable, timestamp }: InitMessag
       ctx = canvas.getContext('2d');
     }
     ctx!.drawImage(frame, 0, 0, w, h);
-    drawCameraBubble(ctx!, w, h);
     if (timestamp) drawClock(ctx!, w, h);
 
     const out = new VideoFrame(canvas, { timestamp: frame.timestamp });
@@ -66,52 +61,6 @@ async function run({ readable, writable, cameraReadable, timestamp }: InitMessag
   } catch {
     // Generator already stopped.
   }
-  latestCamera?.close();
-  latestCamera = null;
-}
-
-async function pumpCamera(readable: ReadableStream<VideoFrame>): Promise<void> {
-  const reader = readable.getReader();
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done || !value) break;
-    if (stopped) {
-      value.close();
-      break;
-    }
-    latestCamera?.close();
-    latestCamera = value;
-  }
-}
-
-function drawCameraBubble(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number): void {
-  const cam = latestCamera;
-  if (!cam) return;
-  const r = Math.round(Math.min(w, h) * 0.11);
-  const cx = r + Math.round(w * 0.02);
-  const cy = h - r - Math.round(h * 0.03);
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.clip();
-  const side = Math.min(cam.displayWidth, cam.displayHeight);
-  ctx.drawImage(
-    cam,
-    (cam.displayWidth - side) / 2,
-    (cam.displayHeight - side) / 2,
-    side,
-    side,
-    cx - r,
-    cy - r,
-    r * 2,
-    r * 2,
-  );
-  ctx.restore();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.lineWidth = Math.max(3, r / 18);
-  ctx.strokeStyle = '#ffffff';
-  ctx.stroke();
 }
 
 function drawClock(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number): void {

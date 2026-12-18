@@ -53,6 +53,7 @@
   "recorder.mic.none": "No microphone detected — recording without audio.",
   "recorder.mic.denied": "Microphone access denied. Allow it in the site settings to record voice.",
   "recorder.camera.label": "Camera bubble",
+  "recorder.camera.denied": "Camera access denied — the bubble will ask on each page instead.",
   "recorder.countdown": "Recording starts in {n}…",
   "recorder.elapsed": "Elapsed",
   "recorder.clip": "Clip {n}",

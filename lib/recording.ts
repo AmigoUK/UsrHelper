@@ -121,12 +121,11 @@ export class ClipRecorder {
 }
 
 export interface CompositeOptions {
-  cameraStream?: MediaStream;
   timestamp: boolean;
 }
 
 /**
- * Composes the display stream with an optional camera bubble and timestamp,
+ * Composes the display stream with an optional timestamp,
  * mixed with the given audio tracks. Compositing runs in a Web Worker via
  * MediaStreamTrackProcessor/Generator so it keeps producing frames while the
  * recorder tab is hidden (page rAF/timers are throttled in hidden tabs, which
@@ -136,7 +135,7 @@ export interface CompositeOptions {
 export function composeStreams(
   displayStream: MediaStream,
   audioTracks: MediaStreamTrack[],
-  { cameraStream, timestamp }: CompositeOptions,
+  { timestamp }: CompositeOptions,
 ): { stream: MediaStream; stop: () => void; composited: boolean } {
   const displayTrack = displayStream.getVideoTracks()[0];
   if (
@@ -154,19 +153,10 @@ export function composeStreams(
   const generator = new MediaStreamTrackGenerator({ kind: 'video' });
   const worker = new Worker(chrome.runtime.getURL('/compositor-worker.js'));
 
-  const transfers: Transferable[] = [processor.readable, generator.writable];
-  let cameraReadable: ReadableStream<VideoFrame> | undefined;
-  if (cameraStream) {
-    const cameraProcessor = new MediaStreamTrackProcessor({
-      track: cameraStream.getVideoTracks()[0],
-    });
-    cameraReadable = cameraProcessor.readable;
-    transfers.push(cameraReadable);
-  }
-  worker.postMessage(
-    { readable: processor.readable, writable: generator.writable, cameraReadable, timestamp },
-    transfers,
-  );
+  worker.postMessage({ readable: processor.readable, writable: generator.writable, timestamp }, [
+    processor.readable,
+    generator.writable,
+  ]);
 
   return {
     stream: new MediaStream([generator, ...audioTracks]),
