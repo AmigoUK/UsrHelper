@@ -1,6 +1,6 @@
 import { putCapture } from '@/lib/captureStore';
 import type { CaptureSurface } from '@/lib/captureTarget';
-import { targetFromActive } from '@/lib/captureTarget';
+import { hostTabFor, targetFromActive } from '@/lib/captureTarget';
 import type { CaptureMode, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
 import type { RecordingSession } from '@/lib/messages';
 import { isRestrictedUrl, RECORDING_SESSION_KEY, sendToTab } from '@/lib/messages';
@@ -33,7 +33,11 @@ export default defineBackground(() => {
     if (message?.type === 'recording:queryOverlay') {
       chrome.storage.session
         .get('recordingOverlay')
-        .then((stored) => sendResponse(stored.recordingOverlay ?? { enabled: false }));
+        .then(async (stored) => {
+          const session = await readSession();
+          const bubble = session?.camera === true && sender.tab?.id !== undefined && sender.tab.id === session.hostTabId;
+          sendResponse({ ...(stored.recordingOverlay ?? { enabled: false }), bubble });
+        });
       return true;
     }
     if (message?.type === 'recording:begin' && sender.tab?.id !== undefined) {
@@ -46,10 +50,32 @@ export default defineBackground(() => {
       relayCountdown(message.n as number, message.label as string).then(() => sendResponse({ ok: true }));
       return true;
     }
+    if (message?.type === 'camera:failed' && sender.tab?.id !== undefined) {
+      void sendBubble(sender.tab.id, false);
+      sendResponse({ ok: true });
+      return;
+    }
     if (message?.type === 'recording:end') {
       endRecording().then(() => sendResponse({ ok: true }));
       return true;
     }
+  });
+
+  chrome.tabs.onActivated.addListener((info) => {
+    enqueueFollow(async () => {
+      const tab = await chrome.tabs.get(info.tabId).catch(() => null);
+      if (!tab) return;
+      await follow({ tabId: info.tabId, windowId: info.windowId, url: tab.url });
+    });
+  });
+
+  chrome.windows.onFocusChanged.addListener((windowId) => {
+    enqueueFollow(async () => {
+      if (windowId === chrome.windows.WINDOW_ID_NONE) return follow(null);
+      const [tab] = await chrome.tabs.query({ active: true, windowId });
+      if (tab?.id === undefined) return;
+      await follow({ tabId: tab.id, windowId: tab.windowId, url: tab.url });
+    });
   });
 
   chrome.tabs.onRemoved.addListener((tabId) => {
@@ -102,8 +128,56 @@ async function beginRecording(
   const hostTabId = target.tabId ?? null;
   const session: RecordingSession = { target, camera, recorderTabId, hostTabId };
   await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: session });
-  if (hostTabId !== null) await ensureContentScript(hostTabId).catch(() => {});
+  if (hostTabId !== null) {
+    await ensureContentScript(hostTabId).catch(() => {});
+    if (camera) await sendBubble(hostTabId, true);
+  }
   return hostTabId;
+}
+
+let followChain: Promise<void> = Promise.resolve();
+
+/** Runs follow handlers one after another so session reads and writes cannot interleave. */
+function enqueueFollow(job: () => Promise<void>): void {
+  followChain = followChain.then(job).catch(() => {});
+}
+
+/** Moves the camera bubble to the tab the tester is now looking at. */
+async function follow(active: { tabId: number; windowId: number; url?: string } | null): Promise<void> {
+  const session = await readSession();
+  if (!session || session.camera !== true) return;
+  const next = hostTabFor(session.target, active, session.recorderTabId);
+  if (next === 'keep' || next === session.hostTabId) return;
+  const previous = session.hostTabId;
+  if (previous !== null) await sendBubble(previous, false);
+  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...session, hostTabId: next } });
+  if (next !== null) await sendBubble(next, true, true);
+}
+
+/** Shows or hides the bubble on one tab; bounded so a frozen tab cannot stall callers. */
+async function sendBubble(tabId: number, show: boolean, ensure = false): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, RELAY_TIMEOUT_MS);
+  });
+  try {
+    await Promise.race([
+      (async () => {
+        if (ensure) await ensureContentScript(tabId);
+        await sendToTab(tabId, { type: 'recording:bubble', show });
+      })(),
+      timeout,
+    ]);
+  } catch {
+    // tab gone or unreachable
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function hideBubbleEverywhere(): Promise<void> {
+  const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  await Promise.allSettled(tabs.map((tab) => (tab.id !== undefined ? sendBubble(tab.id, false) : undefined)));
 }
 
 const RELAY_TIMEOUT_MS = 1000;
@@ -134,6 +208,7 @@ async function endRecording(): Promise<void> {
   await chrome.storage.session.remove(RECORDING_SESSION_KEY);
   await chrome.action.setBadgeText({ text: '' });
   if (session?.hostTabId != null) await sendCountdown(session.hostTabId, 0, ''); // best effort
+  if (session?.camera === true) await hideBubbleEverywhere().catch(() => {});
 }
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
