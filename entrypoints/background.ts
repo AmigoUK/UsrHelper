@@ -106,20 +106,34 @@ async function beginRecording(
   return hostTabId;
 }
 
-async function relayCountdown(n: number, label: string): Promise<void> {
-  const session = await readSession();
-  if (session?.hostTabId == null) return;
+const RELAY_TIMEOUT_MS = 1000;
+
+/** Sends the countdown to the host tab; a hidden or frozen tab must not stall the caller. */
+async function sendCountdown(hostTabId: number, n: number, label: string): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, RELAY_TIMEOUT_MS);
+  });
   try {
-    await sendToTab(session.hostTabId, { type: 'recording:countdown', n, label });
+    await Promise.race([sendToTab(hostTabId, { type: 'recording:countdown', n, label }), timeout]);
   } catch {
     // host tab gone or unreachable: the recorder carries on without it
+  } finally {
+    clearTimeout(timer);
   }
 }
 
+async function relayCountdown(n: number, label: string): Promise<void> {
+  const session = await readSession();
+  if (session?.hostTabId == null) return;
+  await sendCountdown(session.hostTabId, n, label);
+}
+
 async function endRecording(): Promise<void> {
-  await relayCountdown(0, '');
+  const session = await readSession();
   await chrome.storage.session.remove(RECORDING_SESSION_KEY);
   await chrome.action.setBadgeText({ text: '' });
+  if (session?.hostTabId != null) await sendCountdown(session.hostTabId, 0, ''); // best effort
 }
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
