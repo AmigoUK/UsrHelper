@@ -140,5 +140,6 @@
   "options.profiles.importConfirm": "Add and select this profile",
   "options.profiles.error.notJson": "That file is not JSON.",
   "options.profiles.error.notProfile": "That file is not a UsrHelper profile.",
-  "options.profiles.error.unsupportedVersion": "That file was made by a newer version of UsrHelper. Update the extension and try again."
+  "options.profiles.error.unsupportedVersion": "That file was made by a newer version of UsrHelper. Update the extension and try again.",
+  "camera.unavailable": "Camera unavailable on this page"
 }

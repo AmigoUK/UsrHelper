@@ -31,7 +31,8 @@ export type BackgroundMessage =
   | { type: 'recording:begin'; surface: CaptureSurface; camera: boolean }
   | { type: 'recording:countdown'; n: number; label: string }
   | { type: 'recording:end' }
-  | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' };
+  | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' }
+  | { type: 'camera:failed' };
 
 /** background → content script */
 export type ContentMessage =
@@ -42,7 +43,8 @@ export type ContentMessage =
   | { type: 'page:restore' }
   | { type: 'context:collect' }
   | { type: 'recording:overlay'; enabled: boolean; options?: OverlayOptions }
-  | { type: 'recording:countdown'; n: number; label: string };
+  | { type: 'recording:countdown'; n: number; label: string }
+  | { type: 'recording:bubble'; show: boolean };
 
 /** Key in chrome.storage.session. */
 export const RECORDING_SESSION_KEY = 'recordingSession';

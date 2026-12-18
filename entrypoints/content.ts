@@ -1,4 +1,5 @@
 import type { ContentMessage, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
+import { hideCameraBubble, showCameraBubble } from '@/lib/cameraBubble';
 import { hideCountdown, showCountdown } from '@/lib/countdownOverlay';
 import { startRecordingOverlay, stopRecordingOverlay } from '@/lib/recordingOverlay';
 import type { ClickPathEntry, ConsoleErrorEntry } from '@/lib/types';
@@ -102,6 +103,12 @@ export default defineContentScript({
           sendResponse({ ok: true });
           break;
         }
+        case 'recording:bubble': {
+          if (message.show) void showCameraBubble();
+          else hideCameraBubble();
+          sendResponse({ ok: true });
+          break;
+        }
         case 'recording:countdown': {
           if (message.n > 0) {
             showCountdown(message.n, message.label);
@@ -119,10 +126,11 @@ export default defineContentScript({
     // overlays should be active.
     void chrome.runtime
       .sendMessage({ type: 'recording:queryOverlay' })
-      .then((state: { enabled: boolean; options?: OverlayOptions } | undefined) => {
+      .then((state: { enabled: boolean; options?: OverlayOptions; bubble?: boolean } | undefined) => {
         if (state?.enabled) {
           startRecordingOverlay(state.options ?? { ripples: true, keystrokes: true, timestamp: true });
         }
+        if (state?.bubble) void showCameraBubble();
       })
       .catch(() => {});
   },
