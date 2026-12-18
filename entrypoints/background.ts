@@ -127,7 +127,7 @@ async function beginRecording(
   const target = targetFromActive(surface, active, recorderTabId);
   const hostTabId = target.tabId ?? null;
   const session: RecordingSession = { target, camera, recorderTabId, hostTabId };
-  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: session });
+  await serialized(() => chrome.storage.session.set({ [RECORDING_SESSION_KEY]: session }));
   if (hostTabId !== null) {
     await ensureContentScript(hostTabId).catch(() => {});
     if (camera) await sendBubble(hostTabId, true);
@@ -139,7 +139,14 @@ let followChain: Promise<void> = Promise.resolve();
 
 /** Runs follow handlers one after another so session reads and writes cannot interleave. */
 function enqueueFollow(job: () => Promise<void>): void {
-  followChain = followChain.then(job).catch(() => {});
+  void serialized(job).catch(() => {});
+}
+
+/** Queues a job on the shared chain and resolves with its result. */
+function serialized<T>(job: () => Promise<T>): Promise<T> {
+  const run = followChain.then(job);
+  followChain = run.then(() => {}, () => {});
+  return run;
 }
 
 /** Moves the camera bubble to the tab the tester is now looking at. */
@@ -150,7 +157,10 @@ async function follow(active: { tabId: number; windowId: number; url?: string } 
   if (next === 'keep' || next === session.hostTabId) return;
   const previous = session.hostTabId;
   if (previous !== null) await sendBubble(previous, false);
-  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...session, hostTabId: next } });
+  // The hide above can take a while; the session may have ended or been replaced meanwhile.
+  const current = await readSession();
+  if (!current || current.camera !== true || current.recorderTabId !== session.recorderTabId) return;
+  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...current, hostTabId: next } });
   if (next !== null) await sendBubble(next, true, true);
 }
 
@@ -204,8 +214,11 @@ async function relayCountdown(n: number, label: string): Promise<void> {
 }
 
 async function endRecording(): Promise<void> {
-  const session = await readSession();
-  await chrome.storage.session.remove(RECORDING_SESSION_KEY);
+  const session = await serialized(async () => {
+    const stored = await readSession();
+    await chrome.storage.session.remove(RECORDING_SESSION_KEY);
+    return stored;
+  });
   await chrome.action.setBadgeText({ text: '' });
   if (session?.hostTabId != null) await sendCountdown(session.hostTabId, 0, ''); // best effort
   if (session?.camera === true) await hideBubbleEverywhere().catch(() => {});
