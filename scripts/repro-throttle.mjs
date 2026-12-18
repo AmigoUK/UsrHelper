@@ -89,7 +89,30 @@ await recorder.waitForTimeout(3500);
 const other = await context.newPage();
 await other.goto('about:blank');
 await other.bringToFront();
-await other.waitForTimeout(12000);
+const badgeMinutes = Number(process.env.BADGE_MINUTES ?? 0);
+if (badgeMinutes > 0) {
+  // Blink check: sample the REC badge colour every 5 s while the recorder is
+  // hidden (intensive timer throttling starts after 5 min hidden).
+  const samples = [];
+  const end = Date.now() + badgeMinutes * 60_000;
+  while (Date.now() < end) {
+    const color = JSON.stringify(await sw.evaluate(() => chrome.action.getBadgeBackgroundColor({})));
+    const text = await sw.evaluate(() => chrome.action.getBadgeText({}));
+    samples.push(`${text}:${color}`);
+    await other.waitForTimeout(5000);
+  }
+  let longest = 1;
+  let run = 1;
+  for (let i = 1; i < samples.length; i++) {
+    run = samples[i] === samples[i - 1] ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  }
+  console.log(`RESULT: badge samples=${samples.length} distinct=${new Set(samples).size} longest identical run=${longest}`);
+  console.log(`RESULT: badge sequence=${samples.map((x) => ({ 220: 'R', 127: 'D', 107: 'G' })[x.match(/\[(\d+)/)?.[1]] ?? '?').join('')}`);
+  console.log(`RESULT: badge blink ${longest <= 2 ? 'PASS' : 'FAIL'} (pass = no identical run longer than 2 samples)`);
+} else {
+  await other.waitForTimeout(12000);
+}
 
 await recorder.bringToFront();
 await recorder.locator('button:has-text("Stop")').click();

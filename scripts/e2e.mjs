@@ -538,11 +538,37 @@ check('Mic detected with level meter (fake device)', micOk, micOk ? '' : `card s
 
 const beforeRec = idsOf(await completedDownloads());
 await recorder.locator('button:has-text("Start recording")').click();
+// During the countdown the toolbar badge must still be empty.
+await recorder.waitForTimeout(400);
+const badgeDuringCountdown = await sw.evaluate(() => chrome.action.getBadgeText({}));
+check('Badge is empty during the countdown', badgeDuringCountdown === '', JSON.stringify(badgeDuringCountdown));
 // countdown 3-2-1, plus the background's begin/relay round trips (up to ~1 s each)
 await recorder.waitForSelector('button:has-text("Pause")', { timeout: 10_000 }).catch(() => {});
 
 const recordingVisible = await recorder.locator('button:has-text("Pause")').isVisible().catch(() => false);
 check('Recording starts after countdown (timer + pause visible)', recordingVisible);
+
+const sampleBadgeColors = async (n, intervalMs) => {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    out.push(JSON.stringify(await sw.evaluate(() => chrome.action.getBadgeBackgroundColor({}))));
+    if (i < n - 1) await new Promise((r) => setTimeout(r, intervalMs));
+  }
+  return out;
+};
+const badgeRec = await sw.evaluate(() => chrome.action.getBadgeText({}));
+check('Badge shows REC while recording', badgeRec === 'REC', JSON.stringify(badgeRec));
+const blinkColors = await sampleBadgeColors(6, 500);
+check('REC badge blinks (>=2 distinct colours in 3 s)', new Set(blinkColors).size >= 2, [...new Set(blinkColors)].join(' '));
+
+// The popup, opened as an extension tab, must show the running recording.
+const recPopup = await context.newPage();
+await recPopup.goto(extUrl('popup.html'));
+await recPopup.waitForTimeout(800);
+const popupRecText = await recPopup.textContent('body');
+check('Popup shows "Recording in progress…" with a Stop recording button', popupRecText.includes('Recording in progress…') && (await recPopup.locator('button:has-text("Stop recording")').count()) > 0);
+check('Popup hides "Record screencast" while recording', (await recPopup.locator('button:has-text("Record screencast")').count()) === 0);
+await recPopup.close();
 
 // Overlays on a normal page while recording.
 await site.bringToFront();
@@ -566,13 +592,20 @@ await recorder.bringToFront();
 await recorder.locator('button:has-text("Pause")').click();
 await recorder.waitForTimeout(1500);
 const pausedLabel = await recorder.locator('button:has-text("Resume")').isVisible();
+const pausedColors = await sampleBadgeColors(3, 750);
+check('Badge is steady grey while paused', new Set(pausedColors).size === 1 && pausedColors[0] === JSON.stringify([107, 114, 128, 255]), pausedColors.join(' '));
 await recorder.locator('button:has-text("Resume")').click();
 check('Pause/resume works', pausedLabel);
+const resumedColors = await sampleBadgeColors(6, 500);
+check('Badge blinks again after resume', new Set(resumedColors).size >= 2, [...new Set(resumedColors)].join(' '));
 
 console.log('  … recording 75 s to cross the 1-min clip boundary …');
 await recorder.waitForTimeout(75000);
 await recorder.locator('button:has-text("Stop")').click();
 await recorder.waitForSelector('text=Recording saved', { timeout: 20000 });
+const badgeAfter = await sw.evaluate(() => chrome.action.getBadgeText({}));
+const stateAfter = await sw.evaluate(() => chrome.storage.session.get('recordingState'));
+check('Badge cleared and recordingState removed after stop', badgeAfter === '' && !stateAfter.recordingState, `badge=${JSON.stringify(badgeAfter)} state=${JSON.stringify(stateAfter)}`);
 
 const recFiles = await waitNewDownloads(beforeRec, 2, 20000);
 const clips = recFiles.filter((d) => d.mime === 'video/webm' || d.filename.endsWith('.webm'));
