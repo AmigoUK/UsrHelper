@@ -105,7 +105,7 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 1. **Sprawdź mikrofon** — zielony pasek porusza się, gdy mówisz. Brak paska = brak dźwięku na nagraniu.
 2. Opcjonalnie włącz **dymek z kamerką** (Twój obraz w kółku, styl Loom).
 3. Kliknij **Rozpocznij nagrywanie** i w oknie Chrome wybierz, co udostępniasz: **karta / okno / cały ekran**.
-4. **Odliczanie 3-2-1** pojawia się na nagrywanej stronie (nie w panelu nagrywania) i nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
+4. **Odliczanie 3-2-1** widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
 
 ![Panel podczas nagrywania — licznik czasu i numer klipu](images/recorder-recording.png)
 
@@ -113,7 +113,7 @@ Podczas nagrania na stronach widoczne są: **żółte kręgi** przy kliknięciac
 
 ![Strona podczas nagrywania — ripple kliknięcia i podpis klawisza](images/recording-overlay.png)
 
-Podczas nagrywania ikona wtyczki na pasku narzędzi pokazuje migającą czerwoną plakietkę **REC** (szarą i stałą podczas pauzy). Kliknij ikonę, aby zobaczyć upływający czas oraz **wstrzymać / wznowić** albo **zatrzymać nagrywanie** prosto z popupu — nie musisz wracać do karty nagrywania; po zakończeniu karta nagrywania wraca na wierzch. **Pauza / Wznów** zatrzymuje zegar i nagranie. **⏹ Zatrzymaj i zapisz** kończy sesję. Nagranie dzieli się automatycznie na **samodzielne klipy** (domyślnie po 5 minut, limit całości 30 minut — konfigurowalne w profilu). Każdy klip to osobny plik `.webm` (`…_part-01.webm`, `…_part-02.webm`).
+Podczas nagrywania ikona wtyczki na pasku narzędzi pokazuje migającą czerwoną plakietkę **REC** (szarą i stałą podczas pauzy). Kliknij ikonę, aby zobaczyć upływający czas oraz **wstrzymać / wznowić** (zatrzymuje zegar i nagranie) albo **zatrzymać nagrywanie** prosto z popupu — nie musisz wracać do karty nagrywania; po zakończeniu karta nagrywania wraca na wierzch. **⏹ Zatrzymaj i zapisz** kończy sesję. Nagranie dzieli się automatycznie na **samodzielne klipy** (domyślnie po 5 minut, limit całości 30 minut — konfigurowalne w profilu). Każdy klip to osobny plik `.webm` (`…_part-01.webm`, `…_part-02.webm`).
 
 ![Panel po nagraniu — lista klipów i opis](images/recorder-done.png)
 

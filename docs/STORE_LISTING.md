@@ -11,9 +11,9 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 | Permission | Justification |
 |---|---|
 | `activeTab` | Capture the tab the user is looking at when they click a capture button. |
-| `tabs` | Read the active tab's URL/title to include in the report metadata and detect pages that cannot be captured (`chrome://`). |
+| `tabs` | Read the active tab's URL/title to include in the report metadata and detect pages that cannot be captured (`chrome://`). Also used to find the tab being recorded (to show the 3-2-1 countdown there) and to bring the recorder tab back to the front when a recording ends. |
 | `downloads` | Save screenshots, recordings, and report `.json` files into the user-chosen subfolder of Downloads. |
-| `storage` | Store user settings, project profiles, and local report history. |
+| `storage` | Store user settings, project profiles, and local report history. Also holds a transient recording state in `chrome.storage.session` (cleared when the recording ends). |
 | `scripting` | Inject the capture helper into already-open tabs right after install/update (the registered content script only loads on new navigations). |
 | `<all_urls>` (host) | Required for capabilities that must exist **before or across** user actions and therefore cannot be granted per-click via `activeTab`: (1) the click-path buffer and error context are collected in the seconds *before* the user decides to capture — on-demand injection would arrive too late to have seen them; (2) during a screencast, click ripples and keystroke captions must follow the user across every tab they switch to; (3) the region-selection overlay and full-page scroll capture must work on whatever site the customer is testing, which cannot be known in advance. All processing is local; nothing is transmitted (see privacy policy). |
 
