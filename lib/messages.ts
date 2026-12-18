@@ -1,3 +1,4 @@
+import type { CaptureSurface, CaptureTarget } from './captureTarget';
 import type { ClickPathEntry, ConsoleErrorEntry } from './types';
 
 export type CaptureMode = 'visible' | 'fullpage' | 'region';
@@ -26,7 +27,10 @@ export interface OverlayOptions {
 export type BackgroundMessage =
   | { type: 'capture'; mode: CaptureMode }
   | { type: 'recording:setOverlays'; enabled: boolean; options?: OverlayOptions }
-  | { type: 'recording:queryOverlay' };
+  | { type: 'recording:queryOverlay' }
+  | { type: 'recording:begin'; surface: CaptureSurface; camera: boolean }
+  | { type: 'recording:countdown'; n: number; label: string }
+  | { type: 'recording:end' };
 
 /** background → content script */
 export type ContentMessage =
@@ -36,7 +40,18 @@ export type ContentMessage =
   | { type: 'page:prepare' }
   | { type: 'page:restore' }
   | { type: 'context:collect' }
-  | { type: 'recording:overlay'; enabled: boolean; options?: OverlayOptions };
+  | { type: 'recording:overlay'; enabled: boolean; options?: OverlayOptions }
+  | { type: 'recording:countdown'; n: number; label: string };
+
+/** Key in chrome.storage.session. */
+export const RECORDING_SESSION_KEY = 'recordingSession';
+
+export interface RecordingSession {
+  target: CaptureTarget;
+  camera: boolean;
+  recorderTabId: number;
+  hostTabId: number | null;
+}
 
 export interface PageContext {
   clickPath: ClickPathEntry[];

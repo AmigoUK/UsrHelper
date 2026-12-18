@@ -1,4 +1,5 @@
 import type { ContentMessage, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
+import { hideCountdown, showCountdown } from '@/lib/countdownOverlay';
 import { startRecordingOverlay, stopRecordingOverlay } from '@/lib/recordingOverlay';
 import type { ClickPathEntry, ConsoleErrorEntry } from '@/lib/types';
 
@@ -100,6 +101,15 @@ export default defineContentScript({
           }
           sendResponse({ ok: true });
           break;
+        }
+        case 'recording:countdown': {
+          if (message.n > 0) {
+            showCountdown(message.n, message.label);
+            sendResponse({ ok: true });
+          } else {
+            void hideCountdown().then(() => sendResponse({ ok: true }));
+          }
+          return true;
         }
       }
       return false;

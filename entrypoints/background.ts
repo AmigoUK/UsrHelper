@@ -1,6 +1,10 @@
 import { putCapture } from '@/lib/captureStore';
+import type { CaptureSurface } from '@/lib/captureTarget';
+import { targetFromActive } from '@/lib/captureTarget';
 import type { CaptureMode, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
-import { isRestrictedUrl, sendToTab } from '@/lib/messages';
+import type { RecordingSession } from '@/lib/messages';
+import { isRestrictedUrl, RECORDING_SESSION_KEY, sendToTab } from '@/lib/messages';
+import { RECORDING_STATE_KEY } from '@/lib/recordingState';
 import { stitchPlan } from '@/lib/stitch';
 
 const CAPTURE_INTERVAL_MS = 600; // captureVisibleTab is rate-limited to ~2/s
@@ -32,8 +36,91 @@ export default defineBackground(() => {
         .then((stored) => sendResponse(stored.recordingOverlay ?? { enabled: false }));
       return true;
     }
+    if (message?.type === 'recording:begin' && sender.tab?.id !== undefined) {
+      beginRecording(message.surface as CaptureSurface, message.camera as boolean, sender.tab.id)
+        .then((tabId) => sendResponse({ tabId }))
+        .catch(() => sendResponse({ tabId: null }));
+      return true;
+    }
+    if (message?.type === 'recording:countdown') {
+      relayCountdown(message.n as number, message.label as string).then(() => sendResponse({ ok: true }));
+      return true;
+    }
+    if (message?.type === 'recording:end') {
+      endRecording().then(() => sendResponse({ ok: true }));
+      return true;
+    }
+  });
+
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    void (async () => {
+      const session = await readSession();
+      if (session?.recorderTabId !== tabId) return;
+      await endRecording();
+      await chrome.storage.session.remove(RECORDING_STATE_KEY);
+      await setRecordingOverlays(false).catch(() => {});
+    })();
   });
 });
+
+async function readSession(): Promise<RecordingSession | undefined> {
+  const stored = await chrome.storage.session.get(RECORDING_SESSION_KEY);
+  return stored[RECORDING_SESSION_KEY] as RecordingSession | undefined;
+}
+
+async function activeOfLastFocusedWindow() {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  return tab?.id !== undefined
+    ? { tabId: tab.id, windowId: tab.windowId, url: tab.url }
+    : null;
+}
+
+/** Chrome moves focus to the captured tab/window asynchronously after the picker. */
+function waitForActivation(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      chrome.tabs.onActivated.removeListener(done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    chrome.tabs.onActivated.addListener(done);
+  });
+}
+
+async function beginRecording(
+  surface: CaptureSurface,
+  camera: boolean,
+  recorderTabId: number,
+): Promise<number | null> {
+  let active = await activeOfLastFocusedWindow();
+  if (active?.tabId === recorderTabId) {
+    await waitForActivation(1000);
+    active = await activeOfLastFocusedWindow();
+  }
+  const target = targetFromActive(surface, active, recorderTabId);
+  const hostTabId = target.tabId ?? null;
+  const session: RecordingSession = { target, camera, recorderTabId, hostTabId };
+  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: session });
+  if (hostTabId !== null) await ensureContentScript(hostTabId).catch(() => {});
+  return hostTabId;
+}
+
+async function relayCountdown(n: number, label: string): Promise<void> {
+  const session = await readSession();
+  if (session?.hostTabId == null) return;
+  try {
+    await sendToTab(session.hostTabId, { type: 'recording:countdown', n, label });
+  } catch {
+    // host tab gone or unreachable: the recorder carries on without it
+  }
+}
+
+async function endRecording(): Promise<void> {
+  await relayCountdown(0, '');
+  await chrome.storage.session.remove(RECORDING_SESSION_KEY);
+  await chrome.action.setBadgeText({ text: '' });
+}
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
