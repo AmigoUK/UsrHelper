@@ -6,7 +6,7 @@
  */
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -45,22 +45,42 @@ const server = createServer((_, res) => {
 });
 await new Promise((r) => server.listen(PORT, r));
 
-const context = await chromium.launchPersistentContext(join(WORK, 'profile'), {
-  headless: false,
-  viewport: { width: 1280, height: 800 },
-  args: [
-    `--disable-extensions-except=${EXT_PATH}`,
-    `--load-extension=${EXT_PATH}`,
-    '--auto-select-desktop-capture-source=Entire screen',
-    '--use-fake-ui-for-media-stream',
-    '--use-fake-device-for-media-stream',
-    '--no-sandbox',
-    '--disable-gpu',
-  ],
-});
-let [sw] = context.serviceWorkers();
-if (!sw) sw = await context.waitForEvent('serviceworker');
-const EXT_ID = new URL(sw.url()).host;
+// Tab capture (the countdown and the camera bubble appear on the shared page):
+// Chrome picks the demo tab by title. --use-fake-ui-for-media-stream is NOT used,
+// it stops Chrome honouring --auto-select-tab-capture-source-by-title. So the
+// camera and microphone are granted to the extension origin in the profile
+// Preferences between a first launch (to learn the id) and the real launch,
+// the same approach as scripts/e2e-tabcapture.mjs.
+const PROFILE = join(WORK, 'profile');
+const launch = () =>
+  chromium.launchPersistentContext(PROFILE, {
+    headless: false,
+    viewport: { width: 1280, height: 800 },
+    args: [
+      `--disable-extensions-except=${EXT_PATH}`,
+      `--load-extension=${EXT_PATH}`,
+      '--auto-select-tab-capture-source-by-title=ACME Orders', // a substring; the em dash of the full title does not match through argv
+      '--use-fake-device-for-media-stream',
+      '--autoplay-policy=no-user-gesture-required',
+      '--no-sandbox',
+      '--disable-gpu',
+    ],
+  });
+const workerOf = async (ctx) => ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
+let context = await launch();
+const EXT_ID = new URL((await workerOf(context)).url()).host;
+await context.close();
+const prefsFile = join(PROFILE, 'Default', 'Preferences');
+const prefs = JSON.parse(readFileSync(prefsFile, 'utf8'));
+prefs.profile ??= {};
+prefs.profile.content_settings ??= {};
+prefs.profile.content_settings.exceptions ??= {};
+const allow = { [`chrome-extension://${EXT_ID}/,*`]: { setting: 1 } };
+prefs.profile.content_settings.exceptions.media_stream_camera = allow;
+prefs.profile.content_settings.exceptions.media_stream_mic = allow;
+writeFileSync(prefsFile, JSON.stringify(prefs));
+context = await launch();
+await workerOf(context);
 const extUrl = (p) => `chrome-extension://${EXT_ID}/${p}`;
 const shot = (page, name) => page.screenshot({ path: join(OUT, name) });
 console.log(`Extension: ${EXT_ID}`);
@@ -152,14 +172,37 @@ await editor.close();
 const recorder = await context.newPage();
 await recorder.goto(extUrl('recorder.html'));
 await recorder.waitForSelector('h1');
+const cam = recorder.locator('label:has-text("Camera bubble") input');
+await cam.check();
 await recorder.waitForTimeout(1200);
 await shot(recorder, 'recorder-setup.png');
 
 await recorder.locator('button:has-text("Start recording")').click();
-await recorder.waitForTimeout(4500); // countdown + first second
+await recorder.waitForTimeout(300);
+await site.bringToFront();
+// The 3-2-1 countdown is drawn on the shared page; the bubble appears with it.
+await site.waitForSelector('#usrhelper-countdown', { timeout: 10000 });
+await site.waitForSelector('#usrhelper-camera-bubble', { timeout: 5000 });
+await site.waitForTimeout(1200); // let the camera frame arrive
+await shot(site, 'recording-countdown.png');
+
+// Drag the bubble to a tidy spot: top-right, outside the table.
+const bb = await site.evaluate(() => {
+  const r = document.getElementById('usrhelper-camera-bubble').getBoundingClientRect();
+  return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 };
+});
+await site.mouse.move(bb.x, bb.y);
+await site.mouse.down();
+await site.mouse.move(1160, 170, { steps: 12 });
+await site.mouse.up();
+await site.waitForFunction(() => !document.getElementById('usrhelper-countdown'), null, { timeout: 10000 });
+await site.waitForTimeout(1500);
+
+await recorder.bringToFront();
+await recorder.waitForTimeout(1500);
 await shot(recorder, 'recorder-recording.png');
 
-// Overlay on the demo page while recording (ripple + key caption).
+// Overlay on the demo page while recording (bubble + ripple + key caption).
 await site.bringToFront();
 await site.waitForTimeout(600);
 await site.mouse.click(500, 340);
@@ -167,12 +210,29 @@ await site.keyboard.press('Control+s');
 await site.waitForTimeout(350);
 await shot(site, 'recording-overlay.png');
 
+// Popup recording panel (opened as a tab at popup size).
+const recPopup = await context.newPage();
+await recPopup.setViewportSize({ width: 360, height: 640 });
+await recPopup.goto(extUrl('popup.html'));
+await recPopup.waitForSelector('.rec-dot', { timeout: 5000 });
+// Docs-only, as for popup.png below: no restricted-page notice, buttons enabled.
+await recPopup.evaluate(() => {
+  document.querySelectorAll('button[disabled]').forEach((b) => b.removeAttribute('disabled'));
+  document.querySelectorAll('.hint').forEach((h) => {
+    if (h.textContent?.includes('cannot be captured')) h.remove();
+  });
+});
+await recPopup.waitForTimeout(1200);
+await shot(recPopup, 'popup-recording.png');
+await recPopup.close();
+
 await recorder.bringToFront();
-await recorder.waitForTimeout(2000);
+await recorder.waitForTimeout(1000);
 await recorder.locator('button:has-text("Stop")').click();
 await recorder.waitForSelector('text=Recording saved', { timeout: 20000 });
 await recorder.locator('.card textarea').fill('Short walkthrough of the order error.');
-await recorder.waitForTimeout(300);
+await recorder.bringToFront();
+await recorder.waitForTimeout(1000);
 await shot(recorder, 'recorder-done.png');
 await recorder.close();
 

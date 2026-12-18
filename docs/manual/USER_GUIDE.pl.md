@@ -107,15 +107,21 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 3. Kliknij **Rozpocznij nagrywanie** i w oknie Chrome wybierz, co udostępniasz: **karta / okno / cały ekran**.
 4. **Odliczanie 3-2-1** widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
 
+![Odliczanie na nagrywanej stronie, z działającym na żywo dymkiem kamerki](images/recording-countdown.png)
+
 **Dymek z kamerką** działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Strony wewnętrzne przeglądarki (`chrome://…`, Chrome Web Store) i panel nagrywania nie mogą go pokazać, więc gdy na nich jesteś, dymka nie ma. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.
 
 ![Panel podczas nagrywania — licznik czasu i numer klipu](images/recorder-recording.png)
 
 Podczas nagrania na stronach widoczne są: **żółte kręgi** przy kliknięciach (niebieskie dla prawego przycisku), **podpisy klawiszy** (np. `Ctrl + S` — zwykłe pisanie nie jest pokazywane, prywatność!) oraz **zegar** w rogu:
 
-![Strona podczas nagrywania — ripple kliknięcia i podpis klawisza](images/recording-overlay.png)
+![Strona podczas nagrywania — dymek kamerki, ripple kliknięcia i podpis klawisza](images/recording-overlay.png)
 
-Podczas nagrywania ikona wtyczki na pasku narzędzi pokazuje migającą czerwoną plakietkę **REC** (szarą i stałą podczas pauzy). Kliknij ikonę, aby zobaczyć upływający czas oraz **wstrzymać / wznowić** (zatrzymuje zegar i nagranie) albo **zatrzymać nagrywanie** prosto z popupu — nie musisz wracać do karty nagrywania; po zakończeniu karta nagrywania wraca na wierzch. **⏹ Zatrzymaj i zapisz** kończy sesję. Nagranie dzieli się automatycznie na **samodzielne klipy** (domyślnie po 5 minut, limit całości 30 minut — konfigurowalne w profilu). Każdy klip to osobny plik `.webm` (`…_part-01.webm`, `…_part-02.webm`).
+Podczas nagrywania ikona wtyczki na pasku narzędzi pokazuje migającą czerwoną plakietkę **REC** (szarą i stałą podczas pauzy). Kliknij ikonę, aby zobaczyć upływający czas oraz **wstrzymać / wznowić** (zatrzymuje zegar i nagranie) albo **zatrzymać nagrywanie** prosto z popupu — nie musisz wracać do karty nagrywania; po zakończeniu karta nagrywania wraca na wierzch.
+
+![Popup podczas nagrywania — upływający czas, Pauza i Zatrzymaj nagrywanie](images/popup-recording.png)
+
+**⏹ Zatrzymaj i zapisz** kończy sesję. Nagranie dzieli się automatycznie na **samodzielne klipy** (domyślnie po 5 minut, limit całości 30 minut — konfigurowalne w profilu). Każdy klip to osobny plik `.webm` (`…_part-01.webm`, `…_part-02.webm`).
 
 ![Panel po nagraniu — lista klipów i opis](images/recorder-done.png)
 

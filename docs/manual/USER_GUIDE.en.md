@@ -107,15 +107,21 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 3. Click **Start recording** and pick what to share in Chrome's dialog: **tab / window / entire screen**.
 4. A **3-2-1** countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.
 
+![The countdown on the page being recorded, with the live camera bubble](images/recording-countdown.png)
+
 **The camera bubble** is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. Browser-internal pages (`chrome://…`, Chrome Web Store) and the recorder panel cannot show it, so there is no bubble while you are on them. When the recording ends, the bubble disappears and the camera turns off.
 
 ![Panel while recording — elapsed timer and clip number](images/recorder-recording.png)
 
 While recording, pages show: **yellow ripples** on clicks (blue for right-click), **key captions** (e.g. `Ctrl + S` — plain typing is never shown, for privacy), and a **clock** in the corner:
 
-![A page during recording — click ripple and key caption](images/recording-overlay.png)
+![A page during recording — camera bubble, click ripple and key caption](images/recording-overlay.png)
 
-While recording, the extension icon in the toolbar shows a blinking red **REC** badge (grey and steady while paused). Click the icon to see the elapsed time and to **Pause / Resume** (stops the clock and the recording) or **Stop recording** right from the popup — no need to go back to the recorder tab; when the recording ends, the recorder tab comes to the front. **⏹ Stop & save** ends the session. The recording splits automatically into **standalone clips** (default: 5 minutes each, 30-minute total cap — configurable per profile). Each clip is a separate `.webm` file (`…_part-01.webm`, `…_part-02.webm`).
+While recording, the extension icon in the toolbar shows a blinking red **REC** badge (grey and steady while paused). Click the icon to see the elapsed time and to **Pause / Resume** (stops the clock and the recording) or **Stop recording** right from the popup — no need to go back to the recorder tab; when the recording ends, the recorder tab comes to the front.
+
+![The popup while recording — elapsed time, Pause and Stop recording](images/popup-recording.png)
+
+**⏹ Stop & save** ends the session. The recording splits automatically into **standalone clips** (default: 5 minutes each, 30-minute total cap — configurable per profile). Each clip is a separate `.webm` file (`…_part-01.webm`, `…_part-02.webm`).
 
 ![Panel after recording — clip list and description](images/recorder-done.png)
 
