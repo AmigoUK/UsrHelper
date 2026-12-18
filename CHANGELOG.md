@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **The 3-2-1 countdown now appears on the page being recorded**, not in the recorder panel the user has just left. The box is removed before the first frame is captured, so it never ends up in the video.
+- **A blinking red `REC` badge on the toolbar icon** while recording (steady grey while paused), so a running recording is visible from any tab. The blink runs from a Web Worker clock, because a hidden recorder tab throttles its own timers.
+- **Pause, Resume and Stop recording from the popup.** While a recording runs, the popup shows the elapsed time with a pulsing dot and the controls instead of the Record screencast button; the recorder tab comes to the front when the recording ends.
+
+### Fixed
+- Stopping the share during the countdown no longer leaves the recorder stuck: it returns to the setup screen, and the badge and recording state are cleared.
 
 ## [0.10.1] — 2026-12-18
 

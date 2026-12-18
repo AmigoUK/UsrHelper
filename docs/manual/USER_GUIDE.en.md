@@ -105,7 +105,7 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 1. **Check the microphone** — the green bar moves when you speak. No movement = no audio on the recording.
 2. Optionally enable the **camera bubble** (your face in a circle, Loom-style).
 3. Click **Start recording** and pick what to share in Chrome's dialog: **tab / window / entire screen**.
-4. After the **3-2-1** countdown the recording starts — switch freely between tabs and applications.
+4. A **3-2-1** countdown appears on the page you are recording (not in the recorder panel), and is never part of the video. Then the recording starts — switch freely between tabs and applications.
 
 ![Panel while recording — elapsed timer and clip number](images/recorder-recording.png)
 
@@ -113,7 +113,7 @@ While recording, pages show: **yellow ripples** on clicks (blue for right-click)
 
 ![A page during recording — click ripple and key caption](images/recording-overlay.png)
 
-**Pause / Resume** stops the clock and the recording. **⏹ Stop & save** ends the session. The recording splits automatically into **standalone clips** (default: 5 minutes each, 30-minute total cap — configurable per profile). Each clip is a separate `.webm` file (`…_part-01.webm`, `…_part-02.webm`).
+While recording, the extension icon in the toolbar shows a blinking red **REC** badge (grey and steady while paused). Click the icon to see the elapsed time and to **Pause / Resume** or **Stop recording** right from the popup — no need to go back to the recorder tab; when the recording ends, the recorder tab comes to the front. **Pause / Resume** stops the clock and the recording. **⏹ Stop & save** ends the session. The recording splits automatically into **standalone clips** (default: 5 minutes each, 30-minute total cap — configurable per profile). Each clip is a separate `.webm` file (`…_part-01.webm`, `…_part-02.webm`).
 
 ![Panel after recording — clip list and description](images/recorder-done.png)
 
