@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.11.0] — 2026-12-18
+
 ### Added
 - **When sharing a tab (or a Chrome window), the 3-2-1 countdown now also appears on that page**, so it is visible where the user is looking; the recorder panel keeps its own countdown. Under screen capture only the recorder panel shows it. The countdown is removed before the first frame is captured, so it never ends up in the video.
 - **A blinking red `REC` badge on the toolbar icon** while recording (steady grey while paused), so a running recording is visible from any tab. The blink runs from a Web Worker clock, because a hidden recorder tab throttles its own timers.
@@ -198,7 +202,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.9.0...v0.9.1
