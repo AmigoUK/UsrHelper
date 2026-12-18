@@ -258,6 +258,17 @@ export function RecorderApp() {
       return;
     }
 
+    // Under screen capture this panel is on screen: blank the countdown digit and let it
+    // repaint (two frames) so "1" is not in the first recorded frames. A hidden tab (tab
+    // capture) is not recorded and fires no rAF and throttles timers, so skip the wait there;
+    // the 100 ms race bounds it if the tab hides meanwhile.
+    setCountdown(0);
+    if (document.visibilityState === 'visible') {
+      await Promise.race([
+        new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+        new Promise<void>((r) => setTimeout(r, 100)),
+      ]);
+    }
     const audioTracks = mic.stream?.getAudioTracks() ?? [];
     let recordedStream: MediaStream;
     if (camera || settings.showTimestampOverlay) {
@@ -464,8 +475,8 @@ export function RecorderApp() {
 
       {phase === 'countdown' && (
         <div class="card" style="text-align: center; font-size: 64px; padding: 48px;">
-          {countdown}
-          <div style="font-size: 14px; color: var(--muted);">{t('recorder.countdown', { n: countdown })}</div>
+          {countdown > 0 ? countdown : ''}
+          <div style="font-size: 14px; color: var(--muted);">{countdown > 0 ? t('recorder.countdown', { n: countdown }) : ''}</div>
         </div>
       )}
 

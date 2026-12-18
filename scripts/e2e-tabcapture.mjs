@@ -172,7 +172,11 @@ console.log('— Tab capture: capture page closed during the countdown —');
 const capture2 = await openCapturePage();
 const recorder2 = await openRecorder();
 await startRecording(recorder2, capture2);
-await capture2.waitForSelector('#usrhelper-countdown', { timeout: 10_000 }).catch(() => {});
+const seen2 = await capture2
+  .waitForSelector('#usrhelper-countdown', { timeout: 10_000 })
+  .then(() => true)
+  .catch(() => false);
+check('Countdown reached before closing the shared tab', seen2);
 await capture2.close();
 const backToSetup = await recorder2
   .waitForSelector('button:has-text("Start recording")', { timeout: 10_000 })

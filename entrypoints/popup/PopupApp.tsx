@@ -39,8 +39,11 @@ export function PopupApp() {
   }, [hasRec]);
 
   const command = async (c: 'pause' | 'resume' | 'stop') => {
-    await sendToBackground({ type: 'recording:command', command: c });
-    if (c === 'stop') window.close();
+    try {
+      await sendToBackground({ type: 'recording:command', command: c });
+    } finally {
+      if (c === 'stop') window.close();
+    }
   };
 
   useEffect(() => {
