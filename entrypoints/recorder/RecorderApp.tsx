@@ -7,6 +7,7 @@ import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import { ClipRecorder, composeStreams } from '@/lib/recording';
+import { formatElapsed } from '@/lib/recordingState';
 import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, getActiveProfile, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
@@ -274,11 +275,6 @@ export function RecorderApp() {
     }
   }
 
-  const formatTime = (ms: number) => {
-    const s = Math.floor(ms / 1000);
-    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  };
-
   return (
     <div style="max-width: 560px; margin: 0 auto; padding: 32px 16px;">
       <h1>
@@ -328,7 +324,7 @@ export function RecorderApp() {
         <div class="card">
           <div style="display: flex; align-items: center; gap: 10px; font-size: 22px;">
             <span style={`width: 12px; height: 12px; border-radius: 50%; background: ${paused ? 'var(--faint)' : 'var(--danger)'}; display: inline-block;`} />
-            {formatTime(elapsed)}
+            {formatElapsed(elapsed)}
             <span class="hint">{t('recorder.clip', { n: clipIndex })}</span>
           </div>
           <div style="background: var(--panel-2); border-radius: 6px; height: 8px; overflow: hidden; margin: 10px 0;">
