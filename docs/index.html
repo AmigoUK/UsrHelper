@@ -177,10 +177,11 @@
 <p><img src="manual/images/recorder-setup.png" alt="Panel before recording — mic level meter and camera bubble toggle"></p>
 <ol>
 <li><strong>Check the microphone</strong> — the green bar moves when you speak. No movement = no audio on the recording.</li>
-<li>Optionally enable the <strong>camera bubble</strong> (your face in a circle, Loom-style).</li>
+<li>Optionally enable the <strong>camera bubble</strong> (your face in a circle, Loom-style). Chrome asks for camera access once.</li>
 <li>Click <strong>Start recording</strong> and pick what to share in Chrome&#39;s dialog: <strong>tab / window / entire screen</strong>.</li>
 <li>A <strong>3-2-1</strong> countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.</li>
 </ol>
+<p><strong>The camera bubble</strong> is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. Browser-internal pages (<code>chrome://…</code>, Chrome Web Store) and the recorder panel cannot show it, so there is no bubble while you are on them. When the recording ends, the bubble disappears and the camera turns off.</p>
 <p><img src="manual/images/recorder-recording.png" alt="Panel while recording — elapsed timer and clip number"></p>
 <p>While recording, pages show: <strong>yellow ripples</strong> on clicks (blue for right-click), <strong>key captions</strong> (e.g. <code>Ctrl + S</code> — plain typing is never shown, for privacy), and a <strong>clock</strong> in the corner:</p>
 <p><img src="manual/images/recording-overlay.png" alt="A page during recording — click ripple and key caption"></p>
@@ -210,7 +211,7 @@
 </tr>
 <tr>
 <td><code>UsrHelper_&lt;date&gt;_&lt;time&gt;_part-NN.webm</code></td>
-<td>Recording clips (with the burned-in clock and camera bubble).</td>
+<td>Recording clips (with the burned-in clock; the camera bubble appears where it was on the page).</td>
 </tr>
 <tr>
 <td><code>UsrHelper_&lt;date&gt;_&lt;time&gt;.json</code></td>
@@ -363,10 +364,11 @@
 <p><img src="manual/images/recorder-setup.png" alt="Panel przed nagraniem — wskaźnik mikrofonu i dymek kamerki"></p>
 <ol>
 <li><strong>Sprawdź mikrofon</strong> — zielony pasek porusza się, gdy mówisz. Brak paska = brak dźwięku na nagraniu.</li>
-<li>Opcjonalnie włącz <strong>dymek z kamerką</strong> (Twój obraz w kółku, styl Loom).</li>
+<li>Opcjonalnie włącz <strong>dymek z kamerką</strong> (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.</li>
 <li>Kliknij <strong>Rozpocznij nagrywanie</strong> i w oknie Chrome wybierz, co udostępniasz: <strong>karta / okno / cały ekran</strong>.</li>
 <li><strong>Odliczanie 3-2-1</strong> widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.</li>
 </ol>
+<p><strong>Dymek z kamerką</strong> działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Strony wewnętrzne przeglądarki (<code>chrome://…</code>, Chrome Web Store) i panel nagrywania nie mogą go pokazać, więc gdy na nich jesteś, dymka nie ma. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.</p>
 <p><img src="manual/images/recorder-recording.png" alt="Panel podczas nagrywania — licznik czasu i numer klipu"></p>
 <p>Podczas nagrania na stronach widoczne są: <strong>żółte kręgi</strong> przy kliknięciach (niebieskie dla prawego przycisku), <strong>podpisy klawiszy</strong> (np. <code>Ctrl + S</code> — zwykłe pisanie nie jest pokazywane, prywatność!) oraz <strong>zegar</strong> w rogu:</p>
 <p><img src="manual/images/recording-overlay.png" alt="Strona podczas nagrywania — ripple kliknięcia i podpis klawisza"></p>
@@ -396,7 +398,7 @@
 </tr>
 <tr>
 <td><code>UsrHelper_&lt;data&gt;_&lt;czas&gt;_part-NN.webm</code></td>
-<td>Klipy nagrania (z wypalonym zegarem i dymkiem kamerki).</td>
+<td>Klipy nagrania (z wypalonym zegarem; dymek kamerki jest tam, gdzie stał na stronie).</td>
 </tr>
 <tr>
 <td><code>UsrHelper_&lt;data&gt;_&lt;czas&gt;.json</code></td>

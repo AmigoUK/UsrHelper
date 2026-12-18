@@ -103,9 +103,11 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 ![Panel before recording — mic level meter and camera bubble toggle](images/recorder-setup.png)
 
 1. **Check the microphone** — the green bar moves when you speak. No movement = no audio on the recording.
-2. Optionally enable the **camera bubble** (your face in a circle, Loom-style).
+2. Optionally enable the **camera bubble** (your face in a circle, Loom-style). Chrome asks for camera access once.
 3. Click **Start recording** and pick what to share in Chrome's dialog: **tab / window / entire screen**.
 4. A **3-2-1** countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.
+
+**The camera bubble** is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. Browser-internal pages (`chrome://…`, Chrome Web Store) and the recorder panel cannot show it, so there is no bubble while you are on them. When the recording ends, the bubble disappears and the camera turns off.
 
 ![Panel while recording — elapsed timer and clip number](images/recorder-recording.png)
 
@@ -137,7 +139,7 @@ Every report is a set of files in `Downloads/<subfolder>/`:
 | File | Contents |
 |---|---|
 | `UsrHelper_<date>_<time>.png` | The annotated screenshot with a timestamp in the corner. |
-| `UsrHelper_<date>_<time>_part-NN.webm` | Recording clips (with the burned-in clock and camera bubble). |
+| `UsrHelper_<date>_<time>_part-NN.webm` | Recording clips (with the burned-in clock; the camera bubble appears where it was on the page). |
 | `UsrHelper_<date>_<time>.json` | Description, reporter details, exact time, page URL and title, environment (browser, OS, CPU architecture, resolution), recent JavaScript errors, sticky notes with their numbers, click path, file list. |
 
 The timestamp lives in three places: the file name, visibly on the image/recording, and in the `.json` — easy to correlate with server logs.

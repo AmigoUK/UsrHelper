@@ -103,9 +103,11 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 ![Panel przed nagraniem — wskaźnik mikrofonu i dymek kamerki](images/recorder-setup.png)
 
 1. **Sprawdź mikrofon** — zielony pasek porusza się, gdy mówisz. Brak paska = brak dźwięku na nagraniu.
-2. Opcjonalnie włącz **dymek z kamerką** (Twój obraz w kółku, styl Loom).
+2. Opcjonalnie włącz **dymek z kamerką** (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.
 3. Kliknij **Rozpocznij nagrywanie** i w oknie Chrome wybierz, co udostępniasz: **karta / okno / cały ekran**.
 4. **Odliczanie 3-2-1** widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
+
+**Dymek z kamerką** działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Strony wewnętrzne przeglądarki (`chrome://…`, Chrome Web Store) i panel nagrywania nie mogą go pokazać, więc gdy na nich jesteś, dymka nie ma. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.
 
 ![Panel podczas nagrywania — licznik czasu i numer klipu](images/recorder-recording.png)
 
@@ -137,7 +139,7 @@ Każde zgłoszenie to komplet plików w `Pobrane/<podfolder>/`:
 | Plik | Zawartość |
 |---|---|
 | `UsrHelper_<data>_<czas>.png` | Zrzut z adnotacjami i timestampem w rogu. |
-| `UsrHelper_<data>_<czas>_part-NN.webm` | Klipy nagrania (z wypalonym zegarem i dymkiem kamerki). |
+| `UsrHelper_<data>_<czas>_part-NN.webm` | Klipy nagrania (z wypalonym zegarem; dymek kamerki jest tam, gdzie stał na stronie). |
 | `UsrHelper_<data>_<czas>.json` | Opis, dane zgłaszającego, dokładny czas, adres i tytuł strony, środowisko (przeglądarka, system, architektura procesora, rozdzielczość), ostatnie błędy JavaScript, karteczki wraz z numerami, ścieżka kliknięć, lista plików. |
 
 Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu i w pliku `.json` — łatwo powiązać zgłoszenie z logami serwera.

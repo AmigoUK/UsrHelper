@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- **The camera bubble is now live on the page instead of being burned into the video.** It appears with the 3-2-1 countdown on the page being recorded (the shared tab; the active tab of a shared window; under screen capture, the tab you are looking at) and follows tab switches; the recording shows it exactly where the tester sees it. It can be dragged anywhere before the recording starts and while it runs, remembers its place for the next recording (`cameraBubblePosition` in local storage, saved when a drag ends) and comes back at that place after a page reload. Browser-internal pages and the recorder tab cannot host it, so it is hidden there. When the recording ends — normally, by closing the recorder tab, or by an aborted start — the bubble is removed from every tab and the camera turns off.
+- Ticking "Camera bubble" asks for the camera once on the recorder page, so the extension holds the grant and the bubble does not prompt on each site. The recorder no longer opens or composites a camera itself; only the timestamp is still drawn into the frames.
+- The tab-capture E2E suite now runs with a fake camera and checks the bubble's position in the recorded video, the drag, the reload and its removal after every way a recording ends.
+
+### Security
+- `camera.html` is a web-accessible resource with `use_dynamic_url: true`, so pages see a per-session URL rather than the fixed extension id. No new permission: the camera is opened through `getUserMedia` by that extension frame, the page it sits on cannot read the picture, and nothing leaves the machine except inside the recording the tester saves (see `PRIVACY.md` and `docs/STORE_LISTING.md`).
 
 ## [0.11.0] — 2026-12-18
 
