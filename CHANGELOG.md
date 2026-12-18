@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.10.1] — 2026-12-18
+
 ### Security
 - Cleared all 21 `npm audit` findings in the build toolchain (2 critical, 9 high, 10 moderate; none reached the shipped extension): `npm audit fix` moved vite to 8.4.4, vitest to 4.1.12 and other transitive packages to patched releases.
 - Raised the `adm-zip` (`^0.6.1`) and `shell-quote` (`^1.12.0`) overrides to the patched releases.
@@ -188,7 +192,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.8.0...v0.9.0
