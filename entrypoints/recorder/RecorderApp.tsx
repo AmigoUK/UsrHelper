@@ -283,6 +283,12 @@ export function RecorderApp() {
       })
       .catch(() => {});
 
+    // The share may have ended during the round trip above; recording an ended track never auto-stops.
+    if (countdownAbortedRef.current) {
+      await abortCountdown();
+      return;
+    }
+
     const now = new Date();
     baseNameRef.current = buildBaseName(now);
     startedAtRef.current = now.toISOString();
@@ -320,6 +326,8 @@ export function RecorderApp() {
   /** The shared screen ended during the countdown: drop everything and return to setup. */
   async function abortCountdown() {
     clearRecordingState();
+    streamsRef.current.compositorStop?.();
+    void chrome.runtime.sendMessage({ type: 'recording:setOverlays', enabled: false }).catch(() => {});
     await sendToBackground({ type: 'recording:end' }).catch(() => {});
     streamsRef.current.display?.getTracks().forEach((tr) => tr.stop());
     streamsRef.current.camera?.getTracks().forEach((tr) => tr.stop());
