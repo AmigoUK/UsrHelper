@@ -29,19 +29,29 @@ export async function saveBlob(blob: Blob, subfolder: string, filename: string):
   }
 }
 
+/**
+ * Resolves when the download completes. A small blob can finish before
+ * download() has even returned, so the onChanged event may already be gone:
+ * after attaching the listener, the current state is read once as well.
+ */
 function waitForDownload(downloadId: number): Promise<void> {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (state: string | undefined) => {
+      if (settled || (state !== 'complete' && state !== 'interrupted')) return;
+      settled = true;
+      chrome.downloads.onChanged.removeListener(listener);
+      if (state === 'complete') resolve();
+      else reject(new Error('Download interrupted'));
+    };
     const listener = (delta: chrome.downloads.DownloadDelta) => {
-      if (delta.id !== downloadId || !delta.state) return;
-      if (delta.state.current === 'complete') {
-        chrome.downloads.onChanged.removeListener(listener);
-        resolve();
-      } else if (delta.state.current === 'interrupted') {
-        chrome.downloads.onChanged.removeListener(listener);
-        reject(new Error('Download interrupted'));
-      }
+      if (delta.id === downloadId) finish(delta.state?.current);
     };
     chrome.downloads.onChanged.addListener(listener);
+    chrome.downloads
+      .search({ id: downloadId })
+      .then(([item]) => finish(item?.state))
+      .catch(() => {});
   });
 }
 

@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+- **Saving could stall or leave a file out of the report.** A small file — a short recording clip, the report's details file or an exported profile — can finish downloading before the extension starts listening for the "finished" event. That save then never registered: the recorder could show "Recording saved (0 clip(s))" and leave the clip out of the report's file list and the email reminder, and Save in the editor or the recorder, or a profile export, could stay stuck while the file was already in Downloads. The extension now also checks the download's current state, so a download that has already finished counts. Seen in about one recording in ten in automated runs.
 
 ## [0.12.0] — 2026-12-18
 
