@@ -6,7 +6,8 @@
  */
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -37,6 +38,10 @@ const DEMO_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>ACME 
   </table>
   <p style="margin-top:18px"><button class="btn">Generate invoice</button></p>
 </main>
+<script>
+  // The demo app's own bug, so the report file shows a captured error.
+  setTimeout(() => { throw new TypeError('InvoiceService: total must not be negative (order 1043)'); }, 200);
+</script>
 </body></html>`;
 
 const server = createServer((_, res) => {
@@ -52,15 +57,42 @@ await new Promise((r) => server.listen(PORT, r));
 // Preferences between a first launch (to learn the id) and the real launch,
 // the same approach as scripts/e2e-tabcapture.mjs.
 const PROFILE = join(WORK, 'profile');
+
+// The camera bubble shows an illustrated stand-in (scripts/assets/fake-camera.svg)
+// instead of Chrome's built-in test pattern: rendered to PNG here and turned into a
+// short Y4M clip that Chrome loops as the fake camera. Needs ffmpeg; without it the
+// shots fall back to the test pattern.
+async function fakeCameraClip() {
+  try {
+    const png = join(WORK, 'fake-camera.png');
+    const y4m = join(WORK, 'fake-camera.y4m');
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
+    await page.setContent(`<body style="margin:0">${readFileSync(resolve('scripts/assets/fake-camera.svg'), 'utf8')}</body>`);
+    await page.screenshot({ path: png });
+    await browser.close();
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-loop', '1', '-i', png, '-t', '1', '-r', '10', '-pix_fmt', 'yuv420p', y4m]);
+    return y4m;
+  } catch (error) {
+    console.warn(`Fake camera picture unavailable, using Chrome's test pattern: ${error.message}`);
+    return null;
+  }
+}
+mkdirSync(WORK, { recursive: true });
+const CAMERA_CLIP = await fakeCameraClip();
 const launch = () =>
   chromium.launchPersistentContext(PROFILE, {
     headless: false,
     viewport: { width: 1280, height: 800 },
+    downloadsPath: join(WORK, 'downloads'),
     args: [
+      // The demo app gets a plausible address (it lands in the report file).
+      '--host-resolver-rules=MAP orders.acme.test 127.0.0.1',
       `--disable-extensions-except=${EXT_PATH}`,
       `--load-extension=${EXT_PATH}`,
       '--auto-select-tab-capture-source-by-title=ACME Orders', // a substring; the em dash of the full title does not match through argv
       '--use-fake-device-for-media-stream',
+      ...(CAMERA_CLIP ? [`--use-file-for-fake-video-capture=${CAMERA_CLIP}`] : []),
       '--autoplay-policy=no-user-gesture-required',
       '--no-sandbox',
       '--disable-gpu',
@@ -114,7 +146,7 @@ await shot(options, 'settings.png');
 
 // ---- 3. Demo page + visible capture → editor with annotations
 const site = await context.newPage();
-await site.goto(`http://127.0.0.1:${PORT}/`);
+await site.goto(`http://orders.acme.test:${PORT}/`);
 await site.waitForTimeout(400);
 await site.mouse.click(640, 420);
 await site.bringToFront();
@@ -166,6 +198,18 @@ await editor.locator('button:has-text("💾")').click();
 await editor.waitForSelector('text=Saved to Downloads/', { timeout: 15000 }).catch(() => {});
 await editor.waitForTimeout(500);
 await shot(editor, 'editor-saved.png');
+// Keep the report file this save produced: the store screenshots show it.
+// Playwright stores downloads under random names, so it is found by content.
+for (const name of readdirSync(join(WORK, 'downloads'))) {
+  try {
+    const report = JSON.parse(readFileSync(join(WORK, 'downloads', name), 'utf8'));
+    if (report.kind === 'screenshot') {
+      writeFileSync(resolve('docs/store-assets/report-sample.json'), `${JSON.stringify(report, null, 2)}\n`);
+    }
+  } catch {
+    // not the report (the PNG)
+  }
+}
 await editor.close();
 
 // ---- 4. Recorder: setup + recording states

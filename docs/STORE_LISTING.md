@@ -1,6 +1,6 @@
 # Chrome Web Store — listing & review notes
 
-Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-07-24 (v0.10.0) — permissions diffed against the published v0.9.1 package.
+Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-19 (v0.12.0) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision). The ready-to-paste update pack is `docs/SUBMISSION.md`.
 
 ## Single purpose
 
@@ -36,7 +36,7 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 - [x] Descriptions unified between `package.json` and `wxt.config.ts` (≤132 chars).
 - [x] **Privacy policy at a public HTTPS URL:** https://amigouk.github.io/UsrHelper/privacy.html (built from `PRIVACY.md` by `scripts/make-docs-html.mjs`; includes the Limited Use compliance statement).
 - [x] No analytics/tracking; no data leaves the machine. Data-usage declaration to tick in the dashboard: *website content* (screenshots, page URL/title, JavaScript errors — `console.error` only on user-configured project domains) — processed locally only, not sold, not transferred, single-purpose only.
-- [x] Store assets: screenshots 1280×800 ready in `docs/manual/images/` (editor.png, settings.png, recorder-*.png, recording-overlay.png); promo tile 440×280 in `docs/store-assets/promo-tile-440x280.png`; store icon = `public/icon/128.png`.
+- [x] Store assets: five store screenshots 1280×800 in `docs/store-assets/screenshots/` (composed by `scripts/make-store-shots.mjs` from the guide shots in `docs/manual/images/`); promo tile 440×280 in `docs/store-assets/promo-tile-440x280.png`; store icon = `public/icon/128.png`.
 
 ## Dashboard submission checklist
 
@@ -53,7 +53,7 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 ## Listing copy (draft)
 
 **Short description (≤132 chars):**
-"Deployment feedback made easy: annotated screenshots and voice screencasts, saved locally or shared via email. No accounts, no cloud."
+"Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud." (129 chars)
 
 **Category:** Developer Tools · **Language:** English (Polish UI included)
 

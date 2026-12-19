@@ -1,25 +1,26 @@
-# Chrome Web Store — submission pack (v0.10.0 update)
+# Chrome Web Store — submission pack (v0.12.0 update)
 
-The extension is **already published** and v0.9.1 is live; this is an update to
-the existing item, not a new submission. File to upload:
-`.output/usrhelper-0.10.0-chrome.zip` (rebuild with `npm run zip` if needed).
+The extension is **already published**; this is an update to the existing item,
+not a new submission. File to upload: `.output/usrhelper-0.12.0-chrome.zip`
+(rebuild with `npm run zip` if needed; it is also attached to the
+[v0.12.0 GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.12.0)).
+The previous pack in this file was written for v0.10.0; see section 8 for
+everything that ships since then.
 
 **The single most important fact for this review: the permission set is
-unchanged from the published version.** Verified on 2026-07-24 by diffing the
-built manifest against the manifest inside `usrhelper-0.9.1-chrome.zip`:
+unchanged.** Verified on 2026-12-19 against the built v0.12.0 manifest:
 
-| | Published (v0.9.1) | v0.10.0 |
+| | v0.10.0 | v0.12.0 |
 |---|---|---|
 | `permissions` | activeTab, tabs, downloads, storage, scripting | identical |
 | `host_permissions` | `<all_urls>` | identical |
 | `optional_permissions` | none | none |
+| `web_accessible_resources` | none | `camera.html`, `use_dynamic_url: true` |
 
-No new permissions means no re-consent prompt for existing users, and no new
-permission justifications to write. In particular, the new "copy the report as
-Markdown" button declares **no** `clipboardWrite` permission: it calls
-`navigator.clipboard.writeText()` from the extension's own focused pages, where
-the async Clipboard API needs no grant. The clipboard is written on the user's
-click and never read.
+No new permissions means no re-consent prompt for existing users. The one manifest
+addition is the web-accessible `camera.html` — the live camera bubble. It is not a
+permission and needs no justification field, but the reviewer note (section 5)
+explains it, because a reviewer will see it in the manifest diff.
 
 ---
 
@@ -30,28 +31,26 @@ status set, contact email verified. Nothing to change.
 
 ## 2. Package tab
 
-**Package → Upload new package** → `usrhelper-0.10.0-chrome.zip`.
+**Package → Upload new package** → `usrhelper-0.12.0-chrome.zip`.
 
-The version in `manifest.json` (0.10.0) must be higher than the published one, or
-the upload is rejected. It is — Chrome compares version parts numerically, so
-0.10.0 outranks 0.9.1.
+The version in `manifest.json` (0.12.0) is higher than any published one, so the
+upload is accepted.
 
 ## 3. Store listing tab
 
-Title, summary, category and language are unchanged:
-
 | Field | Value |
 |---|---|
-| Title | `UsrHelper` |
-| Summary (≤132) | `Deployment feedback made easy: annotated screenshots and voice screencasts, saved locally or sent by email. No accounts, no cloud.` (130 chars — the previous wording in this file was 133 and would have been rejected) |
-| Category | `Developer Tools` |
-| Language | `English` |
+| Title | `UsrHelper` (unchanged) |
+| Summary (≤132) | `Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.` (129 chars — now mentions the camera) |
+| Category | `Developer Tools` (unchanged) |
+| Language | `English` (unchanged) |
 
-**Detailed description — replace the published text with this. It opens with a
-short lead (what it is for, why it exists, who it is for) before any feature
-list, covers every shipped feature in plain English, and states advantages as
-verifiable facts without naming or disparaging any other product. Length: 10598 of
-the 16000 characters allowed.**
+**Detailed description — replace the published text with this.** Compared with
+the v0.10.0 text, the recording section now covers the on-page countdown, the
+REC badge, the popup controls and the live, draggable camera bubble; "why people
+choose it", privacy and permissions each gained a line about the camera. It
+states advantages as verifiable facts without naming any other product.
+Length: 12465 of the 16000 characters allowed.
 
 ```
 WHAT IT IS FOR
@@ -92,6 +91,8 @@ WHY PEOPLE CHOOSE IT
 • It is free and open source, under the MIT licence. Anyone can read the code, check what it really does with your data, or build it themselves.
 
 • You hide sensitive data before the file exists. The mosaic brush is painted into the exported image itself. The hidden part is gone for good — it is not a layer that someone could switch off later.
+
+• The video shows what you saw. The camera bubble sits on the page itself, so it appears in the recording exactly where you put it, out of the way of what you are showing.
 
 • Recording keeps running when you switch to another tab. Browsers slow down background tabs, which can freeze a recording. UsrHelper does the recording work in a separate worker, so your video keeps its frames while you move around the app you are testing.
 
@@ -137,9 +138,10 @@ RECORDING YOUR SCREEN
 
 • Choose what to record: one tab, a window, or the whole screen.
 • Speak while you record. A level meter shows that your microphone is actually working before you start.
-• A 3-2-1 countdown gives you a moment to get ready.
-• Pause and resume as needed. A timer shows how long you have been recording.
-• Optional camera bubble in the corner.
+• A 3-2-1 countdown gives you a moment to get ready. When you record a tab or a window, the countdown also appears on that page, right where you are looking.
+• You always know when you are being recorded. The extension icon shows a blinking red REC badge for as long as the recording runs, whichever tab you are on.
+• Pause, resume and stop from the recorder or straight from the toolbar popup, which also shows how long you have been recording.
+• Optional camera bubble: your live camera picture in a circle on the page you are recording, so you see yourself while you talk. Drag it anywhere — before the recording starts or while it runs. It remembers its place for next time, comes back after a page reload, follows you when you switch tabs, and disappears with the camera switched off as soon as the recording ends.
 • Optional clock burned into the video.
 • Your clicks show up as ripples, so viewers see where you pressed.
 • Keyboard shortcuts appear as captions, for example "Ctrl + B". Ordinary typing is never shown — if you type a password during a recording, it does not appear on screen.
@@ -201,6 +203,7 @@ PRIVACY
 • Your settings live in your own Chrome profile.
 • Errors that a page prints to its console are collected only for the domains you list in your project profile. That list is empty until you fill it in, so on every other website the extension does not touch the page's console at all.
 • Anonymized areas are destroyed in the saved file, not hidden behind something.
+• The camera picture is shown only on the page you are recording, inside a frame of the extension that the page itself cannot read. It ends up only in the recording you save yourself. The camera is on only while a recording with the camera bubble is running.
 
 Privacy policy: https://amigouk.github.io/UsrHelper/privacy.html
 
@@ -216,6 +219,8 @@ WHY IT ASKS FOR PERMISSIONS
   – During a recording, the click ripples and key captions follow you into every tab you open.
   – Region selection and full-page capture must work on whatever site you are testing, and nobody can know that site in advance.
 
+The camera and the microphone are not extension permissions: Chrome asks you before they are used for the first time, as it would for any website.
+
 All of it is processed on your computer.
 
 
@@ -226,67 +231,98 @@ Ideas and problem reports: https://attv.uk/projects/usrhelper.html
 Source code: https://github.com/AmigoUK/UsrHelper
 ```
 
-**Graphics — the owner supplies the screenshots for this update:**
+**Graphics:**
 
 | Asset | File |
 |---|---|
 | Store icon 128×128 | `public/icon/128.png` (unchanged) |
-| Screenshots | Owner's own set: `annotations.jpg`, `click path.jpg`, `features.jpg`, `json.jpg` — these **replace** the generated set, decided 2026-07-22. Each file must be exactly 1280×800 or 640×400, PNG or JPEG, or the dashboard refuses it. |
+| Screenshots (upload in this order) | `docs/store-assets/screenshots/01-annotate.png` · `02-record.png` · `03-recording-state.png` · `04-report.png` · `05-profiles.png` |
 | Small promo tile 440×280 | `docs/store-assets/promo-tile-440x280.png` (unchanged) |
-| Promotional video | `https://youtu.be/UESEtxdViBM` — verified Public on 2026-07-22 (title "UsrHelper"), so the field will accept it. The store takes a YouTube URL and nothing else. |
+| Promotional video | `https://youtu.be/UESEtxdViBM` (unchanged; it predates the live camera bubble) |
 
-The generated screenshots in `docs/manual/images/` stay in the repository for
-the user guide; they are simply not used in the listing any more.
+The five screenshots are 1280×800 PNG, the size the dashboard requires. They
+**replace** the owner's hand-made set from 2026-07-22 (`annotations.jpg`,
+`click path.jpg`, `features.jpg`, `json.jpg`), which predates the live camera
+bubble, the on-page countdown and the popup recording controls. Delete the old
+ones in the dashboard first: the store keeps at most five.
+
+Each one is a real screenshot of v0.12.0 under a headline, composed by
+`scripts/make-store-shots.mjs` from the user-guide shots that
+`scripts/make-docs-shots.mjs` takes of the built extension. The camera bubble
+shows an illustrated stand-in (`scripts/assets/fake-camera.svg`) fed to Chrome
+as its fake camera, not a real person. To refresh them after a UI change:
+
+```
+npm run build && xvfb-run -a node scripts/make-docs-shots.mjs && node scripts/make-store-shots.mjs
+```
+
+| # | Headline | Shows |
+|---|---|---|
+| 1 | Show exactly what is wrong | The annotation editor: frame, arrow, label, numbered steps, a sticky note and the mosaic brush. |
+| 2 | Record your screen, your voice and a live camera | A recorded page with the camera bubble dragged to the top-right corner, a click ripple and a key caption. |
+| 3 | You always know when it is recording | The 3-2-1 countdown on the recorded page with the camera bubble, next to the popup's recording panel (elapsed time, Pause, Stop recording). |
+| 4 | A complete report, saved on your computer | The annotated image next to an excerpt of the real details file that the same run saved (`docs/store-assets/report-sample.json`): description, time, page address, environment, a page error, the sticky note and the file name. The demo app throws that error on purpose. |
+| 5 | One setup for the whole team | Settings: reporter details and a project profile with recipients and Export. |
 
 ## 4. Privacy tab
 
-Single purpose and permission justifications are **unchanged** — the permissions
-themselves did not change, so leave the existing text in place:
+**Single purpose** — unchanged:
 
 ```
 Capturing deployment feedback: the extension's only purpose is letting users create annotated screenshots and narrated screen recordings of the software they are testing, saved locally and handed off by email or by copying the report to the clipboard.
 ```
 
+**Permission justifications** — unchanged; the text from `docs/STORE_LISTING.md`
+already mentions the countdown and recorder tab under `tabs`, and the transient
+recording state under `storage`.
+
 **Data usage declarations** — keep **Website content** ticked, and update the
-description to match the narrowed capture:
+description so it also names the camera picture:
 
 ```
-Screenshots and recordings the user explicitly starts, the page URL and title, and JavaScript errors. Messages logged through console.error are captured only on domains the user configured in their project profile; that list is empty by default. All processing is local, nothing is transmitted, sold, or shared.
+Screenshots and recordings the user explicitly starts, the page URL and title, and JavaScript errors. Messages logged through console.error are captured only on domains the user configured in their project profile; that list is empty by default. If the user turns on the camera bubble, their own camera picture is shown on the page being recorded and is part of the recording they save. All processing is local, nothing is transmitted, sold, or shared.
 ```
 
 Privacy policy URL is unchanged: `https://amigouk.github.io/UsrHelper/privacy.html`
+(already updated for the camera bubble in v0.12.0).
 
 ## 5. Note for the reviewer (optional field, worth filling in)
 
 ```
-This update adds one feature: a button that copies the finished report to the user's clipboard as Markdown, for teams who file bugs in an issue tracker rather than by email. It requests no new permissions — the permission set is byte-identical to the published version.
+This update changes how the optional camera bubble works in screen recordings. It requests no new permissions — the permission set is identical to the published version.
 
-No clipboard permission is declared. The write is navigator.clipboard.writeText() called from the extension's own focused pages (the annotation editor and the recorder), where the async Clipboard API requires no grant. The clipboard is written only when the user clicks that button, and is never read.
+The one manifest addition is a web-accessible resource, camera.html, declared with use_dynamic_url: true. It is the camera bubble: an extension page shown in a small iframe on the page being recorded, so the user sees their live camera picture and can drag it out of the way; the screen recording captures it where it sits. The frame's src is built from chrome.runtime.dynamicId, so pages see only a per-session id. The page cannot read the camera picture (cross-origin frame). Before calling getUserMedia, camera.html asks the extension's background whether its tab hosts the bubble of a running recording and stays off otherwise; it releases the camera when the recording ends or moves to another tab. A page that embeds camera.html on its own therefore cannot turn the camera on.
 
-All processing remains local; the extension has no backend and transmits nothing.
+The iframe carries allow="camera *" rather than a bare "camera", because the frame is redirected to the per-session origin and a bare "camera" delegates only to the original src origin. The frame only ever holds the extension's own page.
+
+Other changes: a 3-2-1 countdown on the recorded page, a REC badge on the toolbar icon while recording, and Pause/Stop controls in the popup. All processing remains local; the extension has no backend and transmits nothing.
 ```
 
 ## 6. Distribution tab
 
-**Nothing to change.** The item is already **Public** (confirmed by the owner on
-2026-07-22), which is the intended state. Leave visibility alone — changing it
-triggers a re-review for no benefit.
+**Nothing to change.** The item is **Public**. Leave visibility alone — changing
+it triggers a re-review for no benefit.
 
 ## 7. Submit
 
 - **Submit for review.** An update still goes through review; with no permission
-  change it is usually faster than the first submission.
+  change it is usually faster than a first submission. The new web-accessible
+  resource may draw a closer look — the reviewer note above answers it.
 - The published version stays live for existing users until the update is
   approved, so a slow review costs nothing.
 - If rejected, the email carries a colour+element code — fix and resubmit, or
   file one substantiated appeal.
 
-## 8. What ships in this update (v0.9.1 → v0.10.0)
+## 8. What ships in this update (since v0.10.0)
 
-One release since the published build:
-
-- **v0.10.0** — **Save + Copy**: the finished report is copied to the clipboard
-  as Markdown (heading, metadata table, sticky notes, console errors, file
-  names), for teams filing into Jira, GitHub/GitLab issues or Teams. Also the
-  MIT licence file the repository was missing, and a demo video linked from the
-  README.
+- **v0.12.0** — the camera bubble is live on the page instead of being burned
+  into the video: draggable before and during the recording, remembers its
+  place, survives a page reload, follows tab switches, and disappears with the
+  camera off when the recording ends. The camera turns on only in the tab that
+  hosts the bubble of a running recording.
+- **v0.11.0** — the 3-2-1 countdown also appears on the shared tab or window; a
+  blinking red REC badge on the toolbar icon while recording; Pause, Resume and
+  Stop recording from the popup. Fixed: stopping the share during the countdown
+  no longer leaves the recorder stuck.
+- **v0.10.1** — build-toolchain security updates only (no change to the shipped
+  extension's behaviour).

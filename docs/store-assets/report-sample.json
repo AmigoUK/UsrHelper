@@ -1,0 +1,51 @@
+{
+  "kind": "screenshot",
+  "reporter": {
+    "customerNo": "C-102",
+    "company": "ACME Ltd",
+    "firstName": "Jan",
+    "lastName": "Kowalski",
+    "anyDesk": "123 456 789"
+  },
+  "description": "Order #1043 shows a negative total after applying the discount.",
+  "capturedAt": "2026-12-19T19:24:54.508Z",
+  "pageUrl": "http://orders.acme.test:8124/",
+  "pageTitle": "ACME Orders — Demo App",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.0.0 Safari/537.36",
+    "platform": "Linux",
+    "architecture": "x86-64",
+    "browser": "Chromium 161.0.8219.4",
+    "language": "en-GB",
+    "screenResolution": "1280x800",
+    "viewport": "1280x800",
+    "devicePixelRatio": 1
+  },
+  "consoleErrors": [
+    {
+      "message": "Uncaught TypeError: InvoiceService: total must not be negative (order 1043)",
+      "source": "http://orders.acme.test:8124/:24",
+      "at": "2026-12-19T19:24:54.241Z"
+    }
+  ],
+  "clickPath": [
+    {
+      "x": 640,
+      "y": 420,
+      "scrollX": 0,
+      "scrollY": 0,
+      "button": "left",
+      "at": "2026-12-19T19:24:54.451Z"
+    }
+  ],
+  "notes": [
+    {
+      "index": 1,
+      "text": "Discount is applied twice — reproduced on 3 orders."
+    }
+  ],
+  "files": [
+    "UsrHelper/my-project/UsrHelper_2026-12-19_19-24-57.png"
+  ],
+  "extensionVersion": "0.12.0"
+}

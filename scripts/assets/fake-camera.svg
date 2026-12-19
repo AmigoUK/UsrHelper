@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <!-- Illustrated stand-in for a webcam picture in documentation and store screenshots. Not a real person. -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#bfdbfe"/>
+    </linearGradient>
+    <linearGradient id="sweater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)"/>
+  <!-- shelf and plant in the background -->
+  <rect x="80" y="150" width="120" height="8" rx="3" fill="#93c5fd"/>
+  <rect x="104" y="118" width="26" height="32" rx="4" fill="#60a5fa"/>
+  <rect x="136" y="110" width="20" height="40" rx="4" fill="#3b82f6"/>
+  <rect x="470" y="300" width="46" height="60" rx="8" fill="#a5b4fc"/>
+  <ellipse cx="493" cy="292" rx="34" ry="22" fill="#4ade80"/>
+  <ellipse cx="478" cy="276" rx="16" ry="26" fill="#22c55e"/>
+  <g transform="translate(320 330) scale(1.3) translate(-320 -330)">
+  <!-- shoulders -->
+  <path d="M150 480 C160 380 230 340 320 340 C410 340 480 380 490 480 Z" fill="url(#sweater)"/>
+  <path d="M290 340 L320 380 L350 340 Z" fill="#f8fafc"/>
+  <!-- neck -->
+  <rect x="296" y="290" width="48" height="58" rx="18" fill="#e0a77e"/>
+  <!-- hair back -->
+  <ellipse cx="320" cy="200" rx="98" ry="104" fill="#3f2a1e"/>
+  <!-- face -->
+  <ellipse cx="320" cy="214" rx="80" ry="94" fill="#f1bd94"/>
+  <!-- ears -->
+  <ellipse cx="240" cy="220" rx="14" ry="22" fill="#e9ae86"/>
+  <ellipse cx="400" cy="220" rx="14" ry="22" fill="#e9ae86"/>
+  <!-- fringe -->
+  <path d="M236 190 C240 120 300 96 344 104 C384 110 410 140 404 192 C380 160 340 146 300 150 C270 154 250 168 236 190 Z" fill="#3f2a1e"/>
+  <!-- brows, eyes, smile -->
+  <path d="M270 190 q16 -10 32 0" stroke="#3f2a1e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M338 190 q16 -10 32 0" stroke="#3f2a1e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="286" cy="214" r="8" fill="#1f2937"/>
+  <circle cx="354" cy="214" r="8" fill="#1f2937"/>
+  <path d="M292 256 q28 24 56 0" stroke="#9a3412" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="266" cy="244" rx="12" ry="7" fill="#f59e9e" opacity="0.5"/>
+  <ellipse cx="374" cy="244" rx="12" ry="7" fill="#f59e9e" opacity="0.5"/>
+  <!-- headset with microphone -->
+  <path d="M232 214 C232 120 408 120 408 214" stroke="#111827" stroke-width="10" fill="none"/>
+  <rect x="222" y="196" width="22" height="44" rx="9" fill="#111827"/>
+  <rect x="396" y="196" width="22" height="44" rx="9" fill="#111827"/>
+  <path d="M236 238 C240 272 262 286 290 284" stroke="#111827" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="294" cy="284" r="8" fill="#111827"/>
+  </g>
+</svg>
