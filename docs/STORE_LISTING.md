@@ -1,6 +1,6 @@
 # Chrome Web Store — listing & review notes
 
-Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-19 (v0.12.0) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision). The ready-to-paste update pack is `docs/SUBMISSION.md`.
+Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-19 (v0.12.1) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision). The ready-to-paste update pack is `docs/SUBMISSION.md`.
 
 ## Single purpose
 

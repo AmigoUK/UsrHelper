@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.12.1] — 2026-12-19
+
 ### Fixed
 - **Saving could stall or leave a file out of the report.** A small file — a short recording clip, the report's details file or an exported profile — can finish downloading before the extension starts listening for the "finished" event. That save then never registered: the recorder could show "Recording saved (0 clip(s))" and leave the clip out of the report's file list and the email reminder, and Save in the editor or the recorder, or a profile export, could stay stuck while the file was already in Downloads. The extension now also checks the download's current state, so a download that has already finished counts. Seen in about one recording in ten in automated runs.
 
@@ -214,7 +218,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.10.0...v0.10.1

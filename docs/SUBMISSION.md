@@ -1,16 +1,16 @@
-# Chrome Web Store — submission pack (v0.12.0 update)
+# Chrome Web Store — submission pack (v0.12.1 update)
 
 The extension is **already published**; this is an update to the existing item,
-not a new submission. File to upload: `.output/usrhelper-0.12.0-chrome.zip`
+not a new submission. File to upload: `.output/usrhelper-0.12.1-chrome.zip`
 (rebuild with `npm run zip` if needed; it is also attached to the
-[v0.12.0 GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.12.0)).
+[v0.12.1 GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.12.1)).
 The previous pack in this file was written for v0.10.0; see section 8 for
 everything that ships since then.
 
 **The single most important fact for this review: the permission set is
-unchanged.** Verified on 2026-12-19 against the built v0.12.0 manifest:
+unchanged.** Verified on 2026-12-19 against the built v0.12.1 manifest:
 
-| | v0.10.0 | v0.12.0 |
+| | v0.10.0 | v0.12.1 |
 |---|---|---|
 | `permissions` | activeTab, tabs, downloads, storage, scripting | identical |
 | `host_permissions` | `<all_urls>` | identical |
@@ -31,9 +31,9 @@ status set, contact email verified. Nothing to change.
 
 ## 2. Package tab
 
-**Package → Upload new package** → `usrhelper-0.12.0-chrome.zip`.
+**Package → Upload new package** → `usrhelper-0.12.1-chrome.zip`.
 
-The version in `manifest.json` (0.12.0) is higher than any published one, so the
+The version in `manifest.json` (0.12.1) is higher than any published one, so the
 upload is accepted.
 
 ## 3. Store listing tab
@@ -246,7 +246,7 @@ The five screenshots are 1280×800 PNG, the size the dashboard requires. They
 bubble, the on-page countdown and the popup recording controls. Delete the old
 ones in the dashboard first: the store keeps at most five.
 
-Each one is a real screenshot of v0.12.0 under a headline, composed by
+Each one is a real screenshot of v0.12.1 under a headline, composed by
 `scripts/make-store-shots.mjs` from the user-guide shots that
 `scripts/make-docs-shots.mjs` takes of the built extension. The camera bubble
 shows an illustrated stand-in (`scripts/assets/fake-camera.svg`) fed to Chrome
@@ -314,6 +314,11 @@ it triggers a re-review for no benefit.
   file one substantiated appeal.
 
 ## 8. What ships in this update (since v0.10.0)
+
+- **v0.12.1** — fixed: a small file (a short recording clip, the report's
+  details file or an exported profile) could finish downloading before the
+  extension listened for it; the clip was then left out of the report, or Save
+  stayed stuck although the file was already in Downloads.
 
 - **v0.12.0** — the camera bubble is live on the page instead of being burned
   into the video: draggable before and during the recording, remembers its
