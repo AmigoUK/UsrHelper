@@ -223,7 +223,7 @@ export function EditorApp() {
     if (!editingSecond) {
       activate(other);
       setReplaced(true);
-      setRecord({ ...record, partial: undefined, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
+      setRecord({ ...record, frame: undefined, partial: undefined, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
         devicePixelRatio: 1, regionOrigin: undefined });
     }
     setOther(undefined);
@@ -235,10 +235,10 @@ export function EditorApp() {
   const revision = () => JSON.stringify([description, first().index, first().layers,
     other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
     omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced]);
-  const defaults = projectPrivacy(profile?.privacy);
+  const defaults = projectPrivacy(profile?.privacy, record?.frame ? { reporter: true } : {});
   const activePrivacy = privacyKeys.filter(key => key === 'details' ? omitDetails : omit[key]);
   const guard = useReportGuard((baseline) => !!record && (label.trim() !== (record.draft?.label ?? '') || !!cropRect || !!textAnchor.current ||
-    revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [], null, record?.mode,
+    revision() !== (baseline ?? JSON.stringify([record?.frame ? record.frame.caption : profile?.descriptionTemplate || '', 0, [], null, record?.mode,
       defaults.omitDetails, !!defaults.omit.page, !!defaults.omit.errors, !!defaults.omit.clicks, !!defaults.omit.reporter, null, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -265,12 +265,16 @@ export function EditorApp() {
       const privacy = projectPrivacy(p.privacy, rec.draft?.omit, rec.draft?.omitDetails);
       setOmit(privacy.omit);
       setOmitDetails(privacy.omitDetails);
-      if (rec.draft && (rec.profileId !== p.id || rec.draft.projectContext !== projectContext(s, p) ||
+      if (rec.frame && !rec.draft) {
+        setChoose(true);
+        setOmit({ ...privacy.omit, reporter: true });
+      } else if (rec.draft && (rec.profileId !== p.id || rec.draft.projectContext !== projectContext(s, p) ||
            rec.draft.fingerprint !== await recipientFingerprint(p))) {
         setChoose(true);
       } else setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
-      if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
+      if (rec.frame) setDescription(rec.frame.caption);
+      else if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
 
       const bitmap = await createImageBitmap(rec.blob);
       const base = document.createElement('canvas');
@@ -1019,14 +1023,15 @@ export function EditorApp() {
   }
 
   if (choose && settings) return <main class="card" style="max-width:540px;margin:10vh auto">
-    <p>{t('draft.review')}</p>
-    <p>{t('draft.localAnswers')}</p>
+    {record?.frame && !record.draft ? <p>{t('frame.project')}</p> :
+      <><p>{t('draft.review')}</p><p>{t('draft.localAnswers')}</p></>}
     {settings.profiles.map(p => <button style="display:block;margin:8px" key={p.id} onClick={() => {
-      if (record?.profileId !== p.id) {
+      if (!(record?.frame && !record.draft) && record?.profileId !== p.id) {
         if (!window.confirm([t('recipient.switch'), p.name, reporterFor(settings.reporter, p)?.customerNo].join('\n'))) return;
         setAnswers({});
       }
-      const privacy = projectPrivacy(p.privacy, omit, omitDetails);
+      const privacy = record?.frame && !record.draft
+        ? projectPrivacy(p.privacy, { reporter: true }) : projectPrivacy(p.privacy, omit, omitDetails);
       setOmit(privacy.omit);
       setOmitDetails(privacy.omitDetails);
       setProfile(p);

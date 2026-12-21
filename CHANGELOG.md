@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.48.0] — 2026-12-21
+
+### Added
+- **Annotate a paused video frame.** Pause a local WebM, optionally include the clip time and choose Annotate paused frame. Select a project. The editor starts without reporter details in the export. Redact visible personal information, including the camera image. The video stays separate.
+
 ## [0.47.0] — 2026-12-21
 
 ### Added
@@ -506,7 +511,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.2...v0.46.0
 [0.45.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.1...v0.45.2

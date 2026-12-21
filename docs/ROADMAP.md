@@ -1,6 +1,6 @@
 # UsrHelper roadmap after v0.45.0
 
-21 December 2026 · **Approved · shipped through v0.47.0** · [Baseline build](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0) · [Previous roadmap](ROADMAP-v0.40-v0.45.md) · [Backlog](BACKLOG.md)
+21 December 2026 · **Approved · shipped through v0.48.0** · [Baseline build](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0) · [Previous roadmap](ROADMAP-v0.40-v0.45.md) · [Backlog](BACKLOG.md)
 
 **Fix reports that cannot be reopened and captures that omit the bottom of a page first.** Then help people share evidence within an attachment limit, work with existing recordings and send a readable report to someone without the extension.
 

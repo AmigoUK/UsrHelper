@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Annotate a paused video frame.
 - Play clips without recording markers.
 - Check attachment sizes before sharing.
 - Warn when full-page capture stops early.

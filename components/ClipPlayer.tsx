@@ -1,3 +1,4 @@
+import { editFrame, frameTime } from '@/lib/videoFrame';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { formatElapsed } from '@/lib/recordingState';
@@ -14,6 +15,10 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
   const [filename, setFilename] = useState('');
   const [status, setStatus] = useState('');
   const [ready, setReady] = useState(false);
+  const [includeTime, setIncludeTime] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const [time, setTime] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
   const timer = useRef<number>();
   const target = useRef<number>();
@@ -30,6 +35,9 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
     video.current?.pause();
     stopSeeking();
     setSource('');
+    setPaused(true);
+    setTime(0);
+    setIncludeTime(false);
     setFilename('');
     setReady(false);
     setStatus('');
@@ -93,9 +101,14 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
     {source && <>
       <p>{filename}</p>
       <video key={source} ref={video} src={source} controls preload="auto" style="width:100%;max-height:52vh"
+        onPlay={() => setPaused(false)} onPause={() => setPaused(true)}
+        onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
+        onSeeking={() => setReady(false)}
         onCanPlay={() => setReady(true)}
         onError={() => { stopSeeking(); setReady(false); setStatus('clip.invalid'); }}
         onSeeked={e => {
+          setReady(e.currentTarget.readyState >= 2);
+          setTime(e.currentTarget.currentTime);
           if (target.current === undefined) return;
           const ok = Math.abs(e.currentTarget.currentTime - target.current) < 1;
           stopSeeking();
@@ -105,6 +118,18 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
         {marker && <button class="primary" disabled={!ready} onClick={seek}>{t('clip.jump')}</button>}
         <button onClick={clear}>{t('clip.release')}</button>
       </div>
+      <p class="hint">{t('frame.hint')}</p>
+      <label><input type="checkbox" checked={includeTime} onChange={e => setIncludeTime(e.currentTarget.checked)} />
+        {t('frame.add')} · {frameTime(time)}</label>
+      <button disabled={busy || !ready || !paused} onClick={async () => {
+        const player = video.current;
+        if (!player || busy) return;
+        setBusy(true);
+        setStatus('');
+        try { await editFrame(player, includeTime); }
+        catch { if (video.current === player) setStatus('frame.failed'); }
+        finally { setBusy(false); }
+      }}>{t('frame.edit')}</button>
     </>}
     {status && <p role="status">{t(status)}</p>}
   </section>;

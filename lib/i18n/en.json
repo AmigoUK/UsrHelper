@@ -1,4 +1,9 @@
 {
+  "frame.edit": "Annotate paused frame",
+  "frame.add": "Include clip time in description",
+  "frame.hint": "Pause first. The camera and any personal information visible in the frame remain in the image. Redact them before sharing.",
+  "frame.failed": "Cannot capture this frame. Wait for the video to load and pause it. Limit 24 million pixels and 16384 per side.",
+  "frame.project": "Choose a project for the new screenshot. Reporter details start excluded.",
   "clip.list": "Recording clips",
   "limit.title": "Check attachments before email or copy",
   "limit.fileMB": "Per file (MB)",

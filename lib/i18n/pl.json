@@ -1,4 +1,9 @@
 {
+  "frame.edit": "Opisz zatrzymaną klatkę",
+  "frame.add": "Dodaj czas w klipie do opisu",
+  "frame.hint": "Najpierw zatrzymaj film. Kamera i widoczne dane osobowe pozostaną na obrazie. Zakryj je przed udostępnieniem.",
+  "frame.failed": "Nie można pobrać klatki. Poczekaj na załadowanie filmu i zatrzymaj go. Limit to 24 mln pikseli i 16384 na bok.",
+  "frame.project": "Wybierz projekt dla nowego zrzutu. Dane zgłaszającego są domyślnie wykluczone.",
   "clip.list": "Części nagrania",
   "limit.title": "Sprawdź załączniki przed wysłaniem lub skopiowaniem",
   "limit.fileMB": "Na plik (MB)",
