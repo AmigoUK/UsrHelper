@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.21.0] — 2026-12-21
+
+### Added
+- The recorder and popup show microphone status. The recorder explains that tab and system audio are excluded and warns when Chrome reports a muted or disconnected microphone.
+- Choose **Continue without microphone** while access is pending to record video only. Granting access later does not add audio to that session.
+
 ## [0.20.0] — 2026-12-21
 
 ### Added
@@ -296,7 +302,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.17.0...v0.18.0
