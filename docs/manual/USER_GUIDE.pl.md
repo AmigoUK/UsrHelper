@@ -55,7 +55,7 @@ Ustaw kolejno:
 
 Kliknij **Zapisz ustawienia** u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.
 
-Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Rozszerzenie przechwytuje `console.error` na domenach ze wszystkich profili. Początkowo wszystkie listy są puste.
+Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia `console.error` na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.
 
 ## 3. Zrzuty ekranu
 
@@ -134,6 +134,8 @@ Podczas nagrywania ikona wtyczki na pasku narzędzi pokazuje migającą czerwon�
 
 ![Panel po nagraniu — lista klipów i opis](images/recorder-done.png)
 
+Zostaw kartę rejestratora otwartą do zakończenia zapisu wszystkich klipów. Dopiero wtedy możesz zapisać, skopiować lub wysłać raport. Jeśli zapis się nie uda, kliknij **Ponów**, aby zapisać tylko brakujące klipy.
+
 Po zatrzymaniu dopisz opis i kliknij **💾 Zapisz** (metadane `.json`), **✉ Zapisz + Email** albo **📋 Zapisz + Kopiuj**, żeby zgłoszenie trafiło do schowka jako Markdown.
 
 ## 6. Historia i profile projektów
@@ -143,7 +145,7 @@ Popup pokazuje **ostatnie zgłoszenia** z miniaturami:
 - **Pokaż plik** — otwiera menedżer plików z zaznaczonym plikiem;
 - **Wyślij ponownie** — otwiera nową wiadomość email z danymi zgłoszenia.
 
-**Wyślij ponownie** korzysta z profilu przypisanego do raportu. Po usunięciu projektu lub przy starszym raporcie bez przypisanego profilu używa bieżącego profilu domyślnego. Sprawdź adresatów przed wysłaniem.
+**Wyślij ponownie** korzysta z profilu przypisanego do raportu. Gdy brakuje projektu, wybierz go z listy. Przy starszych raportach lub po zmianie adresatów sprawdź pola Do i CC, a następnie kliknij **Otwórz szkic**. Wiadomość wysyłasz samodzielnie.
 
 **Udostępnianie profili.** Przycisk **Eksportuj** zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu **Importuj profil…** sprawdź adresatów, numer i domeny. Kliknij **Dodaj ten profil**, a następnie **Zapisz ustawienia**. Import pozostawia profil domyślny bez zmian.
 
@@ -177,7 +179,7 @@ Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu 
 
 **Nic się nie skopiowało.** Chrome odmawia zapisu do schowka, gdy karta straci fokus. Wtyczka pokazuje wtedy zgłoszenie w polu tekstowym z zaznaczoną treścią — naciśnij `Ctrl+C` (`Cmd+C`) i skopiuj ręcznie. Pliki i tak są już zapisane.
 
-**Zamazane dane — czy na pewno bezpieczne?** Tak. Mozaika jest wtapiana w pikselową zawartość pliku PNG przy zapisie — oryginalnych pikseli nie da się odzyskać z pliku wynikowego.
+**Czy mozaika wystarczy do ukrycia poufnych danych?** Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.
 
 ---
 

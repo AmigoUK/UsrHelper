@@ -1,5 +1,7 @@
 # UsrHelper v0.14.0 verification — 2026-12-21
 
+> **Follow-up in v0.14.1.** The three issues below were corrected. All 26 expanded resilience checks passed against the extracted ZIP, including delayed downloads, interrupted writes, deleted profiles, changed CC and disabled context. The remainder of this report documents v0.14.0.
+
 **Decision: prioritize recording integrity before the next feature release.** An immediate save during a slow video download produced an incomplete report. The video itself finished downloading. Two other behaviors deserve product decisions before wider deployment.
 
 ## Evidence and scope

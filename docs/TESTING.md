@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, both Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The release check **exits nonzero on v0.14.0** because five resilience checks currently fail. See the [results and reproduction steps](QA-v0.14.0.md).
+This runs TypeScript, Vitest, npm audit, ZIP creation, both Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. Run the current tests against v0.14.1 or newer.
 
 ```bash
 npm run compile
@@ -64,7 +64,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.14.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.14.1-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

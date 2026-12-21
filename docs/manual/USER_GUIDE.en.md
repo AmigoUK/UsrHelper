@@ -55,7 +55,7 @@ Configure top to bottom:
 
 Click **Save settings** at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.
 
-Use **+** to add a project tab. **Set as default** moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example `app.example.com, *.staging.example.com`. The extension captures `console.error` on domains listed in any profile. All lists start empty.
+Use **+** to add a project tab. **Set as default** moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example `app.example.com, *.staging.example.com`. With error capture enabled, the extension captures `console.error` on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the editor discards the unsaved capture. All lists start empty.
 
 ## 3. Screenshots
 
@@ -134,6 +134,8 @@ While recording, the extension icon in the toolbar shows a blinking red **REC** 
 
 ![Panel after recording — clip list and description](images/recorder-done.png)
 
+Keep the recorder open until every clip finishes saving. Report actions become available once all clips are on disk. If a write fails, choose **Retry** to save only the missing clips.
+
 After stopping, add a description and click **💾 Save** (writes the `.json` metadata), **✉ Save + Email**, or **📋 Save + Copy** to put the report in the clipboard as Markdown.
 
 ## 6. History and project profiles
@@ -143,7 +145,7 @@ The popup lists your **recent reports** with thumbnails:
 - **Show file** — opens the file manager with the file selected;
 - **Email again** — opens a new email message with the report details.
 
-**Email again** uses the report’s project. If the project has been deleted or the report predates project tracking, it uses the current default. Check the recipients before sending.
+**Email again** uses the report’s project. If the project is missing, choose a project explicitly. For older reports or changes to To or CC, check the recipients and click **Open draft**. You still send the message yourself.
 
 **Sharing profiles.** **Export** saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose **Import profile…**, check the recipients, number and domains, then click **Add this profile** and **Save settings**. Import leaves the default unchanged.
 
@@ -177,7 +179,7 @@ The timestamp lives in three places: the file name, visibly on the image/recordi
 
 **Nothing was copied.** Chrome refuses a clipboard write when the tab lost focus. The extension then shows the report in a text box with everything selected — press `Ctrl+C` (`Cmd+C`) to copy it by hand. Your files are already saved either way.
 
-**Is the mosaic really safe?** Yes. The mosaic is baked into the PNG's pixel data at save time — the original pixels cannot be recovered from the exported file.
+**Can I rely on the mosaic to hide secrets?** Pixelation can leave recognizable clues. Crop sensitive information out before sharing. Check the image and report details separately.
 
 ---
 

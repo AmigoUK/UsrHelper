@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.14.1] — 2026-12-21
+
+### Fixed
+- Recording reports now wait for all video downloads, including a final clip still being written at Stop. Retry saves only failed clips. Completed files stay in recording order.
+- Email again asks you to select a project if the original is missing. It shows To and CC before opening a draft when recipients have changed or cannot be verified.
+- Disabled click paths and JavaScript errors stay out of temporary screenshot storage. The editor hides disabled click stamps and removes its temporary original on normal tab closure.
+
 ## [0.14.0] — 2026-12-21
 
 ### Added
@@ -243,7 +250,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.1...v0.12.2

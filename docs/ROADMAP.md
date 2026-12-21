@@ -2,7 +2,7 @@
 
 Research snapshot · 21 December 2026 · baseline [v0.14.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.14.0)
 
-**Fix incomplete recording reports first. Make annotations easier to read next.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Release numbers below describe possible scope. No dates or public commitments have been made.
+**The three fixes in 0.14.1 have shipped. The next proposal is more readable annotations.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.14.1 describe possible scope without release dates.
 
 ## What users actually asked for
 
@@ -23,7 +23,7 @@ Effort is relative and includes localization and tests. Small means one bounded 
 | Stage | Outcome and smallest useful change | Effort | Evidence and exit criteria |
 |---|---|---|---|
 | 0.14.1 · integrity | Wait for every clip to finish. Surface failures, allow retry and keep the original ordering. | M | [R1/R2](QA-v0.14.0.md). Immediate Save, Email and Copy must each list every successful clip once, even after a slow write. |
-| 0.14.1 · recipients | Require project selection if a history entry points to a deleted project. Show To and CC before handing ambiguous drafts to the mail app. | S–M | H1. A report from A must never silently address B. Retain one click for an unchanged profile. Extend the rule to older entries after testing. |
+| 0.14.1 · recipients | Require project selection if a history entry points to a deleted project. Show To and CC before handing ambiguous drafts to the mail app. | S–M | H1. A report from A must never silently address B. Retain one click for an unchanged profile. Older entries require review too. |
 | 0.14.1 · local data | Apply tracking choices before storing the screenshot and hide disabled click stamps. Explain the limits of pixelation in the guides. | M | P1–P4. Inspect the stored record, editor and exports with both switches on and off. Preserve the enabled workflow. |
 | 0.15 · readable evidence | Separate text and step size from line width. Offer a contrast outline and a small set of local fonts. Add optional per-project styles without writing to settings on each stroke. | M | Top public request. At least 9 of 10 labels readable by a recipient at normal ticket size on mixed backgrounds. Check Polish glyphs, crop, undo and PNG rendering. |
 | 0.15 · lines | Add solid, dashed and dotted presets to relevant tools. Preserve existing solid defaults. | S | One vote. A user can distinguish two regions without relying on color. Preview matches export and undo restores the previous style. |

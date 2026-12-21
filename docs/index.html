@@ -113,7 +113,7 @@
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Recording settings — toggles and the camera bubble&#39;s corner"></p>
 <p>Click <strong>Save settings</strong> at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.</p>
-<p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. The extension captures <code>console.error</code> on domains listed in any profile. All lists start empty.</p>
+<p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. With error capture enabled, the extension captures <code>console.error</code> on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the editor discards the unsaved capture. All lists start empty.</p>
 <h2 id="3-screenshots">3. Screenshots</h2>
 <p>Click the <strong>U</strong> icon in the toolbar:</p>
 <p><img src="manual/images/popup.png" alt="Extension popup"></p>
@@ -202,6 +202,7 @@
 <p><img src="manual/images/popup-recording.png" alt="The popup while recording — elapsed time, Pause and Stop recording"></p>
 <p><strong>⏹ Stop &amp; save</strong> ends the session. The recording splits automatically into <strong>standalone clips</strong> (default: 5 minutes each, 30-minute total cap — configurable per profile). Each clip is a separate <code>.webm</code> file (<code>…_part-01.webm</code>, <code>…_part-02.webm</code>).</p>
 <p><img src="manual/images/recorder-done.png" alt="Panel after recording — clip list and description"></p>
+<p>Keep the recorder open until every clip finishes saving. Report actions become available once all clips are on disk. If a write fails, choose <strong>Retry</strong> to save only the missing clips.</p>
 <p>After stopping, add a description and click <strong>💾 Save</strong> (writes the <code>.json</code> metadata), <strong>✉ Save + Email</strong>, or <strong>📋 Save + Copy</strong> to put the report in the clipboard as Markdown.</p>
 <h2 id="6-history-and-project-profiles">6. History and project profiles</h2>
 <p>The popup lists your <strong>recent reports</strong> with thumbnails:</p>
@@ -209,7 +210,7 @@
 <li><strong>Show file</strong> — opens the file manager with the file selected;</li>
 <li><strong>Email again</strong> — opens a new email message with the report details.</li>
 </ul>
-<p><strong>Email again</strong> uses the report’s project. If the project has been deleted or the report predates project tracking, it uses the current default. Check the recipients before sending.</p>
+<p><strong>Email again</strong> uses the report’s project. If the project is missing, choose a project explicitly. For older reports or changes to To or CC, check the recipients and click <strong>Open draft</strong>. You still send the message yourself.</p>
 <p><strong>Sharing profiles.</strong> <strong>Export</strong> saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose <strong>Import profile…</strong>, check the recipients, number and domains, then click <strong>Add this profile</strong> and <strong>Save settings</strong>. Import leaves the default unchanged.</p>
 <h2 id="7-what-a-report-contains">7. What a report contains</h2>
 <p>Every report is a set of files in <code>Downloads/&lt;subfolder&gt;/</code>:</p>
@@ -243,7 +244,7 @@
 <p><strong>I pasted the copied report and the screenshot is missing.</strong> Only the text is copied. The Markdown names the saved file — attach or drag it into the ticket, and the tracker will upload it.</p>
 <p><strong>The pasted report shows raw <code>|</code> characters instead of a table.</strong> The target does not render Markdown (some chat boxes and plain-text fields do not). The report is still complete and readable; a Jira, GitHub or GitLab description field renders it properly.</p>
 <p><strong>Nothing was copied.</strong> Chrome refuses a clipboard write when the tab lost focus. The extension then shows the report in a text box with everything selected — press <code>Ctrl+C</code> (<code>Cmd+C</code>) to copy it by hand. Your files are already saved either way.</p>
-<p><strong>Is the mosaic really safe?</strong> Yes. The mosaic is baked into the PNG&#39;s pixel data at save time — the original pixels cannot be recovered from the exported file.</p>
+<p><strong>Can I rely on the mosaic to hide secrets?</strong> Pixelation can leave recognizable clues. Crop sensitive information out before sharing. Check the image and report details separately.</p>
 <hr>
 <p><em>UsrHelper · <a href="https://github.com/AmigoUK/UsrHelper">github.com/AmigoUK/UsrHelper</a> · Project &amp; Development: Tomasz &#39;Amigo&#39; Lewandowski · <a href="mailto:dev@attv.uk">dev@attv.uk</a> · <a href="https://www.attv.uk">www.attv.uk</a></em></p>
 </article>
@@ -311,7 +312,7 @@
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Ustawienia nagrywania — przełączniki i róg dymka z kamerką"></p>
 <p>Kliknij <strong>Zapisz ustawienia</strong> u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.</p>
-<p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Rozszerzenie przechwytuje <code>console.error</code> na domenach ze wszystkich profili. Początkowo wszystkie listy są puste.</p>
+<p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia <code>console.error</code> na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.</p>
 <h2 id="3-zrzuty-ekranu">3. Zrzuty ekranu</h2>
 <p>Kliknij ikonę <strong>U</strong> na pasku:</p>
 <p><img src="manual/images/popup.png" alt="Popup wtyczki"></p>
@@ -400,6 +401,7 @@
 <p><img src="manual/images/popup-recording.png" alt="Popup podczas nagrywania — upływający czas, Pauza i Zatrzymaj nagrywanie"></p>
 <p><strong>⏹ Zatrzymaj i zapisz</strong> kończy sesję. Nagranie dzieli się automatycznie na <strong>samodzielne klipy</strong> (domyślnie po 5 minut, limit całości 30 minut — konfigurowalne w profilu). Każdy klip to osobny plik <code>.webm</code> (<code>…_part-01.webm</code>, <code>…_part-02.webm</code>).</p>
 <p><img src="manual/images/recorder-done.png" alt="Panel po nagraniu — lista klipów i opis"></p>
+<p>Zostaw kartę rejestratora otwartą do zakończenia zapisu wszystkich klipów. Dopiero wtedy możesz zapisać, skopiować lub wysłać raport. Jeśli zapis się nie uda, kliknij <strong>Ponów</strong>, aby zapisać tylko brakujące klipy.</p>
 <p>Po zatrzymaniu dopisz opis i kliknij <strong>💾 Zapisz</strong> (metadane <code>.json</code>), <strong>✉ Zapisz + Email</strong> albo <strong>📋 Zapisz + Kopiuj</strong>, żeby zgłoszenie trafiło do schowka jako Markdown.</p>
 <h2 id="6-historia-i-profile-projektów">6. Historia i profile projektów</h2>
 <p>Popup pokazuje <strong>ostatnie zgłoszenia</strong> z miniaturami:</p>
@@ -407,7 +409,7 @@
 <li><strong>Pokaż plik</strong> — otwiera menedżer plików z zaznaczonym plikiem;</li>
 <li><strong>Wyślij ponownie</strong> — otwiera nową wiadomość email z danymi zgłoszenia.</li>
 </ul>
-<p><strong>Wyślij ponownie</strong> korzysta z profilu przypisanego do raportu. Po usunięciu projektu lub przy starszym raporcie bez przypisanego profilu używa bieżącego profilu domyślnego. Sprawdź adresatów przed wysłaniem.</p>
+<p><strong>Wyślij ponownie</strong> korzysta z profilu przypisanego do raportu. Gdy brakuje projektu, wybierz go z listy. Przy starszych raportach lub po zmianie adresatów sprawdź pola Do i CC, a następnie kliknij <strong>Otwórz szkic</strong>. Wiadomość wysyłasz samodzielnie.</p>
 <p><strong>Udostępnianie profili.</strong> Przycisk <strong>Eksportuj</strong> zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu <strong>Importuj profil…</strong> sprawdź adresatów, numer i domeny. Kliknij <strong>Dodaj ten profil</strong>, a następnie <strong>Zapisz ustawienia</strong>. Import pozostawia profil domyślny bez zmian.</p>
 <h2 id="7-co-zawiera-raport">7. Co zawiera raport</h2>
 <p>Każde zgłoszenie to komplet plików w <code>Pobrane/&lt;podfolder&gt;/</code>:</p>
@@ -441,7 +443,7 @@
 <p><strong>Wkleiłem skopiowane zgłoszenie i nie ma zrzutu.</strong> Do schowka trafia sam tekst. Markdown podaje nazwę zapisanego pliku — dołącz go albo przeciągnij do zgłoszenia, a system sam go wgra.</p>
 <p><strong>Po wklejeniu widzę surowe znaki <code>|</code> zamiast tabeli.</strong> Miejsce, w które wklejasz, nie renderuje Markdownu (część okien czatu i pól tekstowych tego nie robi). Zgłoszenie jest kompletne i czytelne; pole opisu w Jirze, na GitHubie i GitLabie wyświetli je poprawnie.</p>
 <p><strong>Nic się nie skopiowało.</strong> Chrome odmawia zapisu do schowka, gdy karta straci fokus. Wtyczka pokazuje wtedy zgłoszenie w polu tekstowym z zaznaczoną treścią — naciśnij <code>Ctrl+C</code> (<code>Cmd+C</code>) i skopiuj ręcznie. Pliki i tak są już zapisane.</p>
-<p><strong>Zamazane dane — czy na pewno bezpieczne?</strong> Tak. Mozaika jest wtapiana w pikselową zawartość pliku PNG przy zapisie — oryginalnych pikseli nie da się odzyskać z pliku wynikowego.</p>
+<p><strong>Czy mozaika wystarczy do ukrycia poufnych danych?</strong> Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.</p>
 <hr>
 <p><em>UsrHelper · <a href="https://github.com/AmigoUK/UsrHelper">github.com/AmigoUK/UsrHelper</a> · Project &amp; Development: Tomasz &#39;Amigo&#39; Lewandowski · <a href="mailto:dev@attv.uk">dev@attv.uk</a> · <a href="https://www.attv.uk">www.attv.uk</a></em></p>
 </article>
