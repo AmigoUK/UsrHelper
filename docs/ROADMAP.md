@@ -4,7 +4,7 @@ Research snapshot · 21 December 2026 · [v0.24.0](https://github.com/AmigoUK/Us
 
 **Fix capture integrity first.** In a controlled test, changing tabs during a full-page capture put parts of both tabs in one screenshot. A second test showed that saving an older settings tab could undo changes from another tab. Both findings warrant maintenance releases before adding features.
 
-The eight releases below are approved. The [backlog](BACKLOG.md) tracks decisions. The [previous roadmap](ROADMAP-v0.14-v0.24.md) covers the releases through 0.24.0. No dates or store approvals are assumed.
+The eight releases below shipped through v0.30.0. Pilot targets and physical device checks remain separate validation tasks. The [backlog](BACKLOG.md) tracks decisions. The [previous roadmap](ROADMAP-v0.14-v0.24.md) covers the releases through 0.24.0. No dates or store approvals are assumed.
 
 ## Release sequence
 

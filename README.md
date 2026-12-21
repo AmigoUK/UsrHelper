@@ -20,6 +20,8 @@ One click, nothing to configure, no account to create. It works offline; if you 
 ## Features
 
 ### Screenshots
+- **Delayed screenshots** let you open a menu during a 3 or 5 second delay. Reopen the popup to cancel. Changing tabs or navigating cancels capture.
+- **Edit a label or note** with Select and a double-click or Enter. Escape cancels and Undo restores the previous text.
 - **Three capture modes:** visible area, full page (auto-scroll & stitch), selected region.
 - **Annotation editor:** freehand marker, rectangle/ellipse, arrow, text, numbered step markers (1-2-3…), crop, full undo/redo. Set text size and step diameter independently, choose a local font and contrast outline, and distinguish shapes and arrows with solid, dashed or dotted lines.
 - **Even row and column** space three or more selected step markers without changing their numbers.
@@ -48,7 +50,11 @@ One click, nothing to configure, no account to create. It works offline; if you 
 - Companion `.json` with the description, exact time, page URL/title, environment info (browser, OS, resolution), recent console errors, and click path.
 - **Email hand-off:** one click opens a pre-filled email (`mailto:`) with To/CC recipients from settings; the extension reminds you which file to attach.
 - **Markdown hand-off:** one click copies the same report as Markdown — heading, metadata table, sticky notes, console errors, file names — ready to paste into Jira, GitHub/GitLab issues or Teams instead of retyping it.
-- Report history in the popup (thumbnails, show file, re-email).
+- **Attachments** lists each file with its download status. Show file reveals an available download.
+- **Report history** shows five recent entries. View all reports searches up to 20 locally by text, project, type and date. Removing an entry keeps the files.
+- **Report privacy** lets you exclude reporter details, page title and URL, clicks or errors in Preview export. Review free text and media separately.
+- **Microphone mute** in the popup and recorder keeps shared tab audio playing.
+- **Settings conflicts** prompt you to review changes when another tab saves a newer copy.
 - **Settings** have Save buttons at the top and bottom. Chrome warns before you leave with unsaved changes. Each project has a tab and can override your general customer number.
 - **Guided reports** are optional. In a project tab, click **Add bug report template** and save settings. New screenshots and recordings start with Steps, Expected and Actual. Edit the wording or use free text for one report.
 - **Project profiles** control recipients, folder, template and recording limits. The popup suggests the first profile matching the page domain or the starred default. Your choice applies to one capture or recording. Export shares the open project, including its project customer number and optional annotation defaults. Review imported settings and click **Save settings** to keep them.

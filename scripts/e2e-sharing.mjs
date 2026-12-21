@@ -76,10 +76,16 @@ try {
     await editor.getByLabel('Remove queries').check();
     await editor.locator('.editor-sidebar textarea').fill('Synthetic report');
     await preview.click();
+    const privateReport = captures.length > 0;
+    if (privateReport) {
+      await dialog.getByLabel('Title and page URL').check();
+      await dialog.getByLabel('Console errors').check();
+    }
     const meta = JSON.parse(await dialog.locator('pre').innerText());
-    assert.equal(meta.pageUrl, 'https://qa.invalid/orders');
+    assert.equal(meta.pageUrl, privateReport ? '' : 'https://qa.invalid/orders');
     assert.equal(meta.description, 'Synthetic report');
-    assert.equal(meta.consoleErrors.at(-1).source, 'https://qa.invalid/app.js');
+    if (privateReport) assert.deepEqual(meta.consoleErrors, []);
+    else assert.equal(meta.consoleErrors.at(-1).source, 'https://qa.invalid/app.js');
     const zoom = dialog.getByRole('button', { name: 'Toggle full size' });
     await zoom.click();
     assert.equal(await zoom.getAttribute('aria-pressed'), 'true');
@@ -98,7 +104,9 @@ try {
     await dialog.getByRole('button', { name: /Save \+ Copy/ }).click();
     await editor.waitForSelector('text=Saved to Downloads/');
     const history = await editor.evaluate(async () => (await chrome.storage.local.get('history')).history[0]);
+    await editor.getByRole('button', { name: 'Show file', exact: true }).nth(1).waitFor();
     assert.equal(history.pageUrl, meta.pageUrl);
+    assert.equal(history.pageTitle, meta.pageTitle);
     const paths = await editor.evaluate(ids => Promise.all(ids.map(async id =>
       (await chrome.downloads.search({ id }))[0].filename)), history.downloadIds);
     const png = await readFile(paths[0]);
@@ -114,6 +122,7 @@ try {
     });
     await editor.keyboard.press('Control+v');
     const markdown = await editor.locator('#paste-test').inputValue();
+    if (privateReport) assert(!/qa.invalid|Synthetic failure|\bQA\b/.test(markdown));
     assert(markdown.includes(meta.pageUrl) && !markdown.includes('token=hidden') && !markdown.includes('#private'));
 
     const copy = editor.getByRole('button', { name: 'Copy image' });

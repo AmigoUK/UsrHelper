@@ -62,14 +62,18 @@ export async function loadHistory(): Promise<HistoryEntry[]> {
 }
 
 export async function addHistoryEntry(entry: HistoryEntry): Promise<void> {
-  const history = await loadHistory();
-  history.unshift(entry);
-  await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, HISTORY_LIMIT) });
+  await navigator.locks.request('usrhelper-history', async () => {
+    const history = await loadHistory();
+    history.unshift(entry);
+    await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, HISTORY_LIMIT) });
+  });
 }
 
 export async function removeHistoryEntry(id: string): Promise<void> {
-  const history = await loadHistory();
-  await chrome.storage.local.set({ [HISTORY_KEY]: history.filter((e) => e.id !== id) });
+  await navigator.locks.request('usrhelper-history', async () => {
+    const history = await loadHistory();
+    await chrome.storage.local.set({ [HISTORY_KEY]: history.filter((e) => e.id !== id) });
+  });
 }
 
 export function newId(): string {

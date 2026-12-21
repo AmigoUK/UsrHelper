@@ -1,3 +1,5 @@
+import { reviewed } from '../lib/reportContext';
+import { buildReportBody } from '../lib/mailto';
 import { describe, expect, it } from 'vitest';
 import { buildMarkdownReport } from '../lib/markdownReport';
 import type { ReportMetadata } from '../lib/types';
@@ -214,4 +216,19 @@ describe('buildMarkdownReport — click path', () => {
     );
     expect(md).not.toContain('meta.clickPath');
   });
+});
+
+it('omits excluded details from JSON, mail and Markdown without changing the source', () => {
+  const original: ReportMetadata = {
+    ...meta, reporter: { firstName: 'PrivateName', lastName: '', company: '', anyDesk: '', customerNo: 'PrivateID' },
+    clickPath: [{ x: 9, y: 2, scrollX: 0, scrollY: 0, button: 'left', at: 'PrivateTime' }],
+  };
+  const safe = reviewed(original, { reporter: true, page: true, clicks: true, errors: true });
+  for (const output of [JSON.stringify(safe), buildReportBody(safe, t), buildMarkdownReport(safe, t)]) {
+    expect(output).not.toMatch(/Private|Orders|app\.example|TypeError/);
+    expect(output).toContain('Button does nothing');
+  }
+  expect(reviewed(original, {})).toEqual(original);
+  expect(original.reporter?.customerNo).toBe('PrivateID');
+  expect(original.clickPath).toHaveLength(1);
 });

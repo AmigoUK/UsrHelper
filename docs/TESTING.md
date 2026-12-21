@@ -46,6 +46,16 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - [ ] History in popup: entries with thumbnails; "Show file" opens the file manager; "Email again" opens a pre-filled email.
 - [ ] Credit footer with version visible on the settings page.
 
+## Regression checks through 0.30
+
+- Switch tabs and return during full-page capture. Verify that capture stops and retry succeeds. Cancel a delayed capture and try a hover menu.
+- Edit settings in two tabs and save one. Check both conflict choices and reload the saved settings.
+- Create a conflicting download name. Check every PNG, WebM and JSON name. Delete one file and erase a different download record. Verify that neither opens another file.
+- Exclude unique reporter, page, click and error values. Check the JSON, email subject and body, Markdown, clipboard fallback and local history. Repeat with a recording.
+- Edit a note after cropping, undo, redo and compare Preview with saved output. Verify that Copy image stays unavailable until the next save.
+- With a physical microphone, test mute during pause, device loss, headphones and speakers. Check both sides of a clip boundary for continued tab audio.
+- Filter 20 reports including a deleted project and a legacy entry. Check recipient review after changing a project. Remove an entry and verify its downloads remain.
+
 ## Automated
 
 Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprobe) and ImageMagick. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
@@ -75,7 +85,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.29.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.30.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

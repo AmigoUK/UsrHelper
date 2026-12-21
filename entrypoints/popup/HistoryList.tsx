@@ -3,7 +3,7 @@ import { recipientFingerprint } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { buildMailtoUrl } from '@/lib/mailto';
-import { loadHistory, loadSettings } from '@/lib/storage';
+import { loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
 
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
 
@@ -23,7 +23,18 @@ async function compose(entry: HistoryEntry, profile: ProjectProfile): Promise<vo
   await chrome.tabs.create({ url });
 }
 
-export function HistoryList() {
+function localDate(iso: string) {
+  const date = new Date(iso);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+export function HistoryList({ full = false }: { full?: boolean }) {
+  const [profiles, setProfiles] = useState<ProjectProfile[]>([]);
+  const [project, setProject] = useState('');
+  const [kind, setKind] = useState('');
+  const [date, setDate] = useState('');
+  const [query, setQuery] = useState('');
   const { t } = useT();
   const [expanded, expand] = useState<string>();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -46,14 +57,51 @@ export function HistoryList() {
   }
 
   useEffect(() => {
-    void loadHistory().then(setHistory);
-  }, []);
+    const refresh = () => void loadHistory().then(setHistory);
+    const refreshProfiles = () => void loadSettings().then(settings => setProfiles(settings.profiles));
+    refresh();
+    if (!full) return;
+    refreshProfiles();
+    const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && changes.history) refresh();
+      if (area === 'sync' && changes.settings) { refreshProfiles(); setReview(null); }
+    };
+    chrome.storage.onChanged.addListener(changed);
+    return () => chrome.storage.onChanged.removeListener(changed);
+  }, [full]);
+
+  const profileOf = (entry: HistoryEntry) => profiles.find(p => p.id === entry.profileId);
+  const results = full ? history.filter(entry =>
+    (!project || (profileOf(entry) ? 'id:' + entry.profileId : 'unknown') === project) &&
+    (!kind || entry.kind === kind) && (!date || localDate(entry.createdAt) === date) &&
+    [entry.pageTitle, entry.pageUrl, entry.description, ...entry.files].join(' ').toLowerCase()
+      .includes(query.trim().toLowerCase())) : history.slice(0, 5);
 
   return (
     <div style="margin-top: 14px;">
       <h2 style="margin: 0 0 6px;">{t('popup.history.title')}</h2>
       {history.length === 0 && <div class="hint">{t('popup.history.empty')}</div>}
-      {history.slice(0, 5).map((entry) => (
+      {!full && !!history.length && <button onClick={() => void chrome.tabs.create({
+        url: chrome.runtime.getURL('/history.html'),
+      })}>{t('history.all')}</button>}
+      {full && <div class="row" style="flex-wrap:wrap;margin-bottom:12px">
+        <input type="search" placeholder={t('history.search')} aria-label={t('history.search')} value={query}
+          onInput={e => setQuery(e.currentTarget.value)} />
+        <select aria-label={t('history.project')} value={project} onChange={e => setProject(e.currentTarget.value)}>
+          <option value="">{t('history.project')}</option>
+          {profiles.map(p => <option key={p.id} value={'id:' + p.id}>{p.name}</option>)}
+          <option value="unknown">{t('history.unknown')}</option>
+        </select>
+        <select aria-label={t('history.type')} value={kind} onChange={e => setKind(e.currentTarget.value)}>
+          <option value="">{t('history.type')}</option>
+          <option value="screenshot">{t('mailto.subject.screenshot')}</option>
+          <option value="screencast">{t('mailto.subject.screencast')}</option>
+        </select>
+        <label>{t('history.date')} <input type="date" value={date} onInput={e => setDate(e.currentTarget.value)} /></label>
+        <button onClick={() => { setQuery(''); setKind(''); setDate(''); setProject(''); }}>{t('history.reset')}</button>
+      </div>}
+      {full && !!history.length && !results.length && <p>{t('history.empty')}</p>}
+      {results.map((entry) => (
         <div key={entry.id} class="card" style="padding: 8px; margin-bottom: 6px;">
           <div class="row">
             {entry.thumbnailDataUrl && (
@@ -77,6 +125,13 @@ export function HistoryList() {
               {t('popup.history.mailto')}
             </button>
           </div>
+          {full && <div style="overflow-wrap:anywhere">
+            <strong>{profileOf(entry)?.name ?? t('history.unknown')}</strong>
+            <p>{entry.description}</p>
+            <button onClick={async () => {
+              if (window.confirm(t('history.confirm'))) await removeHistoryEntry(entry.id);
+            }}>{t('history.remove')}</button>
+          </div>}
           {expanded === entry.id && <Attachments files={entry.files.map((path, i) => ({
             path, downloadId: entry.downloadIds[i],
           }))} />}

@@ -134,6 +134,29 @@ try {
   await options.waitForFunction(() => [...document.querySelectorAll('input')].some(i => i.value === 'Retained'));
   assert.equal(await field(options, 'Company').inputValue(), 'Changed');
   console.log('PASS blocked stale settings and refreshed clean tab');
+  await options.evaluate(() => chrome.storage.local.set({ history: Array.from({ length: 20 }, (_, i) => ({
+    id: String(i), kind: i % 2 ? 'screenshot' : 'screencast',
+    profileId: i < 18 ? 'default' : i === 18 ? 'deleted' : undefined,
+    createdAt: new Date(2026, 10, 20 - i, 12).toISOString(), pageTitle: 'Issue ' + i,
+    pageUrl: '', description: 'Example', files: ['clip.webm'], downloadIds: [999999],
+  })) }));
+  const history = await extensionPage('history');
+  const count = n => history.waitForFunction(n => document.querySelectorAll('.card').length === n, n);
+  await count(20);
+  await history.getByLabel('All projects').selectOption('unknown');
+  await count(2);
+  await history.getByLabel('All types').selectOption('screenshot');
+  await count(1);
+  await history.getByLabel('Report date').fill('2026-11-01');
+  await history.getByRole('searchbox').fill('Issue 19');
+  await history.getByText('Attachments (1)').click();
+  await history.getByText('File unavailable', { exact: false }).waitFor();
+  history.once('dialog', d => d.accept());
+  await history.getByText('Remove from history').click();
+  await count(0);
+  await history.getByText('Clear filters').click();
+  await count(19);
+  console.log('PASS history limit, unknown projects, filters, missing file and removal');
 } finally {
   await context.close();
 }
