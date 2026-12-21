@@ -1,4 +1,8 @@
 {
+  "editor.newCopy": "Save new copy",
+  "editor.emailReport": "Email report",
+  "editor.copyReport": "Copy report",
+  "export.missing": "A download is unavailable. Save a new copy before sharing.",
   "draft.conflict": "Another tab changed or removed this draft, or it expired. Reloading discards your changes.",
   "draft.reload": "Load latest version",
   "draft.keep": "Keep editing",

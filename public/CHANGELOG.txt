@@ -1,10 +1,11 @@
-UsrHelper 0.35.2
+UsrHelper 0.35.3
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.35.2
-If another tab changed your draft, load the latest version, keep editing or save a separate draft. A stale tab cannot replace or remove the newer saved revision.
+WHAT'S NEW IN 0.35.3
+Use Copy report or Email report after saving. Save new copy deliberately creates another set. Editing the report or losing a download requires a new export.
 
 RECENT UPDATES
+0.35.2  If another tab changed your draft, load the latest version, keep editing or save a separate draft. A stale tab cannot replace or remove the newer saved revision.
 0.35.1  Check the current project and addresses when prompted. Cancel to keep the exported files without opening email. Resuming the same project retains enabled answers.
 0.35.0  Choose which projects ask for severity, reproducibility and affected build. Fill in only the fields you need. Blank answers stay out of the report. Sharing a profile shares the field choices without your answers.
 0.34.0  Compare two screenshots in one report. Redact each image separately, add captions and choose their order. Chrome keeps its built-in history page.
@@ -22,14 +23,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.35.2/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.35.3/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.35.2
-Gdy inna karta zmieni szkic, możesz wczytać najnowszą wersję, kontynuować edycję albo zapisać osobny szkic. Starsza karta nie zastąpi ani nie usunie nowszej wersji.
+CO NOWEGO W 0.35.3
+Po zapisie użyj opcji Kopiuj raport lub Wyślij raport e-mailem. Zapisz nową kopię tworzy kolejny zestaw. Zmiana raportu lub brak pobranego pliku wymaga ponownego eksportu.
 
 OSTATNIE ZMIANY
+0.35.2  Gdy inna karta zmieni szkic, możesz wczytać najnowszą wersję, kontynuować edycję albo zapisać osobny szkic. Starsza karta nie zastąpi ani nie usunie nowszej wersji.
 0.35.1  Sprawdź projekt i adresy w oknie potwierdzenia. Anulowanie zachowuje pliki bez otwierania poczty. Po wznowieniu tego samego projektu odpowiedzi na aktywne pytania pozostają w szkicu.
 0.35.0  Wybierz, w których projektach zgłaszający może podać wagę błędu, powtarzalność i wersję aplikacji. Wypełnij tylko potrzebne pola. Puste odpowiedzi nie trafiają do raportu. Udostępniany profil zawiera wybór pól bez Twoich odpowiedzi.
 0.34.0  Porównaj dwa zrzuty w jednym zgłoszeniu. Nałóż maski na każdy obraz osobno, dodaj podpisy i ustal kolejność. Chrome zachowuje własną stronę historii.

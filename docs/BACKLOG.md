@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.35.3 · Copy or email a saved screenshot without downloading it again
 - v0.36.0 · Recognize and manage local drafts
 - v0.37.0 · Zoom and pan while placing precise annotations and masks
 - v0.38.0 · Capture transient content with optional keyboard shortcuts
@@ -25,6 +24,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Share a saved screenshot without duplicate downloads** in v0.35.3.
 - **Protect concurrent draft edits** in v0.35.2.
 - **Verify recipients before opening email** in v0.35.1.
 - **Optional report fields per project** in v0.35.0.

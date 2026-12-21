@@ -123,6 +123,26 @@ try {
     ['application/json', 'image/png']);
   assert(!await dirty(ed));
   console.log('PASS retry keeps exactly one PNG and JSON');
+  await ed.evaluate(() => {
+    window.open = url => { window.mail = url; };
+    navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+  });
+  await ed.getByRole('button', { name: /Copy report/ }).click();
+  await ed.locator('.clipboard-fallback').waitFor();
+  await changeRecipient('emailTo', 'final@example.invalid');
+  ed.once('dialog', dialog => dialog.accept());
+  await ed.getByRole('button', { name: /Email report/ }).click();
+  await ed.waitForFunction(() => decodeURIComponent(window.mail || '').includes('final@example.invalid'));
+  assert.deepEqual(await ed.evaluate(async () => [
+    (await chrome.storage.local.get('history')).history.length, (await chrome.downloads.search({})).length,
+  ]), [1, 2]);
+  await ed.evaluate(async () => {
+    const search = chrome.downloads.search.bind(chrome.downloads);
+    chrome.downloads.search = q => q.id ? Promise.resolve([]) : search(q);
+  });
+  await ed.getByRole('button', { name: /Copy report/ }).click();
+  await ed.getByText(/A download is unavailable/).waitFor();
+  console.log('PASS one export for copy and email, missing file blocks reuse');
   await ed.close();
   const rec = await context.newPage();
   await rec.goto(ext('recorder.html'));

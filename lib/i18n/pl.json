@@ -1,4 +1,8 @@
 {
+  "editor.newCopy": "Zapisz nową kopię",
+  "editor.emailReport": "Wyślij raport e-mailem",
+  "editor.copyReport": "Kopiuj raport",
+  "export.missing": "Brakuje pobranego pliku. Zapisz nową kopię przed udostępnieniem.",
   "draft.conflict": "Szkic zmieniono, usunięto lub upłynął termin ważności. Wczytanie odrzuci Twoje zmiany.",
   "draft.reload": "Wczytaj najnowszą wersję",
   "draft.keep": "Kontynuuj edycję",

@@ -122,7 +122,7 @@ export function EditorApp() {
   const [discardError, setDiscardError] = useState(false);
   const [saveError, setSaveError] = useState('');
   const pending = useRef<{
-    key: string; prepared: ScreenshotExport; image?: SavedFile; second?: SavedFile; json?: SavedFile; id: string;
+    complete?: boolean; key: string; prepared: ScreenshotExport; image?: SavedFile; second?: SavedFile; json?: SavedFile; id: string;
   } | null>(null);
   const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -863,9 +863,19 @@ export function EditorApp() {
     try {
       const key = revision();
       let job = pending.current;
-      if (job && (job.key !== key || (job.image && !await available(job.image)) || (job.second && !await available(job.second)))) {
+      if (job?.complete && job.key === key && handoff !== 'preview') {
+        if (handoff === 'none') {
+          invalidateExport();
+          job = null;
+        } else if (!savedFiles || !(await Promise.all(savedFiles.map(available))).every(Boolean)) {
+          setSaveError('export.missing');
+          return;
+        }
+      }
+      if (job && !job.complete && (job.key !== key || (job.image && !await available(job.image)) || (job.second && !await available(job.second)))) {
         job = pending.current = null;
       }
+      if (job && job.key !== key) job = pending.current = null;
       const prepared = job?.prepared ?? preview ?? await prepareExport();
       if (handoff === 'preview') {
         setPreview(prepared);
@@ -883,34 +893,37 @@ export function EditorApp() {
         media.push(job.second);
       }
       stage = 'export.json';
-      if (job.json && !await available(job.json)) job.json = undefined;
+      if (!job.complete && job.json && !await available(job.json)) job.json = undefined;
       const json = job.json ??= await saveJson({ ...meta, files: media.map(f => f.path) }, profile.subfolder, companionFilename(base));
       const files = [...media, json];
       setSavedFiles(files);
       setSavedPng(blob);
       setImageStatus('');
       stage = 'export.history';
-      await addHistoryEntry({
-        recipientFingerprint: await recipientFingerprint(profile),
-        profileId: profile.id,
-        id: job.id,
-        kind: 'screenshot',
-        createdAt: new Date().toISOString(),
-        files: files.map((f) => f.path),
-        downloadIds: files.map((f) => f.downloadId),
-        thumbnailDataUrl: thumbnail,
-        description,
-        pageUrl: meta.pageUrl,
-        pageTitle: meta.pageTitle,
-      });
-      guard.saved.current = revision();
-      try {
-        if (await releaseEditor(record, (await chrome.tabs.getCurrent())?.id) && record.draft) {
-          setRecord({ ...record, draft: undefined });
+      if (!job.complete) {
+        await addHistoryEntry({
+          recipientFingerprint: await recipientFingerprint(profile),
+          profileId: profile.id,
+          id: job.id,
+          kind: 'screenshot',
+          createdAt: new Date().toISOString(),
+          files: files.map((f) => f.path),
+          downloadIds: files.map((f) => f.downloadId),
+          thumbnailDataUrl: thumbnail,
+          description,
+          pageUrl: meta.pageUrl,
+          pageTitle: meta.pageTitle,
+        });
+        guard.saved.current = revision();
+        try {
+          if (await releaseEditor(record, (await chrome.tabs.getCurrent())?.id) && record.draft) {
+            setRecord({ ...record, draft: undefined });
+          }
+        } catch (error) {
+          if (error instanceof DraftConflict) setConflict(true);
+          else setDraftStatus(t('draft.failed'));
         }
-      } catch (error) {
-        if (error instanceof DraftConflict) setConflict(true);
-        else setDraftStatus(t('draft.failed'));
+        job.complete = true;
       }
       stage = 'export.share';
       const reported = { ...meta, files: files.map((f) => f.path) };
@@ -932,7 +945,6 @@ export function EditorApp() {
         if (await copyText(markdown)) setCopied(true);
         else setCopyFallback(markdown);
       }
-      pending.current = null;
     } catch (err) {
       console.error(err);
       if (handoff === 'preview') setPreviewError(true);
@@ -965,17 +977,18 @@ export function EditorApp() {
   }
 
   const sidebarDisabled = !record || !profile || busy || !!cropRect || !!textInput;
+  const reuse = !!savedFiles && pending.current?.complete && pending.current.key === revision();
   const actions = (
     <div class="row">
-      <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>💾 {t('editor.save')}</button>
-      <button class="primary" disabled={sidebarDisabled} onClick={() => save('email')}>✉ {t('editor.saveEmail')}</button>
-      <button class="primary" disabled={sidebarDisabled} onClick={() => save('clipboard')}>📋 {t('editor.saveCopy')}</button>
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>💾 {t(reuse ? 'editor.newCopy' : 'editor.save')}</button>
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('email')}>✉ {t(reuse ? 'editor.emailReport' : 'editor.saveEmail')}</button>
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('clipboard')}>📋 {t(reuse ? 'editor.copyReport' : 'editor.saveCopy')}</button>
     </div>
   );
 
   return (
     <div class="editor-layout" inert={busy}>
-      {preview && <ExportPreview data={preview} omit={omit} change={setOmit} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
+      {preview && <ExportPreview data={preview} omit={omit} change={next => { invalidateExport(); setOmit(next); }} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
       <div class="editor-canvas-area" style="position: relative;">
         <canvas
           ref={canvasRef}
@@ -1136,7 +1149,7 @@ export function EditorApp() {
         )}
 
         <div style="flex: 1; display: flex; flex-direction: column;">
-          <ReportFields fields={profile?.reportFields} answers={answers} change={setAnswers} />
+          <ReportFields fields={profile?.reportFields} answers={answers} change={next => { invalidateExport(); setAnswers(next); }} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={text => { invalidateExport(); setDescription(text); }} />
         </div>
@@ -1198,7 +1211,7 @@ export function EditorApp() {
         {saveError && (
           <div class="card" style="border-color: var(--danger);">
             <div>{t(saveError)}</div>
-            <button disabled={sidebarDisabled} onClick={() => save('none')}>{t('editor.retry')}</button>
+            {saveError !== 'export.missing' && <button disabled={sidebarDisabled} onClick={() => save('none')}>{t('editor.retry')}</button>}
           </div>
         )}
 
