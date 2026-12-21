@@ -11,6 +11,9 @@
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "xvfb-run -a node scripts/e2e.mjs && xvfb-run -a node scripts/e2e-tabcapture.mjs",
+    "test:resilience": "xvfb-run -a node scripts/e2e-resilience.mjs",
+    "test:release": "npm run compile && npm test && npm audit && npm run zip && npm run test:e2e && npm run test:resilience",
     "test:watch": "vitest",
     "postinstall": "wxt prepare"
   },

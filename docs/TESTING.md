@@ -12,7 +12,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 ## Editor
 
 - [ ] Every tool draws: marker, rectangle, ellipse, arrow, text (Enter commits, Esc cancels), step markers auto-number 1-2-3.
-- [ ] **Anonymization brush**: paint over text → mosaic; in the saved PNG the text is unreadable and no original pixels are recoverable (zoom in to verify).
+- [ ] **Anonymization brush**: paint over text → mosaic; check the saved PNG and thumbnail at full size. Pixelation can leave clues. Use only synthetic text in this test.
 - [ ] Crop: drag + Apply crops the image; annotations keep their positions relative to content.
 - [ ] Undo/redo (buttons and Ctrl+Z / Ctrl+Y) across draws and crop; select tool moves and Del deletes an annotation.
 - [ ] "Add click path" stamps orange numbered markers where you clicked before capturing.
@@ -42,9 +42,42 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Automated
 
+Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
+
 ```bash
-npm run test     # 134 unit tests
-npm run compile  # tsc --noEmit
-npm run build
-xvfb-run -a node scripts/e2e.mjs   # 56 end-to-end checks in real Chromium
+npm run test:release
 ```
+
+This runs TypeScript, Vitest, npm audit, ZIP creation, both Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The release check **exits nonzero on v0.14.0** because five resilience checks currently fail. See the [results and reproduction steps](QA-v0.14.0.md).
+
+```bash
+npm run compile
+npm test
+npm audit
+npm run zip
+xvfb-run -a node scripts/e2e.mjs
+xvfb-run -a node scripts/e2e-tabcapture.mjs
+npm run test:resilience
+```
+
+To exercise a trusted released ZIP instead of rebuilding it, extract it into a fresh directory, then point both browser commands at the directory containing manifest.json.
+
+```bash
+build=$(mktemp -d)
+unzip -q .output/usrhelper-0.14.0-chrome.zip -d "$build"
+USRHELPER_EXT="$build" npm run test:e2e
+USRHELPER_EXT="$build" npm run test:resilience
+```
+
+The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Release-day checks with real devices
+
+- [ ] Upgrade a copy of a 0.13 profile. Verify default project, general customer number, recording limits and camera position. No manual migration should be needed.
+- [ ] Try duplicate and overlapping domain patterns, choose another project once, reopen the popup and verify that the stored default did not change.
+- [ ] Test PL and EN at 100%, 125% and 200% zoom. Use only the keyboard to select tabs and save. Check unsaved changes on reload and close.
+- [ ] Use test recipients from two organizations. Delete one profile, change CC in another and inspect the draft without sending it.
+- [ ] Use a disposable downloads location. Exercise a denied download, cancellation and a full test volume. Verify that JSON, history, video files and the status on screen agree.
+- [ ] Record with physical devices and unplug the microphone or camera mid-recording. Check playback, privacy lights and cleanup after Stop and after closing the recorder.
+- [ ] On a synthetic page with camera restrictions, check live-to-embedded transitions and playback after navigation. Inspect all clips after a long recording.
+- [ ] Record the OS, Chrome channel and version, extension version, language, reproduction steps, expected and actual outcome, and synthetic evidence. Never attach customer data.

@@ -5,7 +5,9 @@ Ideas accepted but not built yet. The public, votable roadmap lives on the
 in-repo record of what was agreed and why, so the reasoning is not lost between
 sessions.
 
-_Nothing pending right now._
+## Under review
+
+See the [research and proposed roadmap](ROADMAP.md) and [v0.14.0 verification results](QA-v0.14.0.md). The public vote covers annotation fonts, line styles and alignment. Proposed release numbers remain provisional.
 
 ## Shipped
 

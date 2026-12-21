@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const EXT_PATH = resolve('.output/chrome-mv3');
+const EXT_PATH = resolve(process.env.USRHELPER_EXT || '.output/chrome-mv3');
 const PORT = 8124;
 const WORK = join(tmpdir(), `usrhelper-e2e-tab-${Date.now()}`);
 const DOWNLOADS = join(WORK, 'downloads');
