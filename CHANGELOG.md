@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.14.0] — 2026-12-21
+
 ### Added
 - Project tabs with a starred default and an optional customer number included in project exports and import previews.
 - Save buttons at both ends of Settings and a browser warning for unsaved changes.
@@ -239,7 +243,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.0...v0.12.1
