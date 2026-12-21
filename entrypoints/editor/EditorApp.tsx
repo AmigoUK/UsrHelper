@@ -1,4 +1,4 @@
-import { resolveProfile, reporterFor } from '@/lib/profiles';
+import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
@@ -102,8 +102,8 @@ export function EditorApp() {
     void (async () => {
       const rec = await getCapture(id);
       if (!rec) return;
-      setRecord(rec);
       const s = await loadSettings();
+      setRecord({ ...rec, ...filterReportContext(s, rec) });
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
       setProfile(p);
@@ -516,6 +516,7 @@ export function EditorApp() {
       const files = [image, json];
       setSavedFiles(files);
       await addHistoryEntry({
+        recipientFingerprint: await recipientFingerprint(profile),
         profileId: profile.id,
         id: newId(),
         kind: 'screenshot',

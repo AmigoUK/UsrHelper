@@ -28,7 +28,8 @@ function pickMimeType(): string {
  */
 export class ClipRecorder {
   private recorder: MediaRecorder | null = null;
-  private chunks: Blob[] = [];
+  private clipFinished = Promise.resolve();
+  private splitting = false;
   private timer: ClipTimer;
   private interval: number | undefined;
   private clipIndex = 1;
@@ -66,39 +67,37 @@ export class ClipRecorder {
   }
 
   async stop(): Promise<void> {
-    if (this.stopped) return;
+    if (this.stopped) return this.clipFinished;
     this.stopped = true;
     if (this.interval !== undefined) clearInterval(this.interval);
     await this.finishClip();
   }
 
   private startClipRecorder(): void {
-    this.chunks = [];
+    const chunks: Blob[] = [];
     const recorder = new MediaRecorder(this.stream, this.mimeType ? { mimeType: this.mimeType } : undefined);
     recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) this.chunks.push(e.data);
+      if (e.data.size > 0) chunks.push(e.data);
     };
+    // Register before starting: a track can end on its own. stop() can also
+    // race a split after MediaRecorder is inactive but before its final data.
+    this.clipFinished = new Promise<void>(resolve => {
+      recorder.onstop = () => {
+        if (chunks.length) {
+          this.options.onClip(new Blob(chunks, { type: this.mimeType || 'video/webm' }), this.clipIndex++);
+          chunks.length = 0;
+        }
+        resolve();
+      };
+    });
     recorder.start(1000);
     this.recorder = recorder;
     this.timer.markClipStart(performance.now());
   }
 
   private finishClip(): Promise<void> {
-    return new Promise((resolve) => {
-      const recorder = this.recorder;
-      if (!recorder || recorder.state === 'inactive') {
-        resolve();
-        return;
-      }
-      recorder.onstop = () => {
-        if (this.chunks.length > 0) {
-          this.options.onClip(new Blob(this.chunks, { type: this.mimeType || 'video/webm' }), this.clipIndex);
-          this.clipIndex++;
-        }
-        resolve();
-      };
-      recorder.stop();
-    });
+    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
+    return this.clipFinished;
   }
 
   private tick(): void {
@@ -109,8 +108,10 @@ export class ClipRecorder {
       void this.stop().then(() => this.options.onLimit?.());
       return;
     }
-    if (this.timer.shouldSplit(now)) {
+    if (!this.splitting && this.timer.shouldSplit(now)) {
+      this.splitting = true;
       void this.finishClip().then(() => {
+        this.splitting = false;
         if (!this.stopped) this.startClipRecorder();
       });
     }

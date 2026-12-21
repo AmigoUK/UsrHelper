@@ -2,7 +2,8 @@ import type { ContentMessage, OverlayOptions, PageContext, PageInfo, RegionRect 
 import { hideCameraBubble, showCameraBubble } from '@/lib/cameraBubble';
 import { hideCountdown, showCountdown } from '@/lib/countdownOverlay';
 import { startRecordingOverlay, stopRecordingOverlay } from '@/lib/recordingOverlay';
-import type { ClickPathEntry, ConsoleErrorEntry } from '@/lib/types';
+import { loadSettings } from '@/lib/storage';
+import type { ClickPathEntry, ConsoleErrorEntry, Settings } from '@/lib/types';
 
 const CLICK_BUFFER_SIZE = 10;
 const CONSOLE_BUFFER_SIZE = 20;
@@ -20,10 +21,30 @@ export default defineContentScript({
     const consoleErrors: ConsoleErrorEntry[] = [];
     const hiddenElements: { el: HTMLElement; visibility: string }[] = [];
 
+    // Do not buffer disabled data, including while the first settings read is pending.
+    let clicksEnabled = false;
+    let errorsEnabled = false;
+    let changed = false;
+    const apply = (settings?: Partial<Settings>) => {
+      clicksEnabled = settings?.trackClickPath ?? true;
+      errorsEnabled = settings?.captureConsoleErrors ?? true;
+      if (!clicksEnabled) clickPath.length = 0;
+      if (!errorsEnabled) consoleErrors.length = 0;
+    };
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'sync' || !changes.settings) return;
+      changed = true;
+      apply(changes.settings.newValue as Partial<Settings> | undefined);
+    });
+    void loadSettings().then(settings => {
+      if (!changed) apply(settings);
+    }).catch(() => {});
+
     // --- Click path buffer -------------------------------------------------
     window.addEventListener(
       'mousedown',
       (e) => {
+        if (!clicksEnabled) return;
         clickPath.push({
           x: e.clientX,
           y: e.clientY,
@@ -41,6 +62,7 @@ export default defineContentScript({
     // Errors are observed by the MAIN-world script (errors.content.ts) and
     // relayed here — isolated worlds never see the page's uncaught errors.
     const pushError = (message: string, source?: string) => {
+      if (!errorsEnabled) return;
       consoleErrors.push({ message: message.slice(0, 500), source, at: new Date().toISOString() });
       if (consoleErrors.length > CONSOLE_BUFFER_SIZE) consoleErrors.shift();
     };

@@ -22,3 +22,10 @@ export function reporterFor(reporter: ReporterInfo | undefined, profile: Project
 export function consoleDomains(settings: Settings): string[] {
   return settings.profiles.flatMap(p => p.domains ?? []);
 }
+
+/** Compare To and CC without keeping another copy of the addresses in local history. */
+export async function recipientFingerprint(profile: ProjectProfile): Promise<string> {
+  const input = JSON.stringify([profile.emailTo, profile.emailCc]);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}

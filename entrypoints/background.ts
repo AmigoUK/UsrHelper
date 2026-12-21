@@ -1,4 +1,6 @@
-import { putCapture } from '@/lib/captureStore';
+import { filterReportContext } from '@/lib/reportContext';
+import { loadSettings } from '@/lib/storage';
+import { deleteCapture, putCapture } from '@/lib/captureStore';
 import type { CaptureSurface } from '@/lib/captureTarget';
 import { hostTabFor, targetFromActive } from '@/lib/captureTarget';
 import type { CaptureMode, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
@@ -102,6 +104,7 @@ export default defineBackground(() => {
   });
 
   chrome.tabs.onRemoved.addListener((tabId) => {
+    void discardEditorCapture(tabId).catch(console.error);
     void (async () => {
       const session = await readSession();
       if (session?.recorderTabId !== tabId) return;
@@ -408,7 +411,8 @@ async function openEditor(
   regionOrigin?: { x: number; y: number },
   dpr?: number,
 ): Promise<void> {
-  const context = await collectContext(tabId);
+  const settings = await loadSettings().catch(() => null);
+  const context = filterReportContext(settings, await collectContext(tabId));
   let devicePixelRatio = dpr ?? 1;
   if (!dpr) {
     try {
@@ -432,7 +436,23 @@ async function openEditor(
     regionOrigin,
     devicePixelRatio,
   });
-  await chrome.tabs.create({ url: chrome.runtime.getURL(`/editor.html?id=${id}`) });
+  const editor = await chrome.tabs.create({ url: chrome.runtime.getURL(`/editor.html?id=${id}`) })
+    .catch(async error => {
+      await deleteCapture(id);
+      throw error;
+    });
+  if (editor.id !== undefined) {
+    // Session storage survives worker suspension. Reloading an editor keeps its tab ID.
+    await chrome.storage.session.set({ [`editorCapture:${editor.id}`]: id });
+  }
+}
+
+async function discardEditorCapture(tabId: number) {
+  const key = `editorCapture:${tabId}`;
+  const id = (await chrome.storage.session.get(key))[key];
+  if (typeof id !== 'string') return;
+  await chrome.storage.session.remove(key);
+  await deleteCapture(id);
 }
 
 /** Enables/disables recording overlays on every open http(s) tab. */

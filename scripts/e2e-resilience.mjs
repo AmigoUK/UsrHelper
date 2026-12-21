@@ -1,5 +1,5 @@
 // Run with npm run test:resilience. Only synthetic pages, recipients and media.
-// These are acceptance tests for proposed safeguards, including known v0.14 gaps.
+// Regression checks for settings, history, privacy and recording finalization.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -15,6 +15,16 @@ function check(id, description, ok, detail = '') {
   total++;
   if (!ok) failed++;
   console.log(ok ? 'PASS' : 'FAIL', id, description, detail);
+}
+
+async function waitUntil(read, label) {
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    const value = await read();
+    if (value) return value;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Timed out waiting for ' + label);
 }
 
 async function captureData(page, id) {
@@ -71,7 +81,7 @@ try {
   const legacy = { ...stored.profiles[0], emailTo: ['default@example.invalid'] };
   delete legacy.customerNo;
   await sw.evaluate(settings => chrome.storage.sync.set({ settings }), {
-    ...stored, profiles: [legacy], trackClickPath: false, captureConsoleErrors: false,
+    ...stored, profiles: [legacy],
   });
   await options.reload();
   await options.waitForSelector('h1');
@@ -91,6 +101,17 @@ try {
     check(id, 'Invalid import leaves the profile list clean', await save.isDisabled() &&
       await options.getByRole('tab').count() === 1);
   }
+
+  const clicks = options.getByLabel('Track click path for screenshots');
+  const errors = options.getByLabel('Capture console errors');
+  await clicks.uncheck();
+  await errors.uncheck();
+  const before = await sw.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
+  check('S6', 'Privacy switches stay in the draft', before.trackClickPath && before.captureConsoleErrors);
+  await save.click();
+  await options.waitForSelector('.toast');
+  await options.reload();
+  check('S7', 'Saved privacy choices survive reload', !await clicks.isChecked() && !await errors.isChecked());
 
   const site = await context.newPage();
   await site.route('https://qa.invalid/**', route => route.fulfill({
@@ -112,10 +133,12 @@ try {
   assert(record?.bytes > 0, 'Fixture needs a real capture');
   check('P1', 'Disabled context is absent from temporary storage', !record.clicks && !record.errors, record);
   check('P2', 'Disabled click path cannot be stamped', !await editor.getByText('Add click path', { exact: false }).isVisible());
+  await editor.reload();
+  await editor.waitForSelector('canvas');
+  check('P5', 'Reload keeps the active capture', !!(await captureData(options, id))?.bytes);
   await editor.close();
-  await options.waitForTimeout(500);
-  const abandoned = await captureData(options, id);
-  console.log('OBSERVATION', 'Original bytes in IndexedDB 500 ms after editor close:', abandoned?.bytes ?? 0);
+  check('P6', 'Closing the editor discards its original',
+    await waitUntil(async () => !await captureData(options, id), 'editor cleanup'));
 
   const exported = await takeScreenshot();
   const exportId = new URL(exported.url()).searchParams.get('id');
@@ -139,6 +162,8 @@ try {
   check('P4', 'Successful save removes the temporary original', !await captureData(options, exportId));
   await exported.close();
 
+  const originalHistory = await sw.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  assert(originalHistory[0].recipientFingerprint);
   await sw.evaluate(() => chrome.storage.local.set({ history: [{
     id: 'test', profileId: 'removed', kind: 'screenshot', description: 'Demo A',
     pageTitle: 'Demo', pageUrl: 'https://qa.invalid/', createdAt: new Date().toISOString(),
@@ -151,10 +176,34 @@ try {
     chrome.tabs.create = async ({ url }) => { window.mailDrafts.push(url); };
   });
   await popup.getByText('Email again').click();
-  await popup.waitForTimeout(500);
-  const drafts = await popup.evaluate(() => window.mailDrafts);
-  check('H1', 'Deleted profile does not silently address a different customer',
-    !drafts.some(url => url.startsWith('mailto:default@example.invalid')), 'draft count=' + drafts.length);
+  const choose = popup.getByRole('combobox');
+  const compose = popup.getByRole('button', { name: 'Open draft' });
+  await compose.waitFor();
+  check('H1', 'Deleted profile requires explicit selection', await compose.isDisabled() &&
+    await choose.inputValue() === '' && await popup.evaluate(() => window.mailDrafts.length === 0));
+  await choose.selectOption(legacy.id);
+  check('H2', 'Review shows the new address', await popup.getByText('To: default@example.invalid').isVisible());
+  await compose.click();
+  check('H3', 'Only confirmation opens the selected draft', await popup.evaluate(() =>
+    window.mailDrafts.length === 1 && window.mailDrafts[0].startsWith('mailto:default@example.invalid?')));
+  await sw.evaluate(async history => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    settings.profiles[0].emailCc = ['changed@example.invalid'];
+    await chrome.storage.sync.set({ settings });
+    await chrome.storage.local.set({ history });
+  }, originalHistory);
+  await popup.reload();
+  await popup.evaluate(() => {
+    window.mailDrafts = [];
+    chrome.tabs.create = async ({ url }) => { window.mailDrafts.push(url); };
+  });
+  await popup.getByText('Email again').click();
+  await compose.waitFor();
+  check('H4', 'Changed CC requires review before opening a draft',
+    await popup.getByText('CC: changed@example.invalid').isVisible() &&
+    await popup.evaluate(() => window.mailDrafts.length === 0));
+  await popup.getByRole('button', { name: 'Cancel' }).click();
+  check('H5', 'Cancelling review creates no draft', await popup.evaluate(() => !window.mailDrafts.length));
   await popup.close();
 
   const cancelled = await context.newPage();
@@ -192,21 +241,53 @@ try {
   await recorder.locator('button:has-text("Pause")').waitFor();
   await recorder.waitForTimeout(1250);
   await recorder.locator('button:has-text("Stop")').click();
-  await recorder.locator('button:has-text("💾")').click();
-  await recorder.waitForFunction(async previousId => {
+  const reportButton = recorder.locator('button:has-text("💾")');
+  await reportButton.waitFor();
+  await recorder.waitForTimeout(500);
+  check('R3', 'All report actions stay locked during the slow write',
+    await recorder.locator('button.primary:disabled').count() === 3 &&
+    !await recorder.getByText('Recording saved', { exact: false }).isVisible());
+  await reportButton.click();
+  const json = await waitUntil(() => recorder.evaluate(async previousId => {
     const items = await chrome.downloads.search({ state: 'complete' });
-    return items.some(d => d.id === window.videoId) && items.some(d => d.id !== previousId && d.mime === 'application/json');
-  }, screenshot.id);
-  const json = await recorder.evaluate(async previousId => (await chrome.downloads.search({ state: 'complete' }))
-    .find(d => d.id !== previousId && d.mime === 'application/json').filename, screenshot.id);
+    const report = items.find(d => d.id !== previousId && d.mime === 'application/json');
+    return items.some(d => d.id === window.videoId) && report?.filename;
+  }, screenshot.id), 'video and new JSON download');
   const report = JSON.parse(await readFile(json, 'utf8'));
   assert.equal(report.kind, 'screencast');
   check('R1', 'Earliest report includes the delayed clip', report.files.length === 1 &&
     report.files[0].endsWith('_part-01.webm'), report.files);
-  await recorder.waitForFunction(async () => (await chrome.storage.local.get('history')).history[0]?.kind === 'screencast');
+  await waitUntil(() => recorder.evaluate(async () =>
+    (await chrome.storage.local.get('history')).history[0]?.kind === 'screencast'), 'history entry');
   const history = await sw.evaluate(async () => (await chrome.storage.local.get('history')).history);
   check('R2', 'History includes the delayed clip', history[0].kind === 'screencast' &&
     history[0].files.some(path => path.endsWith('_part-01.webm')), history[0].files);
+  await recorder.close();
+
+  const interrupted = await context.newPage();
+  await interrupted.goto(ext('recorder.html'));
+  await interrupted.evaluate(() => {
+    window.attempts = 0;
+    const download = chrome.downloads.download.bind(chrome.downloads);
+    chrome.downloads.download = async options => {
+      if (options.filename.endsWith('.webm') && ++window.attempts === 1) throw new Error('Interrupted');
+      return download(options);
+    };
+  });
+  await interrupted.getByText('Start recording', { exact: false }).click();
+  await interrupted.locator('button:has-text("Pause")').waitFor();
+  await interrupted.waitForTimeout(1200);
+  await interrupted.locator('button:has-text("Stop")').click();
+  await interrupted.getByRole('alert').waitFor();
+  check('R4', 'Failed clip blocks report exports and shows its index',
+    await interrupted.locator('button.primary:disabled').count() === 3 &&
+    (await interrupted.getByRole('alert').textContent()).includes('1'));
+  await interrupted.getByRole('button', { name: 'Retry' }).click();
+  await interrupted.getByText('Recording saved', { exact: false }).waitFor();
+  check('R5', 'Retry restores the clip and unlocks report actions',
+    await interrupted.evaluate(() => window.attempts === 2) &&
+    await interrupted.locator('button.primary:enabled').count() === 3 &&
+    (await interrupted.locator('li').textContent()).includes('_part-01.webm'));
   console.log(`${total - failed}/${total} checks passed`);
   if (failed) process.exitCode = 1;
 } finally {

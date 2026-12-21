@@ -101,6 +101,7 @@ export interface ReportMetadata {
 }
 
 export interface HistoryEntry {
+  recipientFingerprint?: string;
   profileId?: string;
   id: string;
   kind: ReportKind;

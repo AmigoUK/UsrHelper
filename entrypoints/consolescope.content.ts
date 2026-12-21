@@ -24,7 +24,8 @@ export default defineContentScript({
       if (allowed) enable();
     });
     try {
-      allowed = isDomainAllowed(location.hostname, consoleDomains(await loadSettings()));
+      const settings = await loadSettings();
+      allowed = settings.captureConsoleErrors && isDomainAllowed(location.hostname, consoleDomains(settings));
       if (allowed) enable();
     } catch {
       // Never break the host page; without the signal nothing is installed.

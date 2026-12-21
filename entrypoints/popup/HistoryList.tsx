@@ -1,13 +1,12 @@
-import { resolveProfile } from '@/lib/profiles';
+import { recipientFingerprint } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { buildMailtoUrl } from '@/lib/mailto';
 import { loadHistory, loadSettings } from '@/lib/storage';
 import { showFile } from '@/lib/save';
-import type { HistoryEntry } from '@/lib/types';
+import type { HistoryEntry, ProjectProfile } from '@/lib/types';
 
-async function reEmail(entry: HistoryEntry): Promise<void> {
-  const profile = resolveProfile(await loadSettings(), entry.profileId);
+async function compose(entry: HistoryEntry, profile: ProjectProfile): Promise<void> {
   const lines = [entry.description, '', entry.pageUrl, '', `Attach: ${entry.files.join(', ')}`]
     .filter((l, i) => l !== '' || i === 1 || i === 3)
     .join('\n');
@@ -26,6 +25,23 @@ async function reEmail(entry: HistoryEntry): Promise<void> {
 export function HistoryList() {
   const { t } = useT();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+
+  const [review, setReview] = useState<{
+    entryId: string;
+    profiles: ProjectProfile[];
+    selected?: ProjectProfile;
+  } | null>(null);
+
+  async function reEmail(entry: HistoryEntry) {
+    const { profiles } = await loadSettings();
+    const selected = profiles.find(p => p.id === entry.profileId);
+    if (selected && entry.recipientFingerprint === await recipientFingerprint(selected)) {
+      await compose(entry, selected);
+      return;
+    }
+    // No fallback to another project's recipients. Compose only with the displayed snapshot.
+    setReview({ entryId: entry.id, profiles, selected });
+  }
 
   useEffect(() => {
     void loadHistory().then(setHistory);
@@ -59,6 +75,33 @@ export function HistoryList() {
               {t('popup.history.mailto')}
             </button>
           </div>
+          {review?.entryId === entry.id && (
+            <div style="margin-top: 8px; overflow-wrap: anywhere;">
+              <label>
+                {t('popup.history.review')}
+                <select value={review.selected?.id ?? ''} onChange={event => {
+                  const id = event.currentTarget.value;
+                  setReview({ ...review, selected: review.profiles.find(p => p.id === id) });
+                }}>
+                  <option value="">{t('popup.history.choose')}</option>
+                  {review.profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+              {review.selected && (
+                <div>
+                  <div>{t('popup.history.to')} {review.selected.emailTo.join(', ') || '—'}</div>
+                  <div>CC: {review.selected.emailCc.join(', ') || '—'}</div>
+                </div>
+              )}
+              <div class="row" style="margin-top: 8px;">
+                <button class="primary" disabled={!review.selected} onClick={() => {
+                  if (review.selected) void compose(entry, review.selected);
+                  setReview(null);
+                }}>{t('popup.history.compose')}</button>
+                <button onClick={() => setReview(null)}>{t('common.cancel')}</button>
+              </div>
+            </div>
+          )}
         </div>
       ))}
     </div>

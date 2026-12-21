@@ -1,4 +1,4 @@
-import { resolveProfile, reporterFor } from '@/lib/profiles';
+import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { buildBaseName, clipFilename, companionFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
@@ -8,6 +8,7 @@ import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import type { CaptureSurface } from '@/lib/captureTarget';
+import { ClipWrites } from '@/lib/clipWrites';
 import { ClipRecorder, composeStreams, type ComposedStream } from '@/lib/recording';
 import {
   RECORDING_SESSION_KEY,
@@ -28,7 +29,7 @@ import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
-type Phase = 'setup' | 'countdown' | 'recording' | 'saving' | 'done' | 'error';
+type Phase = 'setup' | 'countdown' | 'recording' | 'saving' | 'failed' | 'done' | 'error';
 
 interface MicState {
   status: 'ok' | 'none' | 'denied' | 'pending';
@@ -66,7 +67,8 @@ export function RecorderApp() {
 
   const recorderRef = useRef<ClipRecorder | null>(null);
   const streamsRef = useRef<{ display?: MediaStream; compositorStop?: () => void }>({});
-  const clipsRef = useRef<{ blob: Blob; index: number }[]>([]);
+  const writesRef = useRef<ClipWrites | null>(null);
+  const [failedClips, setFailedClips] = useState<number[]>([]);
   const baseNameRef = useRef('');
   const startedAtRef = useRef('');
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -407,14 +409,15 @@ export function RecorderApp() {
     const now = new Date();
     baseNameRef.current = buildBaseName(now);
     startedAtRef.current = now.toISOString();
-    clipsRef.current = [];
+    const writes = new ClipWrites((blob, index) =>
+      saveBlob(blob, profile.subfolder, clipFilename(baseNameRef.current, index)));
+    writesRef.current = writes;
 
     const recorder = new ClipRecorder(recordedStream, {
       clipMs: profile.clipMinutes * 60_000,
       maxMs: profile.maxMinutes * 60_000,
       onClip: (blob, index) => {
-        clipsRef.current.push({ blob, index });
-        void saveClip(blob, index);
+        writes.add(blob, index);
       },
       onTick: (total, clip, isPaused) => {
         setElapsed(total);
@@ -451,33 +454,29 @@ export function RecorderApp() {
     void focusSelf();
   }
 
-  async function saveClip(blob: Blob, index: number) {
-    if (!profile) return;
-    try {
-      const file = await saveBlob(blob, profile.subfolder, clipFilename(baseNameRef.current, index));
-      setSavedFiles((prev) => [...prev, file]);
-    } catch (err) {
-      console.error('clip save failed', err);
-      setErrorKey('editor.saveError');
-    }
-  }
-
   async function stopRecording() {
-    if (!recorderRef.current) return;
+    if (!recorderRef.current || phaseRef.current !== 'recording') return;
     await recorderRef.current.stop();
     await finishRecording();
   }
 
   async function finishRecording() {
-    if (phaseRef.current === 'saving' || phaseRef.current === 'done') return;
+    if (phaseRef.current !== 'recording') return;
     enterPhase('saving');
     clearRecordingState();
     void sendToBackground({ type: 'recording:end' }).catch(() => {});
     void focusSelf();
-    // Give the last clip's save a moment to register.
-    await new Promise((r) => setTimeout(r, 300));
     cleanupStreams();
-    enterPhase('done');
+    await collectClips();
+  }
+
+  async function collectClips(retry = false) {
+    if (retry && phaseRef.current !== 'failed') return;
+    enterPhase('saving');
+    const { files, failed } = await writesRef.current!.collect(retry);
+    setSavedFiles(files);
+    setFailedClips(failed);
+    enterPhase(failed.length || !files.length ? 'failed' : 'done');
   }
 
   async function buildMetadata(files: string[]): Promise<ReportMetadata> {
@@ -498,7 +497,7 @@ export function RecorderApp() {
   }
 
   async function saveReport(handoff: 'none' | 'email' | 'clipboard') {
-    if (!profile) return;
+    if (!profile || phaseRef.current !== 'done' || !savedFiles.length) return;
     setCopied(false);
     setCopyFallback(null);
     const filePaths = savedFiles.map((f) => f.path);
@@ -507,6 +506,7 @@ export function RecorderApp() {
       const json = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
       const allFiles = [...savedFiles, json];
       await addHistoryEntry({
+        recipientFingerprint: await recipientFingerprint(profile),
         profileId: profile.id,
         id: newId(),
         kind: 'screencast',
@@ -610,15 +610,23 @@ export function RecorderApp() {
         </div>
       )}
 
-      {(phase === 'saving' || phase === 'done') && (
+      {(phase === 'saving' || phase === 'failed' || phase === 'done') && (
         <div class="card">
           {limitHit && <div style="color: var(--danger); margin-bottom: 8px;">{t('recorder.limitReached')}</div>}
-          <div>
-            {t('recorder.saved', {
-              n: savedFiles.length,
-              path: profile?.subfolder ?? 'UsrHelper',
-            })}
-          </div>
+          {phase === 'saving' && <div role="status">{t('recorder.saving')}</div>}
+          {phase === 'failed' && (
+            <div role="alert">
+              {failedClips.length ? (
+                <>
+                  <p>{t('recorder.failedClips', { clips: failedClips.join(', ') })}</p>
+                  <button onClick={() => void collectClips(true)}>{t('editor.retry')}</button>
+                </>
+              ) : t('recorder.noClips')}
+            </div>
+          )}
+          {phase === 'done' && (
+            <div>{t('recorder.saved', { n: savedFiles.length, path: profile?.subfolder ?? 'UsrHelper' })}</div>
+          )}
           <ul class="hint" style="margin: 8px 0; padding-left: 18px;">
             {savedFiles.map((f) => (
               <li key={f.path}>{f.path}</li>
@@ -633,17 +641,17 @@ export function RecorderApp() {
             onInput={(e) => setDescription(e.currentTarget.value)}
           />
           <div class="row" style="margin-top: 10px;">
-            <button class="primary" disabled={phase === 'saving'} onClick={() => void saveReport('none')}>
+            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('none')}>
               💾 {t('common.save')}
             </button>
-            <button class="primary" disabled={phase === 'saving'} onClick={() => void saveReport('email')}>
+            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('email')}>
               ✉ {t('recorder.saveEmail')}
             </button>
-            <button class="primary" disabled={phase === 'saving'} onClick={() => void saveReport('clipboard')}>
+            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('clipboard')}>
               📋 {t('recorder.saveCopy')}
             </button>
           </div>
-          {savedFiles.length > 0 && (
+          {phase === 'done' && (
             <div class="hint" style="margin-top: 8px;">
               {t('mailto.attachReminder', { files: savedFiles.map((f) => f.path).join(', ') })}
             </div>
