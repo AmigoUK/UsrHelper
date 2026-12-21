@@ -1,4 +1,6 @@
 {
+  "zoom.fit": "Fit",
+  "zoom.pan": "Pan",
   "draft.label": "Local label (optional)",
   "draft.edited": "Last edited",
   "draft.expires": "Expires",

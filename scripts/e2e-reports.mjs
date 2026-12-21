@@ -46,6 +46,21 @@ try {
   const dirty = page => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
   await input.click();
   assert(!await dirty(ed));
+  const canvas = ed.locator('.editor-canvas-area canvas');
+  for (const scale of [1, 2]) {
+    await ed.getByRole('button', { name: scale * 100 + '%' }).click();
+    assert.equal(await canvas.evaluate(el => el.getBoundingClientRect().width / el.width), scale);
+  }
+  await ed.getByText('Pan', { exact: true }).click();
+  await ed.mouse.move(400, 300);
+  await ed.mouse.down();
+  await ed.mouse.move(100, 120, { steps: 4 });
+  await ed.mouse.up();
+  assert(await canvas.evaluate(el => el.parentElement.scrollLeft > 0));
+  await ed.getByText('Pan', { exact: true }).click();
+  await ed.getByText('Fit', { exact: true }).click();
+  assert(!await dirty(ed));
+  console.log('PASS pixel zoom and pan leave report clean');
   await input.fill('Synthetic draft');
   let warned = false;
   ed.once('dialog', async dialog => {

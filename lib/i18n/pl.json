@@ -1,4 +1,6 @@
 {
+  "zoom.fit": "Dopasuj",
+  "zoom.pan": "Przesuń",
   "draft.label": "Lokalna etykieta (opcjonalna)",
   "draft.edited": "Ostatnia zmiana",
   "draft.expires": "Wygasa",

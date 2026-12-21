@@ -9,13 +9,16 @@
   overflow: auto;
   display: flex;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
+  min-width: 0;
   padding: 16px;
   background:
     repeating-conic-gradient(#1e293b 0% 25%, #16213a 0% 50%) 0 0 / 24px 24px;
 }
 
 .editor-canvas-area canvas {
+  flex: none;
+  margin-inline: auto;
   max-width: 100%;
   height: auto;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);

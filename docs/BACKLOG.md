@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.37.0 · Zoom and pan while placing precise annotations and masks
 - v0.38.0 · Capture transient content with optional keyboard shortcuts
 - v0.39.0 · Read and reuse a saved report from its JSON file
 - v0.40.0 · Attach one ZIP containing reviewed screenshot evidence
@@ -23,6 +22,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Zoom and pan while editing** in v0.37.0.
 - **Find local drafts by project and label** in v0.36.0.
 - **Share a saved screenshot without duplicate downloads** in v0.35.3.
 - **Protect concurrent draft edits** in v0.35.2.

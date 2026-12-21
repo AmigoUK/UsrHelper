@@ -166,6 +166,11 @@ export function EditorApp() {
   // one. This ref is cleared synchronously and is the single commit gate.
   const textAnchor = useRef<(Point & { mode: 'text' | 'note'; editId?: string }) | null>(null);
   const [other, setOther] = useState<Sheet>();
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(0);
+  const [pan, setPan] = useState(false);
+  const views = useRef(new WeakMap<HTMLCanvasElement[], { scale: number; x: number; y: number }>());
+  const panStart = useRef<Point | null>(null);
   const [editingSecond, setEditingSecond] = useState(false);
   const [reversed, setReversed] = useState(false);
   const [captions, setCaptions] = useState(['', '']);
@@ -176,6 +181,11 @@ export function EditorApp() {
   const first = () => editingSecond ? other! : current();
   const second = () => editingSecond ? current() : other;
   function activate(sheet: Sheet) {
+    const area = viewport.current!;
+    views.current.set(bases.current, { scale: zoom, x: area.scrollLeft, y: area.scrollTop });
+    const view = views.current.get(sheet.bases);
+    setZoom(view?.scale ?? 0);
+    requestAnimationFrame(() => area.scrollTo(view?.x ?? 0, view?.y ?? 0));
     bases.current = sheet.bases;
     annotations.current = sheet.layers;
     baseIndex.current = sheet.index;
@@ -294,12 +304,13 @@ export function EditorApp() {
   const currentBase = () => bases.current[baseIndex.current];
 
   // Repaint overlays after Preact commits the new selection or crop coordinates.
-  useLayoutEffect(() => redraw(), [cropRect, selected]);
+  useLayoutEffect(() => redraw(), [cropRect, selected, zoom]);
 
   function redraw(extra?: Annotation | null) {
     const canvas = canvasRef.current;
     const base = currentBase();
     if (!canvas || !base) return;
+    canvas.style.width = zoom ? base.width * zoom + 'px' : '';
     if (canvas.width !== base.width || canvas.height !== base.height) {
       canvas.width = base.width;
       canvas.height = base.height;
@@ -992,10 +1003,23 @@ export function EditorApp() {
   return (
     <div class="editor-layout" inert={busy}>
       {preview && <ExportPreview data={preview} omit={omit} change={next => { invalidateExport(); setOmit(next); }} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
-      <div class="editor-canvas-area" style="position: relative;">
+      <div ref={viewport} class="editor-canvas-area" style="position: relative;"
+        onPointerDown={e => {
+          if (!pan && e.button !== 1) return;
+          e.preventDefault();
+          const area = e.currentTarget;
+          area.setPointerCapture(e.pointerId);
+          panStart.current = { x: area.scrollLeft + e.clientX, y: area.scrollTop + e.clientY };
+        }}
+        onPointerMove={e => {
+          const origin = panStart.current;
+          if (origin) e.currentTarget.scrollTo(origin.x - e.clientX, origin.y - e.clientY);
+        }}
+        onLostPointerCapture={() => { panStart.current = null; }}>
         <canvas
           ref={canvasRef}
-          onMouseDown={(e) => onPointerDown(e as unknown as MouseEvent)}
+          style={{ maxWidth: zoom ? 'none' : '100%', cursor: pan ? 'grab' : 'crosshair' }}
+          onMouseDown={(e) => !pan && !e.button && onPointerDown(e as unknown as MouseEvent)}
           onMouseMove={(e) => onPointerMove(e as unknown as MouseEvent)}
           onMouseUp={() => onPointerUp()}
           onMouseLeave={() => onPointerUp()}
@@ -1043,6 +1067,11 @@ export function EditorApp() {
           <AppVersion />
         </h1>
 
+        <div class="row">
+          {[0, 1, 2].map(scale => <button aria-pressed={zoom === scale} disabled={!!textInput}
+            onClick={() => setZoom(scale)}>{scale ? scale * 100 + '%' : t('zoom.fit')}</button>)}
+          <button aria-pressed={pan} class={pan ? 'primary' : ''} onClick={() => setPan(!pan)}>{t('zoom.pan')}</button>
+        </div>
         <div class="toolbar">
           {TOOLS.map((tl) => (
             <button
@@ -1050,6 +1079,7 @@ export function EditorApp() {
               class={tool === tl ? 'active' : ''}
               title={t(`editor.tool.${tl}`)}
               onClick={() => {
+                setPan(false);
                 setTool(tl);
                 setSelected([]);
                 if (tl !== 'crop') setCropRect(null);
