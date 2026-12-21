@@ -28,6 +28,10 @@
   @media print {
     .topbar { display: none; }
     body { background: #fff; }
+    main { padding: 0; }
+    body { font-size: 10.5pt; line-height: 1.4; }
+    table, code { font-size: 10pt; }
+    img[src$="/popup.png"], img[src$="/popup-recording.png"] { width: 230px; }
     article { border: 0; padding: 0; }
     img { box-shadow: none; }
     h2 { break-before: page; }
@@ -108,10 +112,12 @@
 </tr>
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Recording settings — toggles and the camera bubble&#39;s corner"></p>
-<p>Every change saves automatically (green &quot;Settings saved&quot; toast).</p>
+<p>Click <strong>Save settings</strong> at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.</p>
+<p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. The extension captures <code>console.error</code> on domains listed in any profile. All lists start empty.</p>
 <h2 id="3-screenshots">3. Screenshots</h2>
 <p>Click the <strong>U</strong> icon in the toolbar:</p>
 <p><img src="manual/images/popup.png" alt="Extension popup"></p>
+<p>If you have several projects, check the profile above the capture buttons. The first matching domain wins. If none matches, the popup selects the ★ default. You can change the selection for this screenshot or recording only.</p>
 <p>Three capture modes are available:</p>
 <ul>
 <li><strong>📷 Capture visible area</strong> — instant capture of what you see in the window.</li>
@@ -203,8 +209,8 @@
 <li><strong>Show file</strong> — opens the file manager with the file selected;</li>
 <li><strong>Email again</strong> — opens a new email message with the report details.</li>
 </ul>
-<p>If you have several <strong>project profiles</strong> (different recipients, folders, limits), switch them in the popup with a single dropdown — all subsequent reports use the active profile.</p>
-<p><strong>Getting a ready-made profile from your developer.</strong> In Settings, <strong>Export</strong> saves the active profile as a JSON file you can send to your testers; <strong>Import profile…</strong> reads such a file. The import first shows what the file would add — the recipient addresses above all, since that is where finished reports will go — and stores nothing until you confirm. The file carries project settings only: never your name, customer number or AnyDesk number, and never your report history.</p>
+<p><strong>Email again</strong> uses the report’s project. If the project has been deleted or the report predates project tracking, it uses the current default. Check the recipients before sending.</p>
+<p><strong>Sharing profiles.</strong> <strong>Export</strong> saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose <strong>Import profile…</strong>, check the recipients, number and domains, then click <strong>Add this profile</strong> and <strong>Save settings</strong>. Import leaves the default unchanged.</p>
 <h2 id="7-what-a-report-contains">7. What a report contains</h2>
 <p>Every report is a set of files in <code>Downloads/&lt;subfolder&gt;/</code>:</p>
 <table>
@@ -304,10 +310,12 @@
 </tr>
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Ustawienia nagrywania — przełączniki i róg dymka z kamerką"></p>
-<p>Każda zmiana zapisuje się automatycznie (zielony komunikat „Zapisano ustawienia&quot;).</p>
+<p>Kliknij <strong>Zapisz ustawienia</strong> u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.</p>
+<p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Rozszerzenie przechwytuje <code>console.error</code> na domenach ze wszystkich profili. Początkowo wszystkie listy są puste.</p>
 <h2 id="3-zrzuty-ekranu">3. Zrzuty ekranu</h2>
 <p>Kliknij ikonę <strong>U</strong> na pasku:</p>
 <p><img src="manual/images/popup.png" alt="Popup wtyczki"></p>
+<p>Jeśli masz kilka projektów, sprawdź profil nad przyciskami zrzutu. Rozszerzenie wybiera pierwszy profil pasujący do domeny strony. Jeśli żaden nie pasuje, wybiera domyślny (★). Możesz zmienić wybór na czas jednego zrzutu lub nagrania.</p>
 <p>Do wyboru są trzy tryby:</p>
 <ul>
 <li><strong>📷 Zrzut widocznego obszaru</strong> — natychmiastowy zrzut tego, co widać w oknie.</li>
@@ -399,8 +407,8 @@
 <li><strong>Pokaż plik</strong> — otwiera menedżer plików z zaznaczonym plikiem;</li>
 <li><strong>Wyślij ponownie</strong> — otwiera nową wiadomość email z danymi zgłoszenia.</li>
 </ul>
-<p>Jeśli masz kilka <strong>profili projektów</strong> (różni odbiorcy, foldery, limity), przełączasz je w popupie jedną listą rozwijaną — wszystkie kolejne zgłoszenia używają aktywnego profilu.</p>
-<p><strong>Gotowy profil od dewelopera.</strong> W Ustawieniach <strong>Eksportuj</strong> zapisuje aktywny profil do pliku JSON, który możesz rozesłać testerom, a <strong>Importuj profil…</strong> taki plik wczytuje. Import najpierw pokazuje, co plik doda — przede wszystkim adresy odbiorców, bo to tam trafią gotowe raporty — i nic nie zapisuje, dopóki nie potwierdzisz. Plik zawiera wyłącznie ustawienia projektu: nigdy Twojego imienia, numeru klienta ani numeru AnyDesk, i nigdy historii raportów.</p>
+<p><strong>Wyślij ponownie</strong> korzysta z profilu przypisanego do raportu. Po usunięciu projektu lub przy starszym raporcie bez przypisanego profilu używa bieżącego profilu domyślnego. Sprawdź adresatów przed wysłaniem.</p>
+<p><strong>Udostępnianie profili.</strong> Przycisk <strong>Eksportuj</strong> zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu <strong>Importuj profil…</strong> sprawdź adresatów, numer i domeny. Kliknij <strong>Dodaj ten profil</strong>, a następnie <strong>Zapisz ustawienia</strong>. Import pozostawia profil domyślny bez zmian.</p>
 <h2 id="7-co-zawiera-raport">7. Co zawiera raport</h2>
 <p>Każde zgłoszenie to komplet plików w <code>Pobrane/&lt;podfolder&gt;/</code>:</p>
 <table>

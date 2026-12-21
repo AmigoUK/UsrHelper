@@ -53,13 +53,17 @@ Ustaw kolejno:
 
 ![Ustawienia nagrywania — przełączniki i róg dymka z kamerką](images/settings-recording.png)
 
-Każda zmiana zapisuje się automatycznie (zielony komunikat „Zapisano ustawienia").
+Kliknij **Zapisz ustawienia** u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.
+
+Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Rozszerzenie przechwytuje `console.error` na domenach ze wszystkich profili. Początkowo wszystkie listy są puste.
 
 ## 3. Zrzuty ekranu
 
 Kliknij ikonę **U** na pasku:
 
 ![Popup wtyczki](images/popup.png)
+
+Jeśli masz kilka projektów, sprawdź profil nad przyciskami zrzutu. Rozszerzenie wybiera pierwszy profil pasujący do domeny strony. Jeśli żaden nie pasuje, wybiera domyślny (★). Możesz zmienić wybór na czas jednego zrzutu lub nagrania.
 
 Do wyboru są trzy tryby:
 
@@ -139,9 +143,9 @@ Popup pokazuje **ostatnie zgłoszenia** z miniaturami:
 - **Pokaż plik** — otwiera menedżer plików z zaznaczonym plikiem;
 - **Wyślij ponownie** — otwiera nową wiadomość email z danymi zgłoszenia.
 
-Jeśli masz kilka **profili projektów** (różni odbiorcy, foldery, limity), przełączasz je w popupie jedną listą rozwijaną — wszystkie kolejne zgłoszenia używają aktywnego profilu.
+**Wyślij ponownie** korzysta z profilu przypisanego do raportu. Po usunięciu projektu lub przy starszym raporcie bez przypisanego profilu używa bieżącego profilu domyślnego. Sprawdź adresatów przed wysłaniem.
 
-**Gotowy profil od dewelopera.** W Ustawieniach **Eksportuj** zapisuje aktywny profil do pliku JSON, który możesz rozesłać testerom, a **Importuj profil…** taki plik wczytuje. Import najpierw pokazuje, co plik doda — przede wszystkim adresy odbiorców, bo to tam trafią gotowe raporty — i nic nie zapisuje, dopóki nie potwierdzisz. Plik zawiera wyłącznie ustawienia projektu: nigdy Twojego imienia, numeru klienta ani numeru AnyDesk, i nigdy historii raportów.
+**Udostępnianie profili.** Przycisk **Eksportuj** zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu **Importuj profil…** sprawdź adresatów, numer i domeny. Kliknij **Dodaj ten profil**, a następnie **Zapisz ustawienia**. Import pozostawia profil domyślny bez zmian.
 
 ## 7. Co zawiera raport
 

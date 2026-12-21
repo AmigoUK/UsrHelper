@@ -80,8 +80,8 @@ const SLIDES = [
   {
     file: '05-profiles.png',
     title: 'One setup for the whole team',
-    sub: 'Project profiles hold recipients, the Downloads folder and a description template. Export one file; testers import it in two clicks.',
-    body: main('settings.png', 140, '#0b1120'),
+    sub: 'Share recipients, project domains and a customer number in one file. Testers can review the profile before saving.',
+    body: whole('settings.png'),
   },
 ];
 

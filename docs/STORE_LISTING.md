@@ -1,6 +1,6 @@
 # Chrome Web Store — listing & review notes
 
-Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-21 (v0.13.0) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision; the 2026-12-21 camera fallback adds nothing to the manifest). The ready-to-paste update pack is `docs/SUBMISSION.md`.
+Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-21 (v0.14.0) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision; the 2026-12-21 camera fallback adds nothing to the manifest). The previous v0.12.2 submission pack is `docs/SUBMISSION.md`.
 
 ## Single purpose
 
@@ -11,7 +11,7 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 | Permission | Justification |
 |---|---|
 | `activeTab` | Capture the tab the user is looking at when they click a capture button. |
-| `tabs` | Read the active tab's URL/title to include in the report metadata and detect pages that cannot be captured (`chrome://`). Also used to find the tab being recorded (to show the 3-2-1 countdown there) and to bring the recorder tab back to the front when a recording ends. |
+| `tabs` | Match the active hostname locally to suggest a project. Read the active tab's URL/title to include in the report metadata and detect pages that cannot be captured (`chrome://`). Also used to find the tab being recorded (to show the 3-2-1 countdown there) and to bring the recorder tab back to the front when a recording ends. |
 | `downloads` | Save screenshots, recordings, and report `.json` files into the user-chosen subfolder of Downloads. |
 | `storage` | Store user settings, project profiles, and local report history. Also holds a transient recording state in `chrome.storage.session` (cleared when the recording ends). |
 | `scripting` | Inject the capture helper into already-open tabs right after install/update (the registered content script only loads on new navigations). |
@@ -22,6 +22,8 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 **Decision (2026-12-21):** pages that forbid cameras in embedded frames (Facebook and Instagram send `Permissions-Policy: camera=(self …)`) cannot show the live bubble: the frame detects this with `document.featurePolicy.allowsFeature('camera')` and says so. The recorder panel — an extension page that already holds the camera permission — then opens the camera itself and its compositor worker burns it into the video at the bubble's position, the v0.10 behaviour. The same fallback covers tabs that cannot host the bubble at all (the recorder panel, browser pages). **No new permission**, no manifest change, and no new data flow: the camera picture still goes only into the recording the tester saves. Stripping the page's header with `declarativeNetRequest` was rejected: it needs a new permission and weakens the site's own protection.
 
 **Decision (2026-07-24):** copying a report to the clipboard as Markdown (v0.10.0) adds **no permission**. `navigator.clipboard.writeText()` is called from the extension's own focused pages, where the async Clipboard API needs no grant; the `clipboardWrite` permission covers `document.execCommand` in contexts without a document and is deliberately not declared. The permission set is byte-identical to the published v0.9.1 — verified by diffing the built manifest against the manifest inside `usrhelper-0.9.1-chrome.zip`. The clipboard is only written, never read.
+
+**Decision (2026-12-21, v0.14.0):** The popup chooses a project per capture, after the page loads. The `console.error` wrapper therefore runs on domains configured in any project profile. All lists start empty. This requires no new permissions and sends no additional data off the device. Profile exports include the optional project customer number. The import preview shows it alongside the recipients and domains before the user adds and saves the profile.
 
 **Decision (2026-07-21):** capture of `console.error` is scoped to the domains the user lists in the project profile (empty by default), so the extension does not enter the `console` call path of unrelated sites. Uncaught errors and rejected promises are still observed passively on any page, which leaves no trace in the page. `<all_urls>` itself is unchanged and still needed for the reasons below.
 

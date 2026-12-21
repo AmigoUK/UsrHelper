@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Project tabs with a starred default and an optional customer number included in project exports and import previews.
+- Save buttons at both ends of Settings and a browser warning for unsaved changes.
+
+### Changed
+- Choose a profile for one screenshot or recording. The popup suggests the first domain match, then the default. Report history remembers the project for repeat emails.
+- Edits and imports wait for Save settings. Language still switches immediately.
+- Console error capture covers the domains configured in any profile. All lists start empty.
 
 ## [0.13.0] — 2026-12-21
 

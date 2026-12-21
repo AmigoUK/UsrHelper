@@ -1,14 +1,14 @@
 {
   "kind": "screenshot",
   "reporter": {
-    "customerNo": "C-102",
+    "customerNo": "QA-42",
     "company": "ACME Ltd",
     "firstName": "Jan",
     "lastName": "Kowalski",
     "anyDesk": "123 456 789"
   },
   "description": "Order #1043 shows a negative total after applying the discount.",
-  "capturedAt": "2026-12-21T11:17:01.095Z",
+  "capturedAt": "2026-12-21T12:04:54.462Z",
   "pageUrl": "http://orders.acme.test:8124/",
   "pageTitle": "ACME Orders — Demo App",
   "environment": {
@@ -25,7 +25,7 @@
     {
       "message": "Uncaught TypeError: InvoiceService: total must not be negative (order 1043)",
       "source": "http://orders.acme.test:8124/:24",
-      "at": "2026-12-21T11:17:00.833Z"
+      "at": "2026-12-21T12:04:54.140Z"
     }
   ],
   "clickPath": [
@@ -35,7 +35,7 @@
       "scrollX": 0,
       "scrollY": 0,
       "button": "left",
-      "at": "2026-12-21T11:17:01.044Z"
+      "at": "2026-12-21T12:04:54.379Z"
     }
   ],
   "notes": [
@@ -45,7 +45,7 @@
     }
   ],
   "files": [
-    "UsrHelper/my-project/UsrHelper_2026-12-21_11-17-03.png"
+    "UsrHelper/my-project/UsrHelper_2026-12-21_12-05-04.png"
   ],
-  "extensionVersion": "0.13.0"
+  "extensionVersion": "0.14.0"
 }

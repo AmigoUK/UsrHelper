@@ -1,6 +1,6 @@
 # Explicit save, profile tabs, default profile, customer number per project — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Implemented directly in the owner’s session on `feat/v0.14`. The region selection message carries the project ID both ways so concurrent selections cannot overwrite one shared session key. Report history keeps the selected ID for repeat emails. Focused browser checks cover the intermediate failures before the full suites.
 
 **Goal:** Settings save only on an explicit **Save settings** click, and Chrome warns before the page closes with unsaved changes. Project profiles are tabs with one default profile. The popup picks the profile for each capture: the one matching the page's domain, otherwise the default. A profile can carry its own customer number.
 
@@ -24,7 +24,6 @@ The options page edits a draft and writes it only on Save. The chosen profile id
 - **Console scope:** the `console.error` wrapper's domain list = the union of all profiles' `domains`.
 - **i18n:** every new string goes in both `lib/i18n/en.json` and `lib/i18n/pl.json`. Polish UI term: "profil", "domyślny".
 - **Compliance docs:** PRIVACY.md and docs/STORE_LISTING.md must state the console-scope change. Permissions are unchanged.
-- **Commits:** identity `-c user.name=AmigoUK -c user.email=lewandowski.tl@gmail.com`, trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Done gate for every task:**
   - `npx tsc --noEmit -p .` is clean;
   - `npx vitest run` is green;
@@ -65,7 +64,7 @@ The options page edits a draft and writes it only on Save. The chosen profile id
     - Returns `undefined` when `reporter` is undefined.
   - `consoleDomains(settings: Settings): string[]`: the concatenated `domains` of all profiles.
 
-- [ ] **Step 1: Write the failing tests** in `tests/profiles.test.ts`. Use a fixture of three profiles:
+- [x] **Step 1: Write the failing tests** in `tests/profiles.test.ts`. Use a fixture of three profiles:
   - `a`: domains `['app.a.com']`;
   - `b`: domains `['*.b.com']`, customerNo `'B-7'`;
   - `c`: domains `['app.a.com']`;
@@ -88,13 +87,13 @@ The options page edits a draft and writes it only on Save. The chosen profile id
   - `limits the customer number to 40 chars`.
   - `a file without customerNo imports with an empty one`.
 
-- [ ] **Step 2: Run the tests and verify they fail.** Run `npx vitest run tests/profiles.test.ts tests/profileFile.test.ts`. Expected: FAIL, because the module `../lib/profiles` is not found and `customerNo` is undefined.
+- [x] **Step 2: Run the tests and verify they fail.** Run `npx vitest run tests/profiles.test.ts tests/profileFile.test.ts`. Expected: FAIL, because the module `../lib/profiles` is not found and `customerNo` is undefined.
 
-- [ ] **Step 3: Implement** `lib/profiles.ts`, the `customerNo` type and the profile file changes as specified under Interfaces.
+- [x] **Step 3: Implement** `lib/profiles.ts`, the `customerNo` type and the profile file changes as specified under Interfaces.
 
-- [ ] **Step 4: Run the tests and verify they pass.** Run `npx vitest run`. Expected: all pass.
+- [x] **Step 4: Run the tests and verify they pass.** Run `npx vitest run`. Expected: all pass.
 
-- [ ] **Step 5: Commit:** `feat(profiles): resolve, auto-select by domain, per-project customer number`.
+- [x] **Step 5: Commit:** `feat(profiles): resolve, auto-select by domain, per-project customer number`.
 
 ---
 
@@ -109,20 +108,20 @@ The options page edits a draft and writes it only on Save. The chosen profile id
   - `export interface OptionsState { settings: Settings; bubblePosition: BubblePosition }`: what the options page edits.
   - `isDirty(saved: OptionsState, draft: OptionsState): boolean`: a deep comparison by a stable serialisation, with object keys sorted. Key order must not count as a change.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `equal states are clean`;
   - `a changed reporter field is dirty`;
   - `a changed bubble corner is dirty`;
   - `key order alone is not a change`: the same settings built with different key insertion order give `false`;
   - `an undefined customerNo equals a missing one`, using `JSON.stringify` semantics.
 
-- [ ] **Step 2: Run and verify they fail.** Run `npx vitest run tests/settingsDraft.test.ts`. Expected: FAIL, module not found.
+- [x] **Step 2: Run and verify they fail.** Run `npx vitest run tests/settingsDraft.test.ts`. Expected: FAIL, module not found.
 
-- [ ] **Step 3: Implement** `isDirty` with a recursive stable stringify that sorts object keys and keeps array order.
+- [x] **Step 3: Implement** `isDirty` with a recursive stable stringify that sorts object keys and keeps array order.
 
-- [ ] **Step 4: Run and verify they pass.**
+- [x] **Step 4: Run and verify they pass.**
 
-- [ ] **Step 5: Commit:** `feat(options): dirty detection for the settings draft`.
+- [x] **Step 5: Commit:** `feat(options): dirty detection for the settings draft`.
 
 ---
 
@@ -131,8 +130,8 @@ The options page edits a draft and writes it only on Save. The chosen profile id
 **Files:**
 - Modify: `lib/messages.ts`, where `BackgroundMessage` `capture` becomes `{ type: 'capture'; mode: CaptureMode; profileId?: string }`.
 - Modify: `entrypoints/background.ts`
-  - `handleCapture(mode, profileId)` stores `profileId` under the `chrome.storage.session` key `captureProfileId` **before** the region round trip.
-  - `openEditor` reads it, puts it on the `CaptureRecord`, then removes the key.
+  - `handleCapture(mode, profileId)` passes `profileId` through the region round trip in `entrypoints/content.ts`.
+  - `openEditor` puts the chosen ID on the `CaptureRecord`.
 - Modify: `lib/captureStore.ts`, adding `profileId?: string` to `CaptureRecord`.
 - Modify: `entrypoints/editor/EditorApp.tsx`
   - The profile comes from `resolveProfile(settings, rec.profileId)`, not `getActiveProfile()`.
@@ -149,9 +148,9 @@ The options page edits a draft and writes it only on Save. The chosen profile id
   - the editor URL is unchanged (`editor.html?id=`), and the profile travels on the record;
   - the recorder URL is `recorder.html?profile=<id>`.
 
-- [ ] **Step 1: Make the changes.** There is no new unit test: the logic is in Task 1, and the wiring is proven by the e2e checks in Task 4.
-- [ ] **Step 2: Verify.** `npx tsc --noEmit -p .` is clean and `npx vitest run` is green. Then run `npm run build && xvfb-run -a node scripts/e2e.mjs`. All existing checks must pass: the popup does not pass a profile yet, so everything resolves to the default.
-- [ ] **Step 3: Commit:** `feat(profiles): the capture's profile travels to the editor and recorder; console scope covers every profile`.
+- [x] **Step 1: Make the changes.** There is no new unit test: the logic is in Task 1, and the wiring is proven by the e2e checks in Task 4.
+- [x] **Step 2: Verify.** `npx tsc --noEmit -p .` is clean and `npx vitest run` is green. Then run `npm run build && xvfb-run -a node scripts/e2e.mjs`. All existing checks must pass: the popup does not pass a profile yet, so everything resolves to the default.
+- [x] **Step 3: Commit:** `feat(profiles): the capture's profile travels to the editor and recorder; console scope covers every profile`.
 
 ---
 
@@ -169,7 +168,7 @@ The options page edits a draft and writes it only on Save. The chosen profile id
 **Interfaces:**
 - Consumes: `profileForUrl` (Task 1), and `profileId` on `capture` (Task 3).
 
-- [ ] **Step 1: Add the e2e checks** in a new section placed **before** "6. Profile export / import". It adds a second profile through `chrome.storage.sync` from the service worker:
+- [x] **Step 1: Add the e2e checks** in a new section placed **before** "6. Profile export / import". It adds a second profile through `chrome.storage.sync` from the service worker:
   - name `Second`, domains `['localhost']`, emailTo `['second@example.com']`, customerNo `'P-2'`;
   - the default stays the first profile.
 
@@ -184,10 +183,10 @@ The options page edits a draft and writes it only on Save. The chosen profile id
   - `Choosing a profile in the popup does not change the default`: the stored `activeProfileId` is unchanged.
 
   Remove the `Second` profile afterwards, so the import section's counts hold.
-- [ ] **Step 2: Run and verify the new checks fail** against the Task 3 build. Run `npm run build && xvfb-run -a node scripts/e2e.mjs`.
-- [ ] **Step 3: Implement the popup changes.**
-- [ ] **Step 4: Run and verify all checks pass.**
-- [ ] **Step 5: Commit:** `feat(popup): profile per capture, preselected by the page's domain`.
+- [x] **Step 2: Run and verify the new checks fail** against the Task 3 build. Run `npm run build && xvfb-run -a node scripts/e2e.mjs`.
+- [x] **Step 3: Implement the popup changes.**
+- [x] **Step 4: Run and verify all checks pass.**
+- [x] **Step 5: Commit:** `feat(popup): profile per capture, preselected by the page's domain`.
 
 ---
 
@@ -250,7 +249,7 @@ The options page edits a draft and writes it only on Save. The chosen profile id
 
   Remove `options.profiles.active`.
 
-- [ ] **Step 1: Update the e2e scripts for explicit save and add the checks.**
+- [x] **Step 1: Update the e2e scripts for explicit save and add the checks.**
   - In `scripts/e2e.mjs`, `setField` keeps `fill` and stops dispatching `change`.
   - Add `const saveOptions = async () => { await options.locator('button:has-text("Save settings")').first().click(); await waitFor(...stored settings reflect...) }`. Call it after the initial field block and after `Project domains`.
   - New checks:
@@ -263,10 +262,10 @@ The options page edits a draft and writes it only on Save. The chosen profile id
     - `deleting the default promotes the first`: set the new tab as default, save, delete it, save; the stored `activeProfileId === profiles[0].id` and 1 profile is left.
   - Adapt the import section: the button text is `Add this profile`, the stored state is asserted only after Save, and `activeProfileId` is **unchanged** after import, replacing the old "selects it" assertion.
   - In `scripts/make-docs-shots.mjs`, remove the `change` dispatch and click Save after the field block, before `settings.png`.
-- [ ] **Step 2: Run and verify the new checks fail.** Run `npm run build && xvfb-run -a node scripts/e2e.mjs`.
-- [ ] **Step 3: Implement** `ListField`, the draft, the Save buttons, the unload guard, the tabs, the customer number field and the i18n changes.
-- [ ] **Step 4: Run and verify everything passes.** Run `npx tsc --noEmit -p .`, `npx vitest run`, `npm run build && xvfb-run -a node scripts/e2e.mjs` and `xvfb-run -a node scripts/e2e-tabcapture.mjs`.
-- [ ] **Step 5: Commit:** `feat(options): explicit save with unload warning; profile tabs with a default; customer no. per project`.
+- [x] **Step 2: Run and verify the new checks fail.** Run `npm run build && xvfb-run -a node scripts/e2e.mjs`.
+- [x] **Step 3: Implement** `ListField`, the draft, the Save buttons, the unload guard, the tabs, the customer number field and the i18n changes.
+- [x] **Step 4: Run and verify everything passes.** Run `npx tsc --noEmit -p .`, `npx vitest run`, `npm run build && xvfb-run -a node scripts/e2e.mjs` and `xvfb-run -a node scripts/e2e-tabcapture.mjs`.
+- [x] **Step 5: Commit:** `feat(options): explicit save with unload warning; profile tabs with a default; customer no. per project`.
 
 ---
 
@@ -284,6 +283,6 @@ The options page edits a draft and writes it only on Save. The chosen profile id
 - Modify: `CHANGELOG.md`, in `## [Unreleased]` under Added / Changed.
 - Regenerate: `npm run build && xvfb-run -a node scripts/make-docs-shots.mjs && node scripts/make-docs-html.mjs && node scripts/make-docs-pdf.mjs && node scripts/make-store-shots.mjs`.
 
-- [ ] **Step 1: Write the doc changes.**
-- [ ] **Step 2: Regenerate and look at** `docs/manual/images/settings.png`, `settings-recording.png`, `popup.png` and `recorder-done.png`. "1 clip(s)" must still show, and the settings shot must show the Save button and the tab strip.
-- [ ] **Step 3: Commit:** `docs: explicit save, profile tabs, default profile and per-project customer no.; current screenshots, guide and PDFs`.
+- [x] **Step 1: Write the doc changes.**
+- [x] **Step 2: Regenerate and look at** `docs/manual/images/settings.png`, `settings-recording.png`, `popup.png` and `recorder-done.png`. "1 clip(s)" must still show, and the settings shot must show the Save button and the tab strip.
+- [x] **Step 3: Commit:** `docs: explicit save, profile tabs, default profile and per-project customer no.; current screenshots, guide and PDFs`.

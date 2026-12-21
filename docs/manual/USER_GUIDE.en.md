@@ -53,13 +53,17 @@ Configure top to bottom:
 
 ![Recording settings — toggles and the camera bubble's corner](images/settings-recording.png)
 
-Every change saves automatically (green "Settings saved" toast).
+Click **Save settings** at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.
+
+Use **+** to add a project tab. **Set as default** moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example `app.example.com, *.staging.example.com`. The extension captures `console.error` on domains listed in any profile. All lists start empty.
 
 ## 3. Screenshots
 
 Click the **U** icon in the toolbar:
 
 ![Extension popup](images/popup.png)
+
+If you have several projects, check the profile above the capture buttons. The first matching domain wins. If none matches, the popup selects the ★ default. You can change the selection for this screenshot or recording only.
 
 Three capture modes are available:
 
@@ -139,9 +143,9 @@ The popup lists your **recent reports** with thumbnails:
 - **Show file** — opens the file manager with the file selected;
 - **Email again** — opens a new email message with the report details.
 
-If you have several **project profiles** (different recipients, folders, limits), switch them in the popup with a single dropdown — all subsequent reports use the active profile.
+**Email again** uses the report’s project. If the project has been deleted or the report predates project tracking, it uses the current default. Check the recipients before sending.
 
-**Getting a ready-made profile from your developer.** In Settings, **Export** saves the active profile as a JSON file you can send to your testers; **Import profile…** reads such a file. The import first shows what the file would add — the recipient addresses above all, since that is where finished reports will go — and stores nothing until you confirm. The file carries project settings only: never your name, customer number or AnyDesk number, and never your report history.
+**Sharing profiles.** **Export** saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose **Import profile…**, check the recipients, number and domains, then click **Add this profile** and **Save settings**. Import leaves the default unchanged.
 
 ## 7. What a report contains
 

@@ -17,7 +17,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - [ ] Undo/redo (buttons and Ctrl+Z / Ctrl+Y) across draws and crop; select tool moves and Del deletes an annotation.
 - [ ] "Add click path" stamps orange numbered markers where you clicked before capturing.
 - [ ] Save → PNG + JSON land in `Downloads/<subfolder>/` with timestamped names; timestamp stamped in the image corner (if enabled).
-- [ ] Save + Email → mail client opens with To/CC from the active profile, subject prefix, body with metadata, attach reminder shown in UI.
+- [ ] Save + Email → mail client opens with To/CC from the selected project, subject prefix, body with metadata, attach reminder shown in UI.
 - [ ] Save + Copy → confirmation card appears; paste into a GitHub issue or Jira description and the heading, metadata table and code block render (raw `|` characters mean the target does not do Markdown, not a bug in the report).
 - [ ] JSON contains description, URL, title, environment, console errors (trigger one via DevTools first), click path.
 
@@ -36,7 +36,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 ## Settings & popup
 
 - [ ] Language EN↔PL switches all views instantly; default is EN on a fresh profile.
-- [ ] Profiles: add/edit/delete, active profile switch in popup; subfolder change routes new files.
+- [ ] Add, edit and delete tabs. Save a default, check domain selection and override it for one capture. Check the folder and customer number. Verify that closing with unsaved edits triggers a warning.
 - [ ] History in popup: entries with thumbnails; "Show file" opens the file manager; "Email again" opens a pre-filled email.
 - [ ] Credit footer with version visible on the settings page.
 

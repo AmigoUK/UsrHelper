@@ -52,7 +52,7 @@ Decisions taken with the owner on 2026-12-21:
   keep working.
 - **Popup:**
   - With more than one profile, the list shows at the top.
-  - Each time the popup opens, the list starts at the default profile.
+  - The popup starts at the first matching project domain or the default profile.
   - Picking another profile applies **to that capture or recording only**. The
     popup no longer writes the settings.
 - **Handing the choice on:**

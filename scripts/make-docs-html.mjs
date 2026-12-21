@@ -63,6 +63,10 @@ const page = `<!doctype html>
   @media print {
     .topbar { display: none; }
     body { background: #fff; }
+    main { padding: 0; }
+    body { font-size: 10.5pt; line-height: 1.4; }
+    table, code { font-size: 10pt; }
+    img[src$="/popup.png"], img[src$="/popup-recording.png"] { width: 230px; }
     article { border: 0; padding: 0; }
     img { box-shadow: none; }
     h2 { break-before: page; }
