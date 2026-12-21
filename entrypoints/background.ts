@@ -420,8 +420,11 @@ async function capture(mode: CaptureMode, profileId: string | undefined, delay: 
       }
       if (controller.signal.aborted) return { cancelled: true };
     }
-    const blob = mode === 'visible' ? await source.image() : await captureFullPage(source);
-    await openEditor(tab, source, blob, mode, profileId);
+    if (mode === 'visible') await openEditor(tab, source, await source.image(), mode, profileId);
+    else {
+      const { blob, partial } = await captureFullPage(source);
+      await openEditor(tab, source, blob, mode, profileId, undefined, undefined, partial);
+    }
     return { ok: true };
   });
 }
@@ -450,7 +453,7 @@ async function cropBlob(blob: Blob, rect: RegionRect): Promise<Blob> {
   return canvas.convertToBlob({ type: 'image/png' });
 }
 
-async function captureFullPage(source: CaptureSource): Promise<Blob> {
+async function captureFullPage(source: CaptureSource) {
   const info = await source.send<PageInfo>({ type: 'page:info' });
   const dpr = info.devicePixelRatio;
   const plan = stitchPlan(info.pageHeight, info.viewportHeight);
@@ -491,7 +494,12 @@ async function captureFullPage(source: CaptureSource): Promise<Blob> {
     await source.send({ type: 'page:scrollTo', y: info.scrollY }).catch(() => {});
   }
 
-  return canvas.convertToBlob({ type: 'image/png' });
+  const last = plan[plan.length - 1];
+  const captured = last.drawY + last.height;
+  return {
+    blob: await canvas.convertToBlob({ type: 'image/png' }),
+    partial: captured < info.pageHeight ? { captured, requested: info.pageHeight } : undefined,
+  };
 }
 
 async function openEditor(
@@ -502,6 +510,7 @@ async function openEditor(
   profileId?: string,
   regionOrigin?: { x: number; y: number },
   dpr?: number,
+  partial?: import('@/lib/captureStore').CaptureRecord['partial'],
 ): Promise<void> {
   const settings = await loadSettings().catch(() => null);
   const context = filterReportContext(settings, await source.send<PageContext>({ type: 'context:collect' }));
@@ -517,6 +526,7 @@ async function openEditor(
   const id = crypto.randomUUID();
   await source.check();
   await putCapture({
+    partial,
     profileId,
     id,
     blob,

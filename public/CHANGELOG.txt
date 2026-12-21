@@ -1,10 +1,11 @@
-UsrHelper 0.45.1
+UsrHelper 0.45.2
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.45.1
-Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
+WHAT'S NEW IN 0.45.2
+Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
 
 RECENT UPDATES
+0.45.1  Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
 0.45.0  Open a recording JSON, select a marker and choose its WebM clip. Check the filename before confirming any renamed file. Jump to marker keeps playback paused. If seeking is unavailable, use the displayed offset with the player controls.
 0.44.0  With the built-in bug report template choose Use separate fields for steps, expected and actual results. Empty sections are optional. Return to free text to edit the combined description. Custom templates stay unchanged.
 0.43.0  Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.
@@ -38,14 +39,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.45.1/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.45.2/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.45.1
-Przed utworzeniem ZIP sprawdź limit pikseli. Przytnij duży obraz lub zapisz osobne pliki PNG. Gdy dane przekraczają limit czytnika, skróć opis lub zachowaj sprawdzone dane w osobnym pliku tekstowym.
+CO NOWEGO W 0.45.2
+Gdy wysokość strony przekracza 16 000 pikseli CSS, zobaczysz wysokość zrzutu i całej strony. Ostrzeżenie pozostaje w szkicu, podglądzie i raporcie. Potwierdź zapis lub przewiń stronę i zrób osobny zrzut brakującego obszaru.
 
 OSTATNIE ZMIANY
+0.45.1  Przed utworzeniem ZIP sprawdź limit pikseli. Przytnij duży obraz lub zapisz osobne pliki PNG. Gdy dane przekraczają limit czytnika, skróć opis lub zachowaj sprawdzone dane w osobnym pliku tekstowym.
 0.45.0  Otwórz JSON nagrania, zaznacz znacznik i wybierz właściwy klip WebM. Sprawdź nazwę, zanim potwierdzisz plik po zmianie nazwy. Przejście do znacznika pozostawia nagranie wstrzymane. Jeśli przewijanie jest niedostępne, użyj podanego czasu i przycisków odtwarzacza.
 0.44.0  W domyślnym szablonie błędu wybierz Użyj osobnych pól, aby opisać kroki, oczekiwany i rzeczywisty wynik. Puste sekcje są opcjonalne. Wróć do swobodnego tekstu, aby zmienić połączony opis. Własne szablony pozostają bez zmian.
 0.43.0  Podgląd i czytnik ZIP pokazują oba obrazy obok siebie z podpisami. Dla jednakowych wymiarów wybierz Porównaj suwakiem. Przeciągnij suwak lub użyj strzałek. Porównanie nie zmienia eksportowanych obrazów.

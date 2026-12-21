@@ -12,6 +12,7 @@ const STORE = 'captures';
 const DB_VERSION = 1;
 
 export interface CaptureRecord {
+  partial?: { requested: number; captured: number };
   draft?: {
     label?: string;
     edited?: number;

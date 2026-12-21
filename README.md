@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Warn when full-page capture stops early.
 - Check report compatibility before downloading.
 - Open an original screenshot ZIP locally, compare two images with a slider, or select a WebM for a recording marker.
 - Set project privacy defaults and override them in Preview. Use separate fields for steps and results with the built-in template.

@@ -1,4 +1,7 @@
 {
+  "partial.notice": "Partial capture. Only the first {captured} of {requested} CSS pixels in height were captured.",
+  "partial.region": "To include the missing area, return to the page, scroll to it and choose Capture region.",
+  "partial.confirm": "Continue with the partial screenshot?",
   "limit.json": "Report JSON is {bytes} bytes. Limit {max}. Shorten the description or exclude unnecessary fields.",
   "limit.text": "Save reviewed data as plain text instead? This will not finish the report.",
   "limit.fields": "Unsupported report fields or filenames. Check the report before trying again.",

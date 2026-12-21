@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.45.1 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.45.2 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -136,7 +136,7 @@
 <p>Three capture modes are available:</p>
 <ul>
 <li><strong>📷 Capture visible area</strong> — instant capture of what you see in the window.</li>
-<li><strong>📜 Capture full page</strong> — the extension scrolls the page top to bottom and stitches one tall image (sticky headers appear only once).</li>
+<li><strong>📜 Capture full page</strong> — the extension scrolls up to 16,000 CSS pixels from the top and stitches one tall image (sticky headers appear only once).</li>
 <li><strong>✂ Capture selected region</strong> — the cursor becomes a crosshair; drag a rectangle over the page. <code>Esc</code> cancels.</li>
 </ul>
 <p>Each capture opens the <strong>annotation editor</strong> in a new tab.</p>
@@ -144,6 +144,7 @@
 <p>Note: browser-internal pages (<code>chrome://…</code>, Chrome Web Store) cannot be captured — the buttons will be greyed out there.</p>
 </blockquote>
 <h2 id="4-annotation-editor">4. Annotation editor</h2>
+<p>Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.</p>
 <p>Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.</p>
 <p>After saving a ZIP, choose Save another ZIP to repeat the reviewed package. Separate files switches to PNG and JSON. Copy and email reuse the saved attachment.</p>
 <p>Choose Fit, 100% or 200% in the editor. Turn Pan on and drag, or hold the middle mouse button. Each image keeps its own view. Zoom leaves the exported pixels unchanged.</p>
@@ -315,7 +316,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.45.1 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.45.2 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -408,6 +409,7 @@
 <p>Uwaga: stron wewnętrznych przeglądarki (<code>chrome://…</code>, Chrome Web Store) nie da się przechwycić — przyciski będą wyszarzone.</p>
 </blockquote>
 <h2 id="4-edytor-adnotacji">4. Edytor adnotacji</h2>
+<p>Gdy wysokość strony przekracza 16 000 pikseli CSS, zobaczysz wysokość zrzutu i całej strony. Ostrzeżenie pozostaje w szkicu, podglądzie i raporcie. Potwierdź zapis lub przewiń stronę i zrób osobny zrzut brakującego obszaru.</p>
 <p>Podgląd i czytnik ZIP pokazują oba obrazy obok siebie z podpisami. Dla jednakowych wymiarów wybierz Porównaj suwakiem. Przeciągnij suwak lub użyj strzałek. Porównanie nie zmienia eksportowanych obrazów.</p>
 <p>Po zapisaniu ZIP wybierz Zapisz kolejny ZIP, aby ponownie pobrać sprawdzoną paczkę. Opcja Osobne pliki zapisuje PNG i JSON. Kopiowanie i e-mail korzystają z zapisanego załącznika.</p>
 <p>Wybierz Dopasuj, 100% lub 200%. Włącz Przesuń i przeciągnij obraz albo przytrzymaj środkowy przycisk myszy. Każdy obraz zachowuje własny widok. Powiększenie nie zmienia pikseli w eksporcie.</p>

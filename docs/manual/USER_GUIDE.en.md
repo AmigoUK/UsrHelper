@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.45.1 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.45.2 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -98,7 +98,7 @@ If you have several projects, check the profile above the capture buttons. The f
 Three capture modes are available:
 
 - **📷 Capture visible area** — instant capture of what you see in the window.
-- **📜 Capture full page** — the extension scrolls the page top to bottom and stitches one tall image (sticky headers appear only once).
+- **📜 Capture full page** — the extension scrolls up to 16,000 CSS pixels from the top and stitches one tall image (sticky headers appear only once).
 - **✂ Capture selected region** — the cursor becomes a crosshair; drag a rectangle over the page. `Esc` cancels.
 
 Each capture opens the **annotation editor** in a new tab.
@@ -106,6 +106,8 @@ Each capture opens the **annotation editor** in a new tab.
 > Note: browser-internal pages (`chrome://…`, Chrome Web Store) cannot be captured — the buttons will be greyed out there.
 
 ## 4. Annotation editor
+
+Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
 
 Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.
 

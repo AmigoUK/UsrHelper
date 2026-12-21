@@ -31,3 +31,9 @@ describe('stitchPlan', () => {
     expect(covered).toBe(4000);
   });
 });
+
+it.each([15999, 16000, 16001, 18000])('measures the captured part of a %i CSS px page', height => {
+  const last = stitchPlan(height, 1400).at(-1)!;
+  expect(last.drawY + last.height).toBe(Math.min(height, 16000));
+  expect(last.scrollY + 1400).toBe(Math.min(height, 16000));
+});

@@ -94,6 +94,7 @@ function sheetBlob(sheet: Sheet) {
 }
 
 interface ScreenshotExport {
+  partial?: string;
   second?: Blob;
   base: string;
   blob: Blob;
@@ -221,7 +222,7 @@ export function EditorApp() {
     if (!editingSecond) {
       activate(other);
       setReplaced(true);
-      setRecord({ ...record, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
+      setRecord({ ...record, partial: undefined, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
         devicePixelRatio: 1, regionOrigin: undefined });
     }
     setOther(undefined);
@@ -796,6 +797,8 @@ export function EditorApp() {
     return { blob, thumbnail: thumb.toDataURL('image/jpeg', 0.7) };
   }
 
+  const partialNotice = record?.partial ? t('partial.notice', record.partial) : '';
+
   async function buildMetadata(files: string[]): Promise<ReportMetadata> {
     // Both context buffers are gated by their Settings toggles.
     const context = filterReportContext(settings, record!);
@@ -803,7 +806,7 @@ export function EditorApp() {
       kind: 'screenshot',
       fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
-      description: exportDescription(description, profile?.descriptionTemplate),
+      description: [partialNotice, exportDescription(description, profile?.descriptionTemplate)].filter(Boolean).join('\n\n'),
       capturedAt: record!.mode === 'import' ? '' : record!.capturedAt,
       pageUrl: omitDetails ? omitUrlDetails(record!.pageUrl) : record!.pageUrl,
       pageTitle: record!.pageTitle,
@@ -833,7 +836,7 @@ export function EditorApp() {
     }
     const image = await exportImage(sheets[0].sheet, sheets[0].imported);
     const extra = other ? await exportImage(sheets[1].sheet, sheets[1].imported) : undefined;
-    return { base, ...image, second: extra?.blob, meta };
+    return { base, partial: partialNotice, ...image, second: extra?.blob, meta };
   }
 
   async function saveDraft(copy = false) {
@@ -884,6 +887,7 @@ export function EditorApp() {
 
   async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview', archive?: ReportPackage) {
     if (!record || !profile || busy) return;
+    if (partialNotice && handoff !== 'preview' && !window.confirm(partialNotice + '\n' + t('partial.confirm'))) return;
     setBusy(true);
     setSaveError('');
     setPreviewError(false);
@@ -1240,6 +1244,7 @@ export function EditorApp() {
           {fieldKeys.some(k => answers[k] && !profile?.reportFields?.includes(k)) &&
             <p class="hint">{t('draft.localAnswers')}</p>}
           <ReportFields fields={profile?.reportFields} answers={answers} change={next => { invalidateExport(); setAnswers(next); }} />
+          {partialNotice && <p role="alert">{partialNotice} {t('partial.region')}</p>}
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={text => { invalidateExport(); setDescription(text); }} />
         </div>
@@ -1428,6 +1433,7 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
     <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
       <h2 id="preview-title">{t('editor.preview')}</h2>
       <p>{t('editor.previewHint')}</p>
+      {data.partial && <p role="alert">{data.partial} {t('partial.region')}</p>}
       {archive ? <p role="status">{archive.names.join(' · ')} · {archive.blob.size.toLocaleString()} B</p>
         : <fieldset disabled={packing}><Review meta={data.meta} omit={omit} change={change} /></fieldset>}
       {failed && <p role="alert">{failed}</p>}
