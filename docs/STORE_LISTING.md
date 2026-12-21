@@ -68,6 +68,8 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 
 ## Listing copy (draft)
 
+Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.
+
 Search up to 20 reports locally and check each attachment against Chrome downloads. Removing a report from the list keeps its files.
 
 Review metadata locally and exclude reporter details, page title and URL, click history or console errors before saving a report.

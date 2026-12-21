@@ -523,7 +523,7 @@ async function discardEditorCapture(tabId: number) {
   const id = (await chrome.storage.session.get(key))[key];
   if (typeof id !== 'string') return;
   await chrome.storage.session.remove(key);
-  await releaseCapture(id, tabId);
+  if (!id.startsWith('draft-')) await releaseCapture(id, tabId);
 }
 
 /** Enables/disables recording overlays on every open http(s) tab. */

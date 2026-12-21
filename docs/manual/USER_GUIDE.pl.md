@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.30.3 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.31.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -98,6 +98,8 @@ Po każdym zrzucie otwiera się **edytor adnotacji** w nowej karcie.
 > Uwaga: stron wewnętrznych przeglądarki (`chrome://…`, Chrome Web Store) nie da się przechwycić — przyciski będą wyszarzone.
 
 ## 4. Edytor adnotacji
+
+W sekcji Lokalne szkice wybierz 24 godziny lub siedem dni i kliknij Zapisz szkic. Wznów lub usuń szkic w oknie rozszerzenia. Szkice zachowują lokalnie piksele pod maskami. Otwarcie okna rozszerzenia usuwa wygasłe szkice z wyjątkiem otwartych. Eksport usuwa szkic.
 
 Jeśli zapis JSON lub historii się nie powiedzie, ponów próbę w tym samym edytorze. Rozszerzenie użyje dostępnych plików, jeśli treść się nie zmieniła. Edycja tworzy nowy eksport. Poprzednie pliki pozostają na dysku.
 

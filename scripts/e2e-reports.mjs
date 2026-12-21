@@ -48,6 +48,15 @@ try {
   await input.fill('');
   assert(!await dirty(ed));
   console.log('PASS cancelled reload preserves edits and reverting clears warning');
+  await input.fill('Private draft');
+  await ed.getByText('Local drafts', { exact: true }).click();
+  await ed.getByText('Save draft', { exact: true }).click();
+  await ed.getByText('Draft saved until', { exact: false }).waitFor();
+  assert(!await dirty(ed));
+  await ed.reload();
+  await ed.waitForFunction(() => document.querySelector('.editor-sidebar textarea')?.value === 'Private draft');
+  assert(!await dirty(ed));
+  console.log('PASS draft preserves description across reload');
   await input.fill('Retry me');
   await ed.evaluate(() => {
     const download = chrome.downloads.download.bind(chrome.downloads);

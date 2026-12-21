@@ -12,6 +12,14 @@ const STORE = 'captures';
 const DB_VERSION = 1;
 
 export interface CaptureRecord {
+  draft?: {
+    layers: import('./annotations/model').Annotation[];
+    description: string;
+    omit: import('./reportContext').Exclusions;
+    omitDetails: boolean;
+    fingerprint: string;
+    until: number;
+  };
   profileId?: string;
   id: string;
   blob: Blob;
@@ -102,7 +110,7 @@ export async function cleanupCaptures(days: unknown): Promise<void> {
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) return;
-        if (typeof cursor.key === 'string' && !protectedIds.has(cursor.key) &&
+        if (!cursor.value?.draft && typeof cursor.key === 'string' && !protectedIds.has(cursor.key) &&
             expiredCapture(cursor.value?.capturedAt, days, now)) {
           cursor.delete();
         }
@@ -112,4 +120,33 @@ export async function cleanupCaptures(days: unknown): Promise<void> {
   } finally {
     db.close();
   }
+}
+
+
+export interface DraftSummary { id: string; until: number; bytes: number; open: boolean }
+
+export async function listDrafts(remove?: string) {
+  const active = await activeEditors();
+  const db = await openDb();
+  const drafts: DraftSummary[] = [];
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      const request = tx.objectStore(STORE).openCursor(IDBKeyRange.bound('draft-', 'draft.'));
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const { id, draft, blob } = cursor.value as CaptureRecord;
+        const open = active.has(id);
+        if (draft) {
+          if (!open && (id === remove || draft.until <= Date.now())) cursor.delete();
+          else drafts.push({ id, until: draft.until, bytes: blob.size, open });
+        }
+        cursor.continue();
+      };
+    });
+    return drafts.sort((a, b) => a.until - b.until);
+  } finally { db.close(); }
 }

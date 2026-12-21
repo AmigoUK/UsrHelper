@@ -10,6 +10,7 @@ import { profileForUrl } from '@/lib/profiles';
 import { loadSettings } from '@/lib/storage';
 import type { Settings } from '@/lib/types';
 import { RecoveryList } from './RecoveryList';
+import { Drafts } from './Drafts';
 import { HistoryList } from './HistoryList';
 
 export function PopupApp() {
@@ -174,6 +175,7 @@ export function PopupApp() {
         )}
       </div>
 
+      <Drafts />
       <RecoveryList />
       <HistoryList />
     </div>

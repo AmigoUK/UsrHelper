@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.31.0] — 2026-12-21
+
+### Added
+- **Save editable screenshot drafts locally.** In Local drafts select 24 hours or seven days and choose Save draft. Resume or delete in the popup. Editable drafts keep original pixels under masks on this device. Opening the popup removes expired drafts except open editors. Export removes the draft.
+
 ## [0.30.3] — 2026-12-21
 
 ### Fixed
@@ -372,7 +377,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.3...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.3...v0.31.0
 [0.30.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.2...v0.30.3
 [0.30.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.1...v0.30.2
 [0.30.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.0...v0.30.1

@@ -13,7 +13,7 @@ import { drawRedactions, notePlacement, renderScene, stampTimestamp, textLayout 
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
-import { getCapture, releaseCapture } from '@/lib/captureStore';
+import { getCapture, putCapture, releaseCapture } from '@/lib/captureStore';
 import { buildBaseName, buildDownloadPath, companionFilename, screenshotFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
 import { FeedbackFooter } from '@/components/FeedbackFooter';
@@ -85,6 +85,9 @@ export function EditorApp() {
   const [preview, setPreview] = useState<ScreenshotExport | null>(null);
   const [savedPng, setSavedPng] = useState<Blob | null>(null);
   const [imageStatus, setImageStatus] = useState('');
+  const [retention, setRetention] = useState(1);
+  const [draftStatus, setDraftStatus] = useState('');
+  const [choose, setChoose] = useState(false);
   const [missing, setMissing] = useState(false);
   const [discardError, setDiscardError] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -146,7 +149,7 @@ export function EditorApp() {
     }
     void (async () => {
       const rec = await getCapture(id);
-      if (!rec) {
+      if (!rec || (rec.draft && rec.draft.until <= Date.now())) {
         setMissing(true);
         return;
       }
@@ -158,7 +161,9 @@ export function EditorApp() {
       const s = await loadSettings();
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
-      setProfile(p);
+      if (rec.draft && (rec.profileId !== p.id || rec.draft.fingerprint !== await recipientFingerprint(p))) {
+        setChoose(true);
+      } else setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
 
@@ -169,6 +174,16 @@ export function EditorApp() {
       base.getContext('2d')!.drawImage(bitmap, 0, 0);
       bitmap.close();
       bases.current = [base];
+      if (rec.draft) {
+        const { layers, description, omit, omitDetails } = rec.draft;
+        annotations.current = layers;
+        setDescription(description);
+        setOmit(omit);
+        setOmitDetails(omitDetails);
+        guard.saved.current = JSON.stringify([description, 0, layers, omitDetails,
+          !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
+        setRetention(rec.draft.until - Date.now() > 86400000 ? 7 : 1);
+      }
       setRecord({ ...rec, ...filterReportContext(s, rec) });
       redraw();
     })();
@@ -695,8 +710,31 @@ export function EditorApp() {
     return { base, ...image, meta };
   }
 
+  async function saveDraft() {
+    if (!record || !profile || busy) return;
+    setBusy(true);
+    try {
+      const until = Date.now() + retention * 86400000;
+      const id = record.draft ? record.id : 'draft-' + newId();
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        currentBase().toBlob(b => b ? resolve(b) : reject(new Error('PNG')), 'image/png'));
+      const next = { ...record, id, profileId: profile.id, blob, draft: {
+        until, description, omit, omitDetails, layers: structuredClone(annotations.current),
+        fingerprint: await recipientFingerprint(profile),
+      } };
+      await putCapture(next);
+      setRecord(next);
+      guard.saved.current = revision();
+      window.history.replaceState(null, '', '?id=' + id);
+      setDraftStatus(t('draft.saved') + ' ' + new Date(until).toLocaleString() + ' · ' + blob.size.toLocaleString() + ' B');
+      if (id !== record.id) await releaseCapture(record.id).catch(console.error);
+    } catch {
+      setDraftStatus(t('draft.failed'));
+    } finally { setBusy(false); }
+  }
+
   async function discard() {
-    if (!record || busy || !window.confirm(t('editor.discardConfirm'))) return;
+    if (!record || busy || !window.confirm(t(record.draft ? 'draft.remove' : 'editor.discardConfirm'))) return;
     setBusy(true);
     setDiscardError(false);
     try {
@@ -786,6 +824,16 @@ export function EditorApp() {
       setBusy(false);
     }
   }
+
+  if (choose && settings) return <main class="card" style="max-width:540px;margin:10vh auto">
+    <p>{t('draft.review')}</p>
+    {settings.profiles.map(p => <button style="display:block;margin:8px" key={p.id} onClick={() => {
+      setProfile(p);
+      setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
+      setChoose(false);
+      requestAnimationFrame(() => redraw());
+    }}>{p.name} · {[...p.emailTo, ...p.emailCc].join(', ') || '—'}</button>)}
+  </main>;
 
   if (missing) {
     return <main class="card" style="max-width: 540px; margin: 12vh auto;">
@@ -951,6 +999,17 @@ export function EditorApp() {
         <button disabled={sidebarDisabled} onClick={() => save('preview')}>{t('editor.preview')}</button>
         {previewError && <div role="alert">{t('editor.previewError')}</div>}
         {!preview && actions}
+        <details>
+          <summary>{t('draft.title')}</summary>
+          <p class="hint">{t('draft.notice')}</p>
+          <label>{t('draft.expiry')}
+            <select value={retention} onChange={e => setRetention(Number(e.currentTarget.value))}>
+              <option value="1">24 h</option><option value="7">{t('draft.week')}</option>
+            </select>
+          </label>
+          <button disabled={sidebarDisabled} onClick={saveDraft}>{t('draft.save')}</button>
+          <div role="status">{draftStatus}</div>
+        </details>
 
         {savedFiles && (
           <div class="card" style="border-color: var(--ok);">
@@ -988,7 +1047,7 @@ export function EditorApp() {
         )}
 
         {!savedFiles && !preview && (
-          <button class="danger" disabled={busy || !record} onClick={discard}>{t('editor.discard')}</button>
+          <button class="danger" disabled={busy || !record} onClick={discard}>{t(record?.draft ? 'draft.delete' : 'editor.discard')}</button>
         )}
         {discardError && <div role="alert">{t('editor.discardError')}</div>}
         <FeedbackFooter />
