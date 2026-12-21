@@ -34,7 +34,7 @@ import {
   type RecordingPhase,
   type RecordingState,
 } from '@/lib/recordingState';
-import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
+import { available, saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
@@ -618,21 +618,35 @@ export function RecorderApp() {
     revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false])));
   const metadata = preview && { ...preview, description };
 
+  const savingRef = useRef(false);
+  const [savingReport, setSavingReport] = useState(false);
+  const lastReport = useRef<{ key: string; id: string; file: SavedFile; meta: ReportMetadata } | null>(null);
+
   async function saveReport(handoff: 'none' | 'email' | 'clipboard') {
-    if (!profile || phaseRef.current !== 'done' || !savedFiles.length) return;
+    if (!profile || phaseRef.current !== 'done' || !savedFiles.length || savingRef.current) return;
+    savingRef.current = true;
+    setSavingReport(true);
+    setErrorKey(null);
     setCopied(false);
     setCopyFallback(null);
     const savedRevision = revision();
     const filePaths = savedFiles.map((f) => f.path);
-    const meta = reviewed(metadata ?? await buildMetadata(filePaths), omit);
+    let stage = 'export.json';
     try {
-      const json = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
+      let report = lastReport.current;
+      if (!report || report.key !== savedRevision || !await available(report.file)) {
+        const meta = reviewed(metadata ?? await buildMetadata(filePaths), omit);
+        const file = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
+        report = lastReport.current = { key: savedRevision, id: newId(), file, meta };
+      }
+      const { file: json, meta } = report;
+      stage = 'export.history';
       setSavedJson(json);
       const allFiles = [...savedFiles, json];
       await addHistoryEntry({
         recipientFingerprint: await recipientFingerprint(profile),
         profileId: profile.id,
-        id: newId(),
+        id: report.id,
         kind: 'screencast',
         createdAt: new Date().toISOString(),
         files: allFiles.map((f) => f.path),
@@ -643,6 +657,7 @@ export function RecorderApp() {
       });
       guard.saved.current = savedRevision;
       await forgetRecording(recoveryId.current).catch(console.warn);
+      stage = 'export.share';
       const reported = { ...meta, files: allFiles.map((f) => f.path) };
       if (handoff === 'email') {
         const url = buildMailtoUrl({
@@ -662,7 +677,10 @@ export function RecorderApp() {
       }
     } catch (err) {
       console.error(err);
-      setErrorKey('editor.saveError');
+      setErrorKey(stage);
+    } finally {
+      savingRef.current = false;
+      setSavingReport(false);
     }
   }
 
@@ -784,6 +802,7 @@ export function RecorderApp() {
           )}
           <Attachments files={savedJson ? [...savedFiles, savedJson] : savedFiles} />
 
+          <div inert={savingReport} aria-busy={savingReport}>
           {phase === 'done' && (metadata ? <>
             <Review meta={metadata} omit={omit} change={setOmit} />
             <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">
@@ -795,15 +814,16 @@ export function RecorderApp() {
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />
           <div class="row" style="margin-top: 10px;">
-            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('none')}>
+            <button class="primary" disabled={phase !== 'done' || savingReport} onClick={() => void saveReport('none')}>
               💾 {t('common.save')}
             </button>
-            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('email')}>
+            <button class="primary" disabled={phase !== 'done' || savingReport} onClick={() => void saveReport('email')}>
               ✉ {t('recorder.saveEmail')}
             </button>
-            <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('clipboard')}>
+            <button class="primary" disabled={phase !== 'done' || savingReport} onClick={() => void saveReport('clipboard')}>
               📋 {t('recorder.saveCopy')}
             </button>
+          </div>
           </div>
           {phase === 'done' && (
             <div class="hint" style="margin-top: 8px;">

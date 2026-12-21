@@ -70,6 +70,35 @@ try {
     ['application/json', 'image/png']);
   assert(!await dirty(ed));
   console.log('PASS retry keeps exactly one PNG and JSON');
+  await ed.close();
+  const rec = await context.newPage();
+  await rec.goto(ext('recorder.html'));
+  await rec.getByRole('meter').waitFor();
+  await rec.getByText('Start recording', { exact: false }).click();
+  await site.bringToFront();
+  await rec.locator('button:has-text("Pause")').waitFor();
+  await rec.waitForTimeout(1300);
+  await rec.bringToFront();
+  await rec.locator('button:has-text("Stop")').click();
+  await rec.getByText('Recording saved', { exact: false }).waitFor();
+  await rec.locator('textarea').first().fill('Video description');
+  assert(await dirty(rec));
+  await rec.evaluate(() => {
+    const download = chrome.downloads.download.bind(chrome.downloads);
+    chrome.downloads.download = async arg => {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      return download(arg);
+    };
+  });
+  const save = rec.getByRole('button', { name: /💾 Save$/ });
+  await save.dblclick({ delay: 55 });
+  await rec.waitForFunction(async () => (await chrome.storage.local.get('history')).history.length >= 2);
+  await rec.waitForTimeout(800);
+  assert(!await dirty(rec));
+  assert.deepEqual(await rec.evaluate(async () => [
+    (await chrome.storage.local.get('history')).history.length, (await chrome.downloads.search({})).length,
+  ]), [2, 4]);
+  console.log('PASS delayed double-click saves a single recording report');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });

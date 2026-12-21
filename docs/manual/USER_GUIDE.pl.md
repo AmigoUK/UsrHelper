@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.30.2 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.30.3 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -159,6 +159,8 @@ Wybierz sposób zapisu w podglądzie lub bezpośrednio w edytorze.
 ![Potwierdzenie zapisu z podpowiedzią o załączniku](images/editor-saved.png)
 
 ## 5. Nagrywanie screencastów
+
+Podczas zapisu raportu wszystkie trzy przyciski zapisu są zablokowane. Udostępnianie niezmienionego raportu korzysta z istniejącego JSON. Zmień opis, aby utworzyć nową wersję.
 
 Wycisz mikrofon lub przywróć jego dźwięk w rejestratorze albo oknie rozszerzenia, również podczas pauzy. Wyciszenie mikrofonu nie wycisza karty. Przycisk nie włącza pominiętego ani odłączonego mikrofonu.
 
