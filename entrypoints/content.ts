@@ -76,6 +76,7 @@ export default defineContentScript({
       switch (message.type) {
         case 'page:info': {
           const info: PageInfo = {
+            scrollY: window.scrollY,
             pageHeight: Math.max(
               document.documentElement.scrollHeight,
               document.body?.scrollHeight ?? 0,
@@ -110,7 +111,7 @@ export default defineContentScript({
           break;
         }
         case 'region:select': {
-          startRegionSelection(message.profileId);
+          startRegionSelection(message.windowId, message.profileId);
           sendResponse({ ok: true });
           break;
         }
@@ -168,7 +169,7 @@ function hideStickyElements(store: { el: HTMLElement; visibility: string }[]): v
   }
 }
 
-function startRegionSelection(profileId?: string): void {
+function startRegionSelection(windowId: number, profileId?: string): void {
   const overlay = document.createElement('div');
   overlay.style.cssText =
     'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(0,0,0,0.25);';
@@ -183,6 +184,7 @@ function startRegionSelection(profileId?: string): void {
   let dragging = false;
 
   const cleanup = () => {
+    document.removeEventListener('visibilitychange', onVisibility);
     overlay.remove();
     document.removeEventListener('keydown', onKey, true);
   };
@@ -190,13 +192,15 @@ function startRegionSelection(profileId?: string): void {
   const finish = (selection: RegionRect | null) => {
     cleanup();
     void chrome.runtime.sendMessage({
-      type: 'region:done',
+      type: 'region:done', windowId,
       profileId,
       rect: selection,
       dpr: window.devicePixelRatio,
     });
   };
 
+  const onVisibility = () => { if (document.hidden) finish(null); };
+  document.addEventListener('visibilitychange', onVisibility);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();

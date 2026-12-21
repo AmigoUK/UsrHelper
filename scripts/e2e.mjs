@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const EXT_PATH = resolve(process.env.USRHELPER_EXT || '.output/chrome-mv3');
-const PORT = 8123;
+const PORT = Number(process.env.USRHELPER_TEST_PORT || 8123);
 const WORK = join(tmpdir(), `usrhelper-e2e-${Date.now()}`);
 const DOWNLOADS = join(WORK, 'downloads');
 mkdirSync(DOWNLOADS, { recursive: true });

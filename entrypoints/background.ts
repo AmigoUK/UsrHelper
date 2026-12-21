@@ -23,12 +23,15 @@ export default defineBackground(() => {
     if (message?.type === 'capture') {
       handleCapture(message.mode as CaptureMode, message.profileId)
         .then(sendResponse)
-        .catch((error) => sendResponse({ error: String(error) }));
+        .catch(async () => {
+          await chrome.storage.session.set({ captureFailed: true });
+          sendResponse({ error: 'cancelled' });
+        });
       return true;
     }
     if (message?.type === 'region:done' && sender.tab?.id) {
-      handleRegionDone(sender.tab.id, message.rect as RegionRect | null, message.dpr as number, message.profileId)
-        .catch(console.error);
+      handleRegionDone(sender.tab.id, sender.documentId, message.windowId, message.rect, message.dpr, message.profileId)
+        .catch(() => chrome.storage.session.set({ captureFailed: true }));
       sendResponse({ ok: true });
       return;
     }
@@ -308,50 +311,87 @@ async function ensureContentScript(tabId: number): Promise<void> {
   }
 }
 
-async function collectContext(tabId: number): Promise<PageContext> {
-  try {
-    return await sendToTab<PageContext>(tabId, { type: 'context:collect' });
-  } catch {
-    return { clickPath: [], consoleErrors: [] };
+// A visible-tab capture targets a window, not a tab. Remember even brief switches
+// and address content messages to the original document across reloads.
+class CaptureSource {
+  private invalid = false;
+  private documentId?: string;
+  constructor(readonly id: number, readonly windowId: number, readonly url: string | undefined) {}
+  private activated = (event: { tabId: number; windowId: number }) => {
+    if (event.windowId === this.windowId && event.tabId !== this.id) this.invalid = true;
+  };
+  private changed = (id: number, info: { status?: string; url?: string }) => {
+    if (id === this.id && (info.status === 'loading' || info.url)) this.invalid = true;
+  };
+  private detached = (id: number) => { if (id === this.id) this.invalid = true; };
+
+  async run<T>(work: () => Promise<T>, documentId?: string) {
+    chrome.tabs.onActivated.addListener(this.activated);
+    chrome.tabs.onUpdated.addListener(this.changed);
+    chrome.tabs.onDetached.addListener(this.detached);
+    try {
+      this.documentId = documentId;
+      await this.check();
+      await ensureContentScript(this.id);
+      await this.check();
+      return await work();
+    } finally {
+      chrome.tabs.onActivated.removeListener(this.activated);
+      chrome.tabs.onUpdated.removeListener(this.changed);
+      chrome.tabs.onDetached.removeListener(this.detached);
+    }
+  }
+
+  async check() {
+    if (this.invalid) throw new Error('Source changed');
+    const [tab, [frame]] = await Promise.all([
+      chrome.tabs.get(this.id),
+      chrome.scripting.executeScript({ target: { tabId: this.id }, func: () => location.href }),
+    ]);
+    if (this.invalid || !tab.active || tab.windowId !== this.windowId || tab.pendingUrl ||
+        tab.url !== this.url || frame?.result !== this.url || !frame.documentId ||
+        (this.documentId && this.documentId !== frame.documentId)) throw new Error('Source changed');
+    this.documentId = frame.documentId;
+  }
+
+  send<T = unknown>(message: import('@/lib/messages').ContentMessage): Promise<T> {
+    return chrome.tabs.sendMessage(this.id, message, { documentId: this.documentId });
+  }
+
+  async image(): Promise<Blob> {
+    await this.check();
+    const dataUrl = await chrome.tabs.captureVisibleTab(this.windowId, { format: 'png' });
+    await this.check();
+    return (await fetch(dataUrl)).blob();
   }
 }
 
 async function handleCapture(mode: CaptureMode, profileId?: string) {
   const tab = await getActiveTab();
   if (!tab?.id || isRestrictedUrl(tab.url)) return { error: 'restricted' };
-  const tabId = tab.id;
-
-  await ensureContentScript(tabId);
-
-  if (mode === 'region') {
-    // The content script replies later with a region:done message so the
-    // selection can take arbitrarily long without holding a response open.
-    await sendToTab(tabId, { type: 'region:select', profileId });
-    return { pending: true };
-  }
-
-  const blob = mode === 'visible' ? await captureVisible(tab.windowId) : await captureFullPage(tabId, tab.windowId);
-  await openEditor(tab, tabId, blob, mode, profileId);
-  return { ok: true };
-}
-
-async function handleRegionDone(tabId: number, rect: RegionRect | null, dpr: number, profileId?: string) {
-  if (!rect || rect.width < 3 || rect.height < 3) return; // cancelled or accidental click
-  const tab = await chrome.tabs.get(tabId);
-  await sleep(150); // let the selection overlay disappear before capturing
-  const blob = await captureVisible(tab.windowId);
-  const cropped = await cropBlob(blob, {
-    x: rect.x * dpr,
-    y: rect.y * dpr,
-    width: rect.width * dpr,
-    height: rect.height * dpr,
+  const source = new CaptureSource(tab.id, tab.windowId, tab.url);
+  return source.run(async () => {
+    if (mode === 'region') {
+      await source.send({ type: 'region:select', profileId, windowId: tab.windowId });
+      return { pending: true };
+    }
+    const blob = mode === 'visible' ? await source.image() : await captureFullPage(source);
+    await openEditor(tab, source, blob, mode, profileId);
+    return { ok: true };
   });
-  await openEditor(tab, tabId, cropped, 'region', profileId, { x: rect.x, y: rect.y }, dpr);
 }
 
-async function captureVisible(windowId: number): Promise<Blob> {
-  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
-  return (await fetch(dataUrl)).blob();
+async function handleRegionDone(tabId: number, documentId: string | undefined, windowId: number, rect: RegionRect | null, dpr: number, profileId?: string) {
+  if (!rect || rect.width < 3 || rect.height < 3 || !documentId) return;
+  const tab = await chrome.tabs.get(tabId);
+  const source = new CaptureSource(tabId, windowId, tab.url);
+  await source.run(async () => {
+    await sleep(150);
+    const cropped = await cropBlob(await source.image(), {
+      x: rect.x * dpr, y: rect.y * dpr, width: rect.width * dpr, height: rect.height * dpr,
+    });
+    await openEditor(tab, source, cropped, 'region', profileId, { x: rect.x, y: rect.y }, dpr);
+  }, documentId);
 }
 
 async function cropBlob(blob: Blob, rect: RegionRect): Promise<Blob> {
@@ -364,8 +404,8 @@ async function cropBlob(blob: Blob, rect: RegionRect): Promise<Blob> {
   return canvas.convertToBlob({ type: 'image/png' });
 }
 
-async function captureFullPage(tabId: number, windowId: number): Promise<Blob> {
-  const info = await sendToTab<PageInfo>(tabId, { type: 'page:info' });
+async function captureFullPage(source: CaptureSource): Promise<Blob> {
+  const info = await source.send<PageInfo>({ type: 'page:info' });
   const dpr = info.devicePixelRatio;
   const plan = stitchPlan(info.pageHeight, info.viewportHeight);
 
@@ -378,13 +418,13 @@ async function captureFullPage(tabId: number, windowId: number): Promise<Blob> {
   try {
     for (let i = 0; i < plan.length; i++) {
       const segment = plan[i];
-      await sendToTab(tabId, { type: 'page:scrollTo', y: segment.scrollY });
+      await source.send({ type: 'page:scrollTo', y: segment.scrollY });
       await sleep(i === 0 ? SCROLL_SETTLE_MS : Math.max(SCROLL_SETTLE_MS, CAPTURE_INTERVAL_MS));
-      const bitmap = await createImageBitmap(await captureVisible(windowId));
+      const bitmap = await createImageBitmap(await source.image());
       if (i === 0 && plan.length > 1) {
         // The top segment keeps sticky/fixed elements; hide them for the
         // remaining segments so they appear once instead of on every slice.
-        await sendToTab(tabId, { type: 'page:prepare' });
+        await source.send({ type: 'page:prepare' });
       }
       const usedCss = segment.height;
       const srcY = bitmap.height - Math.round(usedCss * dpr);
@@ -401,8 +441,8 @@ async function captureFullPage(tabId: number, windowId: number): Promise<Blob> {
       );
     }
   } finally {
-    await sendToTab(tabId, { type: 'page:restore' }).catch(() => {});
-    await sendToTab(tabId, { type: 'page:scrollTo', y: 0 }).catch(() => {});
+    await source.send({ type: 'page:restore' }).catch(() => {});
+    await source.send({ type: 'page:scrollTo', y: info.scrollY }).catch(() => {});
   }
 
   return canvas.convertToBlob({ type: 'image/png' });
@@ -410,7 +450,7 @@ async function captureFullPage(tabId: number, windowId: number): Promise<Blob> {
 
 async function openEditor(
   tab: chrome.tabs.Tab,
-  tabId: number,
+  source: CaptureSource,
   blob: Blob,
   mode: CaptureMode,
   profileId?: string,
@@ -418,17 +458,18 @@ async function openEditor(
   dpr?: number,
 ): Promise<void> {
   const settings = await loadSettings().catch(() => null);
-  const context = filterReportContext(settings, await collectContext(tabId));
+  const context = filterReportContext(settings, await source.send<PageContext>({ type: 'context:collect' }));
   let devicePixelRatio = dpr ?? 1;
   if (!dpr) {
     try {
-      const info = await sendToTab<PageInfo>(tabId, { type: 'page:info' });
+      const info = await source.send<PageInfo>({ type: 'page:info' });
       devicePixelRatio = info.devicePixelRatio;
     } catch {
       devicePixelRatio = 1;
     }
   }
   const id = crypto.randomUUID();
+  await source.check();
   await putCapture({
     profileId,
     id,
@@ -442,6 +483,7 @@ async function openEditor(
     regionOrigin,
     devicePixelRatio,
   });
+  await source.check().catch(async error => { await deleteCapture(id); throw error; });
   const editor = await chrome.tabs.create({ url: chrome.runtime.getURL(`/editor.html?id=${id}`) })
     .catch(async error => {
       await deleteCapture(id);

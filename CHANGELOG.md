@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.24.1] — 2026-12-21
+
+### Fixed
+- **Keep screenshots on the original page.** Switching tabs or navigating during capture cancels the screenshot. Return to the intended page and choose a capture mode again. Full-page capture restores the starting scroll position.
+
 ## [0.24.0] — 2026-12-21
 
 ### Added
@@ -317,7 +322,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.1...HEAD
+[0.24.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...v0.22.0

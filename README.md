@@ -72,7 +72,7 @@ Missing a feature, or hit a bug? The project page has a public roadmap you can v
 
 No account needed, and an email address is optional. If you would rather stay on GitHub, [open an issue](https://github.com/AmigoUK/UsrHelper/issues) instead.
 
-Accepted ideas waiting to be built are recorded in [`docs/BACKLOG.md`](docs/BACKLOG.md).
+See the [proposed roadmap](docs/ROADMAP.md) for research and release criteria. The [backlog](docs/BACKLOG.md) separates approved work from ideas under review.
 
 ## Build from source (development)
 

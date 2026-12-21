@@ -1,4 +1,5 @@
 {
+  "popup.captureFailed": "Capture cancelled. Return to the original page and select a capture mode to retry.",
   "app.name": "UsrHelper",
   "app.tagline": "Deployment feedback made easy",
   "popup.screenshot.visible": "Capture visible area",

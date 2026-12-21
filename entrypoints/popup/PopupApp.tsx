@@ -16,6 +16,10 @@ export function PopupApp() {
   const { t } = useT();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profileId, setProfileId] = useState('');
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    void chrome.storage.session.get('captureFailed').then(({ captureFailed }) => setFailed(!!captureFailed));
+  }, []);
   const [restricted, setRestricted] = useState(false);
   const [rec, setRec] = useState<RecordingState | null>(null);
   const [, setTick] = useState(0);
@@ -63,7 +67,9 @@ export function PopupApp() {
   }, []);
 
   const capture = async (mode: CaptureMode) => {
-    await sendToBackground({ type: 'capture', mode, profileId });
+    await chrome.storage.session.remove('captureFailed');
+    const result = await sendToBackground<{ error?: string }>({ type: 'capture', mode, profileId });
+    if (result?.error) { setFailed(true); return; }
     window.close();
   };
 
@@ -104,6 +110,7 @@ export function PopupApp() {
         </div>
       )}
 
+      {failed && <p role="alert">{t('popup.captureFailed')}</p>}
       {restricted && <div class="hint" style="margin-bottom: 8px;">{t('popup.pageNotSupported')}</div>}
 
       <div style="display: grid; gap: 6px;">

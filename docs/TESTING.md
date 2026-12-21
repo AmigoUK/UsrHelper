@@ -54,7 +54,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, six Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
+This runs TypeScript, Vitest, npm audit, ZIP creation, seven Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -67,6 +67,7 @@ xvfb-run -a node scripts/e2e-annotations.mjs
 xvfb-run -a node scripts/e2e-sharing.mjs
 xvfb-run -a node scripts/e2e-guides.mjs
 xvfb-run -a node scripts/e2e-audio.mjs
+xvfb-run -a node scripts/e2e-roadmap.mjs
 npm run test:resilience
 ```
 
@@ -74,7 +75,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.24.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.24.1-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
@@ -84,6 +85,23 @@ The resilience suite intercepts the history email action and injects API failure
 ## Clips without a report
 
 From v0.20.0 the resilience suite covers interrupted recordings with multiple clips. For a manual check, close the recorder during the third clip. Restart Chrome, expand **Clips without a report** and use **Show file** for each completed clip. Check the file manager selects the right file. Delete one file and reopen the list. Clear the download history and confirm the remaining filename stays visible. Remove the session, then verify the surviving file and previous reports remain intact.
+
+## Capture source integrity
+
+Regression target for 0.24.1. Use a disposable Chromium profile, two synthetic tabs in one window and no real user data. The first two cases were run against the 0.24.0 ZIP on 21 December 2026. The rest are planned.
+
+1. At a 1000 × 600 viewport and scale 1, create a red page A and blue page B, each 1800 CSS pixels tall. Start a full-page capture on A. Sample the editor canvas at x = 300, y = 300, 900 and 1500. The control returned three red samples.
+2. Repeat from the top. Bring B to the front when A first scrolls below the top. The 0.24.0 result was success with one red and two blue samples. The corrected behavior must cancel the capture, restore A and leave no editor, temporary capture, history entry or download.
+3. Repeat with a rapid A → B → A switch, a reload, a same-tab navigation, a closed tab and a moved tab. Confirm a clear retry path. Repeat during visible capture and after region selection.
+4. Verify restoration of scroll and sticky elements on the original document, then take another capture. Verify pixels, project, title, URL and diagnostics all belong to that capture.
+
+## Concurrent settings
+
+Regression target for 0.24.2. Use a disposable profile. The first case was run against the 0.24.0 ZIP on 21 December 2026.
+
+1. Open settings in A and B with empty reporter fields. Type a first name in B, then save a company in A. Save B. In 0.24.0 the stored company became blank. Require either a safe merge or explicit review with the draft preserved.
+2. Repeat with conflicting recipients, a deleted project and a changed default. A clean tab should refresh. A dirty tab should retain edits and its close warning. A successful local save must not trigger a conflict with itself.
+3. Simulate a sync update during Save, a failed write and a template exceeding the single-item quota. Confirm truthful feedback, intact edits and successful retry. Check camera position separately.
 
 ## Temporary screenshot cleanup
 

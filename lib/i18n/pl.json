@@ -1,4 +1,5 @@
 {
+  "popup.captureFailed": "Zrzut anulowany. Wróć do właściwej strony i wybierz tryb zrzutu, aby spróbować ponownie.",
   "app.name": "UsrHelper",
   "app.tagline": "Feedback wdrożeniowy bez wysiłku",
   "popup.screenshot.visible": "Zrzut widocznego obszaru",

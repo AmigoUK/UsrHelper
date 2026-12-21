@@ -7,7 +7,15 @@ sessions.
 
 ## Release queue
 
-All three releases approved on 2026-12-21 have shipped.
+Approved releases in order.
+
+- v0.24.2 · Saving an older settings tab cannot silently reverse another save.
+- v0.25.0 · Find every saved attachment and see which files are missing.
+- v0.26.0 · Choose what personal and diagnostic details leave the editor.
+- v0.27.0 · Capture a disappearing menu or tooltip without opening the popup again.
+- v0.28.0 · Fix typos in existing labels and notes without redrawing them.
+- v0.29.0 · Mute narration mid-recording while keeping shared tab sound.
+- v0.30.0 · Find an older report by project and remove its local entry.
 
 ## Under review
 
@@ -15,6 +23,7 @@ All three releases approved on 2026-12-21 have shipped.
 
 ## Shipped
 
+- **Keep screenshots on the original page** in v0.24.1.
 - **Record shared tab audio** in v0.24.0.
 - **Space numbered markers evenly** in v0.23.0.
 - **Select and align multiple annotations** in v0.22.0.

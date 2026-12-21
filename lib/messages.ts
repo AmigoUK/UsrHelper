@@ -11,6 +11,7 @@ export interface RegionRect {
 }
 
 export interface PageInfo {
+  scrollY: number;
   pageHeight: number;
   viewportHeight: number;
   viewportWidth: number;
@@ -39,7 +40,7 @@ export type BackgroundMessage =
 
 /** background → content script */
 export type ContentMessage =
-  | { type: 'region:select'; profileId?: string }
+  | { type: 'region:select'; profileId?: string; windowId: number }
   | { type: 'page:info' }
   | { type: 'page:scrollTo'; y: number }
   | { type: 'page:prepare' }

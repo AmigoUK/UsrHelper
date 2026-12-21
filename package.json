@@ -3,7 +3,7 @@
   "description": "Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.",
   "license": "MIT",
   "private": true,
-  "version": "0.24.0",
+  "version": "0.24.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -11,7 +11,7 @@
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "xvfb-run -a node scripts/e2e.mjs && xvfb-run -a node scripts/e2e-tabcapture.mjs && xvfb-run -a node scripts/e2e-annotations.mjs && xvfb-run -a node scripts/e2e-sharing.mjs && xvfb-run -a node scripts/e2e-guides.mjs && xvfb-run -a node scripts/e2e-audio.mjs",
+    "test:e2e": "xvfb-run -a node scripts/e2e.mjs && xvfb-run -a node scripts/e2e-tabcapture.mjs && xvfb-run -a node scripts/e2e-annotations.mjs && xvfb-run -a node scripts/e2e-sharing.mjs && xvfb-run -a node scripts/e2e-guides.mjs && xvfb-run -a node scripts/e2e-audio.mjs && xvfb-run -a node scripts/e2e-roadmap.mjs",
     "test:resilience": "xvfb-run -a node scripts/e2e-resilience.mjs",
     "test:release": "npm run compile && npm test && npm audit && npm run zip && npm run test:e2e && npm run test:resilience",
     "test:watch": "vitest",
