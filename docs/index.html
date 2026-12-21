@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.45.2 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.46.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -272,6 +272,7 @@
 <p><strong>Email again</strong> uses the report’s project. If the project is missing, choose a project explicitly. For older reports or changes to To or CC, check the recipients and click <strong>Open draft</strong>. You still send the message yourself.</p>
 <p><strong>Sharing profiles.</strong> <strong>Export</strong> saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose <strong>Import profile…</strong>, check the recipients, number and domains, then click <strong>Add this profile</strong> and <strong>Save settings</strong>. Import leaves the default unchanged.</p>
 <h2 id="7-what-a-report-contains">7. What a report contains</h2>
+<p>In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.</p>
 <p>Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.</p>
 <p>From history choose Open report JSON or ZIP. Select an original UsrHelper screenshot ZIP up to 40 MiB to see the report, ordered PNGs and captions together. For repacked files extract report.json first.</p>
 <p>Long email drafts keep the build, customer number when included and the final attachment names. A ZIP reminder points to report.json inside the archive. If essential details exceed the link limit, copy the message manually.</p>
@@ -316,7 +317,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.45.2 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.46.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -401,7 +402,7 @@
 <p>Do wyboru są trzy tryby:</p>
 <ul>
 <li><strong>📷 Zrzut widocznego obszaru</strong> — natychmiastowy zrzut tego, co widać w oknie.</li>
-<li><strong>📜 Zrzut całej strony</strong> — wtyczka sama przewija stronę od góry do dołu i skleja jeden wysoki obraz (przyklejone nagłówki pojawiają się tylko raz).</li>
+<li><strong>📜 Zrzut całej strony</strong> — wtyczka sama przewija stronę od góry do 16 000 pikseli CSS i skleja jeden wysoki obraz (przyklejone nagłówki pojawiają się tylko raz).</li>
 <li><strong>✂ Zrzut zaznaczonego fragmentu</strong> — kursor zmienia się w celownik; przeciągnij prostokąt po stronie. Klawisz <code>Esc</code> anuluje.</li>
 </ul>
 <p>Po każdym zrzucie otwiera się <strong>edytor adnotacji</strong> w nowej karcie.</p>
@@ -537,6 +538,7 @@
 <p><strong>Wyślij ponownie</strong> korzysta z profilu przypisanego do raportu. Gdy brakuje projektu, wybierz go z listy. Przy starszych raportach lub po zmianie adresatów sprawdź pola Do i CC, a następnie kliknij <strong>Otwórz szkic</strong>. Wiadomość wysyłasz samodzielnie.</p>
 <p><strong>Udostępnianie profili.</strong> Przycisk <strong>Eksportuj</strong> zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu <strong>Importuj profil…</strong> sprawdź adresatów, numer i domeny. Kliknij <strong>Dodaj ten profil</strong>, a następnie <strong>Zapisz ustawienia</strong>. Import pozostawia profil domyślny bez zmian.</p>
 <h2 id="7-co-zawiera-raport">7. Co zawiera raport</h2>
+<p>W ustawieniach projektu wpisz opcjonalny limit pojedynczego pliku lub sumy w MB. Przed wysłaniem lub skopiowaniem sprawdź nazwy, rozmiary i ostrzeżenia. Anulowanie zachowuje pliki. Limity nie trafiają do eksportu profilu i nie gwarantują dostarczenia.</p>
 <p>Przed utworzeniem ZIP sprawdź limit pikseli. Przytnij duży obraz lub zapisz osobne pliki PNG. Gdy dane przekraczają limit czytnika, skróć opis lub zachowaj sprawdzone dane w osobnym pliku tekstowym.</p>
 <p>W historii wybierz Otwórz raport JSON lub ZIP. Oryginalny ZIP UsrHelper do 40 MiB pokaże raport, obrazy PNG i podpisy w ustalonej kolejności. Z przepakowanego archiwum najpierw wypakuj report.json.</p>
 <p>Długie wiadomości zachowują wersję aplikacji, dołączony numer klienta i końcowe nazwy załączników. Dla ZIP wskazują report.json wewnątrz archiwum. Gdy dane przekraczają limit odnośnika, skopiuj wiadomość ręcznie.</p>

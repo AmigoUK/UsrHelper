@@ -1,24 +1,23 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
+import { assessSizes, fileSize, sizeText, type Size } from '@/lib/limits';
 import { showFile, type SavedFile } from '@/lib/save';
 
-function Attachment({ file }: { file: SavedFile }) {
+export function Attachments({ files }: { files: SavedFile[] }) {
   const { t } = useT();
-  const [size, setSize] = useState<number | null>();
+  const ids = files.map(f => f.downloadId).join(',');
+  const [result, setResult] = useState<{ ids: string; sizes: Size[] }>();
   useEffect(() => {
     let revision = 0;
     const refresh = async () => {
       const current = ++revision;
-      const [item] = await chrome.downloads.search({ id: file.downloadId }).catch(() => []);
-      if (revision === current) setSize(item?.byExtensionId === chrome.runtime.id &&
-        item.state === 'complete' && item.exists ? item.fileSize : null);
-    };
-    const changed = (delta: chrome.downloads.DownloadDelta) => {
-      if (delta.id === file.downloadId) void refresh();
+      const sizes = await Promise.all(files.map(fileSize));
+      if (revision === current) setResult({ ids, sizes });
     };
     const erased = (id: number) => {
-      if (id === file.downloadId) { revision++; setSize(null); }
+      if (files.some(file => file.downloadId === id)) void refresh();
     };
+    const changed = (delta: chrome.downloads.DownloadDelta) => erased(delta.id);
     void refresh();
     const timer = window.setInterval(refresh, 10500);
     chrome.downloads.onChanged.addListener(changed);
@@ -29,17 +28,15 @@ function Attachment({ file }: { file: SavedFile }) {
       chrome.downloads.onChanged.removeListener(changed);
       chrome.downloads.onErased.removeListener(erased);
     };
-  }, [file.downloadId]);
-  return <li style="overflow-wrap:anywhere;margin:6px 0">{file.path}{' '}
-    {size === null ? t('popup.recovery.missing') : size !== undefined && <>
-      {size >= 0 && size.toLocaleString() + ' B '}
-      <button onClick={() => showFile(file.downloadId)}>{t('popup.history.open')}</button>
-    </>}
-  </li>;
-}
-
-export function Attachments({ files }: { files: SavedFile[] }) {
-  return <ul class="hint" style="padding-left:18px">
-    {files.map(file => <Attachment key={file.downloadId ?? file.path} file={file} />)}
-  </ul>;
+  }, [ids]);
+  const sizes = result?.ids === ids ? result.sizes : files.map(() => undefined);
+  return <>
+    <ul class="hint" style="padding-left:18px">
+      {files.map((file, i) => <li key={file.path} style="overflow-wrap:anywhere;margin:6px 0">
+        {file.path} {sizeText(sizes[i])}{' '}
+        {typeof sizes[i] === 'number' && <button onClick={() => showFile(file.downloadId)}>{t('popup.history.open')}</button>}
+      </li>)}
+    </ul>
+    <div class="hint">{t('limit.total')} · {sizeText(assessSizes(sizes, {}).total)}</div>
+  </>;
 }

@@ -1,3 +1,4 @@
+import { confirmAttachments } from '@/lib/limits';
 import { checkedRecipient } from '@/lib/recipient';
 import { Attachments } from '@/components/Attachments';
 import { recipientFingerprint } from '@/lib/profiles';
@@ -10,6 +11,9 @@ import { loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
 
 async function compose(entry: HistoryEntry, original: ProjectProfile): Promise<void> {
+  if (!await confirmAttachments(original, entry.files.map((path, i) => ({
+    path, downloadId: entry.downloadIds?.[i] ?? -1,
+  })))) return;
   const profile = await checkedRecipient(original, entry.files);
   if (!profile) return;
   const lines = [entry.description, '', entry.pageUrl, '', `Attach: ${entry.files.join(', ')}`]

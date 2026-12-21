@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Check attachment sizes before sharing.
 - Warn when full-page capture stops early.
 - Check report compatibility before downloading.
 - Open an original screenshot ZIP locally, compare two images with a slider, or select a WebM for a recording marker.

@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.45.2
+# Chrome Web Store update · UsrHelper 0.46.0
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.45.2-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.45.2/usrhelper-0.45.2-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.2). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.46.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.46.0/usrhelper-0.46.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.46.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,11 +15,13 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.45.2
+WHAT'S NEW IN 0.46.0
 
-Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
+In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
 
 RECENT UPDATES
+
+• Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
 
 • Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
 
@@ -66,7 +68,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.45.2/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.46.0/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper

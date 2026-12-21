@@ -1,3 +1,4 @@
+import { confirmAttachments } from '@/lib/limits';
 import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
 import { exportDescription } from '@/lib/reportTemplate';
 import { ImagePair } from '@/components/ImagePair';
@@ -984,6 +985,7 @@ export function EditorApp() {
         reported.description = [meta.description, ...captions].join('\n');
         delete reported.images;
       }
+      if (handoff !== 'none' && !await confirmAttachments(profile, files)) return;
       if (handoff === 'email') {
         const recipient = await checkedRecipient(profile, reported.files);
         if (!recipient) return;

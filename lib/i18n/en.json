@@ -1,4 +1,13 @@
 {
+  "limit.title": "Check attachments before email or copy",
+  "limit.fileMB": "Per file (MB)",
+  "limit.totalMB": "All files (MB)",
+  "limit.help": "Optional whole MB (1 MB = 1,000,000 bytes). Leave both blank to skip confirmation. Files are attached manually.",
+  "limit.total": "Total",
+  "limit.unknown": "Size unknown",
+  "limit.exceeded": "Above {mb} MB",
+  "limit.loose": "Try saving separate files instead. Check the total again.",
+  "limit.proceed": "Check the sizes and attach the files manually. Continue?",
   "partial.notice": "Partial capture. Only the first {captured} of {requested} CSS pixels in height were captured.",
   "partial.region": "To include the missing area, return to the page, scroll to it and choose Capture region.",
   "partial.confirm": "Continue with the partial screenshot?",

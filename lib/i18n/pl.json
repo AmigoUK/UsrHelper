@@ -1,4 +1,13 @@
 {
+  "limit.title": "Sprawdź załączniki przed wysłaniem lub skopiowaniem",
+  "limit.fileMB": "Na plik (MB)",
+  "limit.totalMB": "Wszystkie pliki (MB)",
+  "limit.help": "Opcjonalnie pełne MB (1 MB = 1 000 000 bajtów). Pozostaw oba pola puste, aby pominąć potwierdzenie. Pliki załączasz ręcznie.",
+  "limit.total": "Razem",
+  "limit.unknown": "Rozmiar nieznany",
+  "limit.exceeded": "Powyżej {mb} MB",
+  "limit.loose": "Spróbuj zapisać osobne pliki. Sprawdź ponownie łączny rozmiar.",
+  "limit.proceed": "Sprawdź rozmiary i dodaj załączniki ręcznie. Kontynuować?",
   "partial.notice": "Zrzut częściowy. Uchwycono tylko pierwsze {captured} z {requested} pikseli CSS wysokości strony.",
   "partial.region": "Aby pokazać brakujący obszar, wróć na stronę, przewiń ją i wybierz zrzut obszaru.",
   "partial.confirm": "Kontynuować ze zrzutem częściowym?",

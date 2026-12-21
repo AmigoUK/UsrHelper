@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.46.0] — 2026-12-21
+
+### Added
+- **Check attachment sizes before sharing.** In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
+
 ## [0.45.2] — 2026-12-21
 
 ### Fixed
@@ -496,7 +501,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.2...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.2...v0.46.0
 [0.45.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.1...v0.45.2
 [0.45.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.0...v0.45.1
 [0.45.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.44.0...v0.45.0

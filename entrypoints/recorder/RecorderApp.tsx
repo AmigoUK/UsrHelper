@@ -1,3 +1,4 @@
+import { confirmAttachments } from '@/lib/limits';
 import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
 import { exportDescription } from '@/lib/reportTemplate';
 import { checkedRecipient } from '@/lib/recipient';
@@ -676,6 +677,7 @@ export function RecorderApp() {
       await forgetRecording(recoveryId.current).catch(console.warn);
       stage = 'export.share';
       const reported = { ...meta, files: allFiles.map((f) => f.path) };
+      if (handoff !== 'none' && !await confirmAttachments(profile, allFiles)) return;
       if (handoff === 'email') {
         const recipient = await checkedRecipient(profile, reported.files);
         if (!recipient) return;

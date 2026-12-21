@@ -3,6 +3,7 @@ import type { AnnotationStyle } from './annotations/style';
 export type ReportKind = 'screenshot' | 'screencast';
 
 export interface ProjectProfile {
+  limits?: import('./limits').Limits;
   privacy?: import('./reportContext').PrivacyKey[];
   reportFields?: import('./reportFields').Field[];
   annotationStyle?: AnnotationStyle;

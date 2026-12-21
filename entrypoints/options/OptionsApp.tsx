@@ -471,6 +471,25 @@ export function OptionsApp() {
         <div class="hint">{t('options.folder.hint')}</div>
 
         <fieldset>
+          <legend>{t('limit.title')}</legend>
+          <div class="row">
+            {(['fileMB', 'totalMB'] as const).map(key => <label key={key}>
+              {t('limit.' + key)}
+              <input type="text" inputMode="numeric" maxLength={6} value={profile.limits?.[key] ?? ''}
+                onInput={e => {
+                  const input = e.currentTarget;
+                  if (input.value && !/^[1-9]\d{0,5}$/.test(input.value)) {
+                    input.value = String(profile.limits?.[key] ?? '');
+                    return;
+                  }
+                  const limits = { ...profile.limits, [key]: Number(input.value) || undefined };
+                  updateProfile(profile.id, { limits: limits.fileMB || limits.totalMB ? limits : undefined });
+                }} />
+            </label>)}
+          </div>
+          <p class="hint">{t('limit.help')}</p>
+        </fieldset>
+        <fieldset>
           <legend>{t('privacy.defaults')}</legend>
           {privacyKeys.map(key => <label class="toggle" key={key}>
             <input type="checkbox" checked={profile.privacy?.includes(key) ?? false} onChange={e => {
