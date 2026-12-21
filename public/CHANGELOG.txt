@@ -1,10 +1,11 @@
-UsrHelper 0.40.1
+UsrHelper 0.40.2
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.40.1
-When resuming a changed or older draft, check the customer and fields before selecting the project. Disabled answers stay in that draft and return when the field is enabled again. Exports omit them.
+WHAT'S NEW IN 0.40.2
+The reader checks the report format separately from the extension version. An unsupported format now has its own warning. Older readers may still need updating.
 
 RECENT UPDATES
+0.40.1  When resuming a changed or older draft, check the customer and fields before selecting the project. Disabled answers stay in that draft and return when the field is enabled again. Exports omit them.
 0.40.0  In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.
 0.39.0  Email again uses a history summary. Choose Open report JSON to read the companion file up to 2 MiB, including fields, captions, notes and recording markers. Copy as Markdown keeps the text inside a code block.
 0.38.0  In Settings open Assign shortcuts in Chrome and find UsrHelper. Assign a free combination to capture the visible area or start region selection. Both start unassigned. Esc cancels selection. Check the suggested project in the editor.
@@ -29,14 +30,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.40.1/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.40.2/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.40.1
-Po wznowieniu starszego szkicu lub zmianie projektu sprawdź klienta i pola. Wyłączone odpowiedzi pozostają w szkicu i wracają po włączeniu pola. Eksport je pomija.
+CO NOWEGO W 0.40.2
+Czytnik sprawdza format raportu niezależnie od numeru wersji rozszerzenia. Nieobsługiwany format ma własny komunikat. Starszy czytnik może wymagać aktualizacji.
 
 OSTATNIE ZMIANY
+0.40.1  Po wznowieniu starszego szkicu lub zmianie projektu sprawdź klienta i pola. Wyłączone odpowiedzi pozostają w szkicu i wracają po włączeniu pola. Eksport je pomija.
 0.40.0  W podglądzie eksportu sprawdź raport i wykluczenia, a następnie wybierz Przygotuj ZIP. Przed zapisem sprawdź nazwy, rozmiar i JSON. Rozpakuj obrazy PNG, report.json oraz report.md lokalnie. Użyj osobnych plików dla nagrań lub gdy obrazy przekraczają łącznie 32 MiB albo JSON przekracza 2 MiB.
 0.39.0  Ponowny e-mail korzysta ze skrótu w historii. Wybierz Otwórz raport JSON, aby odczytać plik do 2 MiB wraz z polami, podpisami, notatkami i znacznikami nagrania. Kopiuj jako Markdown umieszcza tekst w bloku kodu.
 0.38.0  W ustawieniach wybierz Przypisz skróty w Chrome i znajdź UsrHelper. Ustaw wolną kombinację dla widocznego obszaru lub zaznaczenia. Początkowo oba skróty są puste. Esc anuluje zaznaczenie. Sprawdź sugerowany projekt w edytorze.

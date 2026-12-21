@@ -274,13 +274,29 @@ try {
   const pick = obj => reader.locator('input').setInputFiles({
     name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)),
   });
+  const previousHistory = await reader.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  const requests = [];
+  reader.on('request', request => requests.push(request.url()));
   await pick({ ...pair, description: '<img src=https://qa.invalid/never>', fields: { build: 'QA-97' } });
   await reader.getByText(/QA-97/).waitFor();
   assert.equal(await reader.locator('img,a').count(), 0);
   assert.match(await reader.locator('pre').innerText(), /After/);
-  await pick({ emailTo: ['invalid'] });
+  await pick({ ...pair, extensionVersion: '1.0.0' });
+  await reader.locator('h2').filter({ hasText: '1.0.0' }).waitFor();
+  await pick({ ...pair, schemaVersion: 42 });
+  await reader.getByText(/unsupported format version/).waitFor();
+  const profile = await opts.evaluate(async () => (await chrome.storage.sync.get('settings')).settings.profiles[0]);
+  delete profile.id;
+  await pick({ kind: 'usrhelper-profile', version: 1, profile });
   await reader.getByText(/Invalid, unsupported/).waitFor();
   assert.equal(await reader.locator('pre').count(), 0);
+  await pick(pair);
+  await reader.locator('pre').waitFor();
+  await pick({ ...pair, description: 'a'.repeat(2 * 1024 * 1024) });
+  await reader.getByText(/Invalid, unsupported/).waitFor();
+  assert.equal(await reader.locator('pre').count(), 0);
+  assert.deepEqual(await reader.evaluate(async () => (await chrome.storage.local.get('history')).history), previousHistory);
+  assert.deepEqual(requests.filter(url => /^https?:/.test(url)), []);
   await reader.close();
   console.log('PASS offline report as text, invalid file clears prior report');
   await reports.close();

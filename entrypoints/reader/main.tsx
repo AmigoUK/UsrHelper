@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import '@/assets/ui.css';
 import { useT } from '@/lib/i18n';
-import { MAX_REPORT_BYTES, readReport, readerBody, safeMarkdown } from '@/lib/reader';
+import { UnsupportedSchema, MAX_REPORT_BYTES, readReport, readerBody, safeMarkdown } from '@/lib/reader';
 import type { ReportMetadata } from '@/lib/types';
 import { copyText } from '@/lib/clipboard';
 
@@ -21,8 +21,8 @@ function Reader() {
       if (file.size > MAX_REPORT_BYTES) throw Error('size');
       const data = readReport(await file.text());
       if (id === generation.current) setReport(data);
-    } catch {
-      if (id === generation.current) setStatus('reader.invalid');
+    } catch (error) {
+      if (id === generation.current) setStatus(error instanceof UnsupportedSchema ? 'reader.schema' : 'reader.invalid');
     }
   }
   return <main style="max-width:820px;margin:auto;padding:24px">

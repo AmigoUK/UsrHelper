@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.40.1 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.40.2 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -241,6 +241,8 @@ The popup lists your **recent reports** with thumbnails:
 **Sharing profiles.** **Export** saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose **Import profile…**, check the recipients, number and domains, then click **Add this profile** and **Save settings**. Import leaves the default unchanged.
 
 ## 7. What a report contains
+
+The reader checks the report format separately from the extension version. An unsupported format now has its own warning. Older readers may still need updating.
 
 In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.
 

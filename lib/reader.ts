@@ -14,13 +14,18 @@ function list(v: unknown, keys: string[], valid: (item: Row) => boolean) {
   return v === undefined || (Array.isArray(v) && v.length <= 5000 && v.every(item => row(item, keys) && valid(item)));
 }
 
+export class UnsupportedSchema extends Error {}
+
 export function readReport(input: string): ReportMetadata {
   if (input.length > MAX_REPORT_BYTES || new TextEncoder().encode(input).length > MAX_REPORT_BYTES) throw Error('size');
   const r: unknown = JSON.parse(input);
+  if (r && typeof r === 'object' && 'schemaVersion' in r && r.schemaVersion !== 1) {
+    throw new UnsupportedSchema();
+  }
   const strings = ['description', 'capturedAt', 'pageTitle', 'pageUrl', 'extensionVersion'];
-  if (!row(r, [...strings, 'kind', 'files', 'notes', 'fields', 'images', 'moments', 'consoleErrors',
+  if (!row(r, [...strings, 'schemaVersion', 'kind', 'files', 'notes', 'fields', 'images', 'moments', 'consoleErrors',
     'clickPath', 'environment', 'reporter', 'source']) ||
-    !text(r.extensionVersion) || !/^0\.(?:[1-9]|[1-3]\d|40)\.\d+$/.test(r.extensionVersion) ||
+    !text(r.extensionVersion) || !/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(r.extensionVersion) ||
     !text(r.description) || !strings.every(k => !(k in r) || text(r[k])) ||
     (r.kind !== 'screenshot' && r.kind !== 'screencast') ||
     (r.source !== undefined && r.source !== 'import') ||

@@ -7,7 +7,7 @@ it('reads legacy files without rendering imported Markdown', () => {
   expect(r.notes).toEqual([]);
   expect(safeMarkdown(readerBody(r, k => k))).toMatch(/^~~~~text\n~~~[\s\S]*\n~~~~\n$/);
 });
-it.each([{ fields: { build: [] } }, { kind: 'profile' }, { extensionVersion: '99.0.0' },
+it.each([{ fields: { build: [] } }, { kind: 'profile' }, { schemaVersion: 2 }, { extensionVersion: 'bad' },
   { files: ['../x.png'] }, { notes: [{}] }, { emailTo: ['test'] }, { images: [] },
   { description: 'a'.repeat(MAX_REPORT_BYTES) }])('rejects invalid data %#', extra => {
   expect(() => readReport(JSON.stringify({ ...sample, ...extra }))).toThrow();
@@ -16,4 +16,11 @@ it('renders recording offsets and build', () => {
   const r = readReport(JSON.stringify({ ...sample, kind: 'screencast', files: ['part.webm'], fields: { build: 'test-11' },
     moments: [{ clip: 1, elapsedMs: 12500, offsetMs: 12500, label: 'Check' }] }));
   expect(readerBody(r, k => k)).toMatch(/test-11[\s\S]+part.webm · \+00:12 · Check/);
+});
+
+it.each(['0.0.1', '0.41.0', '1.0.0', '99.0.0'])('reads compatible data from %s', extensionVersion => {
+  for (const schemaVersion of [undefined, 1]) {
+    const r = readReport(JSON.stringify({ ...sample, schemaVersion, extensionVersion }));
+    expect(r.extensionVersion).toBe(extensionVersion);
+  }
 });
