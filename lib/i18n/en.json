@@ -1,4 +1,8 @@
 {
+  "export.media": "Could not save the image.",
+  "export.json": "Media saved. Report file failed.",
+  "export.history": "Files saved. Could not update history.",
+  "export.share": "Report saved. Sharing failed.",
   "history.all": "View all reports",
   "history.remove": "Remove from history",
   "history.confirm": "Remove this entry from history? Downloaded files will stay on disk.",

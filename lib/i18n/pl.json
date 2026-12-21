@@ -1,4 +1,8 @@
 {
+  "export.media": "Nie udało się zapisać obrazu.",
+  "export.json": "Multimedia zapisane. Błąd zapisu pliku raportu.",
+  "export.history": "Pliki zapisane. Błąd aktualizacji historii.",
+  "export.share": "Raport zapisany. Nie udało się udostępnić.",
   "history.all": "Wszystkie zgłoszenia",
   "history.remove": "Usuń z historii",
   "history.confirm": "Usunąć wpis z historii? Pobrane pliki pozostaną na dysku.",

@@ -64,6 +64,7 @@ export async function loadHistory(): Promise<HistoryEntry[]> {
 export async function addHistoryEntry(entry: HistoryEntry): Promise<void> {
   await navigator.locks.request('usrhelper-history', async () => {
     const history = await loadHistory();
+    if (history.some(item => item.id === entry.id)) return;
     history.unshift(entry);
     await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, HISTORY_LIMIT) });
   });

@@ -23,7 +23,7 @@ import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyPng, copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import { filterReportContext, omitUrlDetails } from '@/lib/reportContext';
-import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
+import { available, saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
@@ -87,7 +87,10 @@ export function EditorApp() {
   const [imageStatus, setImageStatus] = useState('');
   const [missing, setMissing] = useState(false);
   const [discardError, setDiscardError] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const pending = useRef<{
+    key: string; prepared: ScreenshotExport; image?: SavedFile; json?: SavedFile; id: string;
+  } | null>(null);
   const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
   /** Set only when the clipboard refused the write — holds the text to copy by hand. */
@@ -229,6 +232,7 @@ export function EditorApp() {
   }
 
   function invalidateExport() {
+    pending.current = null;
     setSavedPng(null);
     setSavedFiles(null);
     setImageStatus('');
@@ -711,12 +715,18 @@ export function EditorApp() {
   async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview') {
     if (!record || !profile || busy) return;
     setBusy(true);
-    setSaveError(false);
+    setSaveError('');
     setPreviewError(false);
     setCopied(false);
     setCopyFallback(null);
+    let stage = 'export.media';
     try {
-      const prepared = preview ?? await prepareExport();
+      const key = revision();
+      let job = pending.current;
+      if (job && (job.key !== key || (job.image && !await available(job.image)))) {
+        job = pending.current = null;
+      }
+      const prepared = job?.prepared ?? preview ?? await prepareExport();
       if (handoff === 'preview') {
         setPreview(prepared);
         return;
@@ -724,16 +734,20 @@ export function EditorApp() {
       setPreview(null);
       const { blob, thumbnail, base } = prepared;
       const meta = reviewed(prepared.meta, omit);
-      const image = await saveBlob(blob, profile.subfolder, screenshotFilename(base));
-      const json = await saveJson({ ...meta, files: [image.path] }, profile.subfolder, companionFilename(base));
+      job ??= pending.current = { key, prepared, id: newId() };
+      const image = job.image ??= await saveBlob(blob, profile.subfolder, screenshotFilename(base));
+      stage = 'export.json';
+      if (job.json && !await available(job.json)) job.json = undefined;
+      const json = job.json ??= await saveJson({ ...meta, files: [image.path] }, profile.subfolder, companionFilename(base));
       const files = [image, json];
       setSavedFiles(files);
       setSavedPng(blob);
       setImageStatus('');
+      stage = 'export.history';
       await addHistoryEntry({
         recipientFingerprint: await recipientFingerprint(profile),
         profileId: profile.id,
-        id: newId(),
+        id: job.id,
         kind: 'screenshot',
         createdAt: new Date().toISOString(),
         files: files.map((f) => f.path),
@@ -745,6 +759,7 @@ export function EditorApp() {
       });
       guard.saved.current = revision();
       await releaseCapture(record.id, (await chrome.tabs.getCurrent())?.id);
+      stage = 'export.share';
       const reported = { ...meta, files: files.map((f) => f.path) };
       if (handoff === 'email') {
         const url = buildMailtoUrl({
@@ -762,10 +777,11 @@ export function EditorApp() {
         if (await copyText(markdown)) setCopied(true);
         else setCopyFallback(markdown);
       }
+      pending.current = null;
     } catch (err) {
       console.error(err);
       if (handoff === 'preview') setPreviewError(true);
-      else setSaveError(true);
+      else setSaveError(stage);
     } finally {
       setBusy(false);
     }
@@ -966,7 +982,7 @@ export function EditorApp() {
         )}
         {saveError && (
           <div class="card" style="border-color: var(--danger);">
-            <div>{t('editor.saveError')}</div>
+            <div>{t(saveError)}</div>
             <button disabled={sidebarDisabled} onClick={() => save('none')}>{t('editor.retry')}</button>
           </div>
         )}

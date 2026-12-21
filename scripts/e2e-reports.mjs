@@ -48,6 +48,28 @@ try {
   await input.fill('');
   assert(!await dirty(ed));
   console.log('PASS cancelled reload preserves edits and reverting clears warning');
+  await input.fill('Retry me');
+  await ed.evaluate(() => {
+    const download = chrome.downloads.download.bind(chrome.downloads);
+    let fail = true;
+    chrome.downloads.download = async arg => {
+      if (fail && arg.filename.endsWith('.json')) {
+        fail = false;
+        throw new Error('Simulated companion failure');
+      }
+      return download(arg);
+    };
+  });
+  await ed.getByRole('button', { name: /💾 Save$/ }).click();
+  const retry = ed.getByRole('button', { name: 'Retry', exact: true });
+  await retry.waitFor();
+  assert(await dirty(ed));
+  await retry.click();
+  await ed.waitForFunction(async () => (await chrome.storage.local.get('history')).history?.length === 1);
+  assert.deepEqual(await ed.evaluate(async () => (await chrome.downloads.search({})).map(x => x.mime).sort()),
+    ['application/json', 'image/png']);
+  assert(!await dirty(ed));
+  console.log('PASS retry keeps exactly one PNG and JSON');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });

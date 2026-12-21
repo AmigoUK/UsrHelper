@@ -71,3 +71,8 @@ export function saveJson(data: unknown, subfolder: string, filename: string): Pr
 export function showFile(downloadId: number): void {
   chrome.downloads.show(downloadId);
 }
+
+export async function available(file: SavedFile): Promise<boolean> {
+  const [item] = await chrome.downloads.search({ id: file.downloadId });
+  return item?.byExtensionId === chrome.runtime.id && item.state === 'complete' && item.exists;
+}

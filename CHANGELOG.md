@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.30.2] — 2026-12-21
+
+### Fixed
+- **Retry incomplete screenshot reports without copying the image again.** If the companion file or history fails, use Retry in the same editor. The extension reuses available files for unchanged content. Editing creates a new export. Earlier downloads stay on disk.
+
 ## [0.30.1] — 2026-12-21
 
 ### Fixed
@@ -362,7 +367,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.2...HEAD
+[0.30.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.1...v0.30.2
 [0.30.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.28.0...v0.29.0
