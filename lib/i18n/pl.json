@@ -1,4 +1,10 @@
 {
+  "review.exclude": "Pomiń w tym zgłoszeniu",
+  "review.reporter": "Dane zgłaszającego",
+  "review.page": "Tytuł i adres strony",
+  "review.clicks": "Historia kliknięć",
+  "review.errors": "Błędy konsoli",
+  "review.limit": "Zmiana dotyczy tylko wybranych pól. Sprawdź osobno obraz, dźwięk, notatki, opis i pozostałe pola.",
   "files.list": "Załączniki",
   "options.conflict": "Ustawienia zmieniono w innym miejscu. Zapis szkicu zastąpi nowsze dane.",
   "options.compare": "Porównaj ustawienia",

@@ -1,3 +1,5 @@
+import { Review } from '@/components/Review';
+import { reviewed, type Exclusions } from '@/lib/reportContext';
 import { Attachments } from '@/components/Attachments';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
@@ -60,6 +62,7 @@ export function RecorderApp() {
   const [paused, setPaused] = useState(false);
   const [description, setDescription] = useState('');
   const [savedJson, setSavedJson] = useState<SavedFile>();
+  const [omit, setOmit] = useState<Exclusions>({});
   const [savedFiles, setSavedFiles] = useState<SavedFile[]>([]);
   const [limitHit, setLimitHit] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -596,12 +599,15 @@ export function RecorderApp() {
     };
   }
 
+  const [preview, setPreview] = useState<ReportMetadata>();
+  const metadata = preview && { ...preview, description };
+
   async function saveReport(handoff: 'none' | 'email' | 'clipboard') {
     if (!profile || phaseRef.current !== 'done' || !savedFiles.length) return;
     setCopied(false);
     setCopyFallback(null);
     const filePaths = savedFiles.map((f) => f.path);
-    const meta = await buildMetadata(filePaths);
+    const meta = reviewed(metadata ?? await buildMetadata(filePaths), omit);
     try {
       const json = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
       setSavedJson(json);
@@ -757,6 +763,14 @@ export function RecorderApp() {
           )}
           <Attachments files={savedJson ? [...savedFiles, savedJson] : savedFiles} />
 
+          {phase === 'done' && (metadata ? <>
+            <Review meta={metadata} omit={omit} change={setOmit} />
+            <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto">
+              {JSON.stringify(reviewed(metadata, omit), null, 2)}
+            </pre>
+          </> : <button onClick={async () => setPreview(await buildMetadata(savedFiles.map(f => f.path)))}>
+            {t('editor.preview')}
+          </button>)}
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />
           <div class="row" style="margin-top: 10px;">

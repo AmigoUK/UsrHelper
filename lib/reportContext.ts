@@ -24,3 +24,14 @@ export function filterReportContext(
 export function omitUrlDetails(url: string): string {
   return url.split(/[?#]/, 1)[0];
 }
+
+export type Exclusions = Partial<Record<'reporter' | 'page' | 'clicks' | 'errors', boolean>>;
+
+export function reviewed(meta: import('./types').ReportMetadata, omit: Exclusions) {
+  const result = { ...meta };
+  if (omit.reporter) delete result.reporter;
+  if (omit.page) result.pageUrl = result.pageTitle = '';
+  if (omit.clicks) result.clickPath = [];
+  if (omit.errors) result.consoleErrors = [];
+  return result;
+}

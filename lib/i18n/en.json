@@ -1,4 +1,10 @@
 {
+  "review.exclude": "Exclude from this report",
+  "review.reporter": "Reporter details",
+  "review.page": "Title and page URL",
+  "review.clicks": "Click history",
+  "review.errors": "Console errors",
+  "review.limit": "Only the selected fields change. Check images, audio, notes, descriptions and other fields separately.",
   "files.list": "Attachments",
   "options.conflict": "Settings changed elsewhere. Saving your draft will replace the newer settings.",
   "options.compare": "Compare settings",

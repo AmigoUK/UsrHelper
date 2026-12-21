@@ -65,6 +65,12 @@ try {
     assert.equal(await editor.getByText('Copy image', { exact: true }).count(), 0);
     await preview.click();
     assert.equal(JSON.parse(await dialog.locator('pre').innerText()).pageUrl, site.url());
+    for (const name of ['Title and page URL', 'Console errors']) await dialog.getByLabel(name).check();
+    const excluded = JSON.parse(await dialog.locator('pre').innerText());
+    assert.equal(excluded.pageUrl, '');
+    assert.equal(excluded.pageTitle, '');
+    assert.deepEqual(excluded.consoleErrors, []);
+    for (const name of ['Title and page URL', 'Console errors']) await dialog.getByLabel(name).uncheck();
     await editor.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     await editor.getByLabel('Remove queries').check();

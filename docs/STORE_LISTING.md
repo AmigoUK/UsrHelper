@@ -68,6 +68,8 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 
 ## Listing copy (draft)
 
+Review metadata locally and exclude reporter details, page title and URL, click history or console errors before saving a report.
+
 **Short description (≤132 chars):**
 "Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud." (129 chars)
 

@@ -1,3 +1,5 @@
+import { Review } from '@/components/Review';
+import { reviewed, type Exclusions } from '@/lib/reportContext';
 import { Attachments } from '@/components/Attachments';
 import { alignBounds, alignments, groupBounds, groupOffsets, markerOffsets, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
@@ -75,6 +77,7 @@ export function EditorApp() {
   const [description, setDescription] = useState('');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
+  const [omit, setOmit] = useState<Exclusions>({});
   const [savedFiles, setSavedFiles] = useState<SavedFile[] | null>(null);
   const [omitDetails, setOmitDetails] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -683,7 +686,8 @@ export function EditorApp() {
         return;
       }
       setPreview(null);
-      const { blob, thumbnail, base, meta } = prepared;
+      const { blob, thumbnail, base } = prepared;
+      const meta = reviewed(prepared.meta, omit);
       const image = await saveBlob(blob, profile.subfolder, screenshotFilename(base));
       const json = await saveJson({ ...meta, files: [image.path] }, profile.subfolder, companionFilename(base));
       const files = [image, json];
@@ -701,7 +705,7 @@ export function EditorApp() {
         thumbnailDataUrl: thumbnail,
         description,
         pageUrl: meta.pageUrl,
-        pageTitle: record.pageTitle,
+        pageTitle: meta.pageTitle,
       });
       await releaseCapture(record.id, (await chrome.tabs.getCurrent())?.id);
       const reported = { ...meta, files: files.map((f) => f.path) };
@@ -709,7 +713,7 @@ export function EditorApp() {
         const url = buildMailtoUrl({
           to: profile.emailTo,
           cc: profile.emailCc,
-          subject: `${profile.subjectPrefix} ${t('mailto.subject.screenshot')} — ${record.pageTitle}`.trim(),
+          subject: `${profile.subjectPrefix} ${t('mailto.subject.screenshot')} ${meta.pageTitle ? '— ' + meta.pageTitle : ''}`.trim(),
           body: buildReportBody(reported, t),
           truncationNote: t('mailto.truncated'),
         });
@@ -749,7 +753,7 @@ export function EditorApp() {
 
   return (
     <div class="editor-layout" inert={busy}>
-      {preview && <ExportPreview data={preview} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
+      {preview && <ExportPreview data={preview} omit={omit} change={setOmit} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
       <div class="editor-canvas-area" style="position: relative;">
         <canvas
           ref={canvasRef}
@@ -1011,7 +1015,9 @@ function moveAnnotation(a: Annotation, dx: number, dy: number): void {
   }
 }
 
-function ExportPreview({ data, onClose, children }: {
+function ExportPreview({ data, omit, change, onClose, children }: {
+  omit: Exclusions;
+  change: (value: Exclusions) => void;
   data: ScreenshotExport;
   onClose: () => void;
   children: preact.ComponentChildren;
@@ -1030,6 +1036,7 @@ function ExportPreview({ data, onClose, children }: {
     <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
       <h2 id="preview-title">{t('editor.preview')}</h2>
       <p>{t('editor.previewHint')}</p>
+      <Review meta={data.meta} omit={omit} change={change} />
       <div class="preview-content">
         <div class="preview-scroll">
           <button class="preview-zoom" aria-pressed={zoom} title={t('editor.zoom')}
@@ -1037,7 +1044,7 @@ function ExportPreview({ data, onClose, children }: {
             <img ref={image} alt={t('editor.previewImage')} />
           </button>
         </div>
-        <pre>{JSON.stringify(data.meta, null, 2)}</pre>
+        <pre>{JSON.stringify(reviewed(data.meta, omit), null, 2)}</pre>
       </div>
       <div class="row">
         <button onClick={onClose}>{t('editor.back')}</button>

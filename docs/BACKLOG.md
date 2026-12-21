@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.26.0 · Choose what personal and diagnostic details leave the editor.
 - v0.27.0 · Capture a disappearing menu or tooltip without opening the popup again.
 - v0.28.0 · Fix typos in existing labels and notes without redrawing them.
 - v0.29.0 · Mute narration mid-recording while keeping shared tab sound.
@@ -21,6 +20,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Per-report privacy controls** in v0.26.0.
 - **Attachment checklist** in v0.25.0.
 - **Protect settings across tabs** in v0.24.2.
 - **Keep screenshots on the original page** in v0.24.1.
