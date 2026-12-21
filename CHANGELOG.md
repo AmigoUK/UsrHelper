@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.27.0] — 2026-12-21
+
+### Added
+- **Delayed visible screenshots.** Choose Now, 3 s or 5 s above the visible screenshot button, then open a menu or tooltip. Reopen the extension to cancel during the delay. Changing tabs or navigating cancels the screenshot.
+
 ## [0.26.0] — 2026-12-21
 
 ### Added
@@ -337,7 +342,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.2...v0.25.0
 [0.24.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.1...v0.24.2

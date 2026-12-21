@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.27.0 · Capture a disappearing menu or tooltip without opening the popup again.
 - v0.28.0 · Fix typos in existing labels and notes without redrawing them.
 - v0.29.0 · Mute narration mid-recording while keeping shared tab sound.
 - v0.30.0 · Find an older report by project and remove its local entry.
@@ -20,6 +19,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Delayed visible screenshots** in v0.27.0.
 - **Per-report privacy controls** in v0.26.0.
 - **Attachment checklist** in v0.25.0.
 - **Protect settings across tabs** in v0.24.2.

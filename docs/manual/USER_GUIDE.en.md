@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.26.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.27.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -76,6 +76,8 @@ Open a project tab and click **Add bug report template** under **Description tem
 New screenshots and recordings use the saved wording, even after you change the interface language. The project export includes it. To start one report from scratch, choose **Use free text for this report** before editing. Once you edit the description, you can still change or delete any text manually.
 
 ## 3. Screenshots
+
+Choose Now, 3 s or 5 s above the visible screenshot button, then open a menu or tooltip. Reopen the extension to cancel during the delay. Changing tabs or navigating cancels the screenshot.
 
 Switching tabs or navigating during capture cancels the screenshot. Return to the intended page and choose a capture mode again. Full-page capture restores the starting scroll position.
 

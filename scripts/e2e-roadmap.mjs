@@ -53,6 +53,35 @@ try {
   console.log('PASS clean retry after source changes');
   await editor.close();
 
+  await red.bringToFront();
+  const delayed = delay => options.evaluate(delay => chrome.runtime.sendMessage({
+    type: 'capture', mode: 'visible', delay,
+  }), delay);
+  const started = () => options.waitForFunction(async () => !!(await chrome.storage.session.get('captureUntil')).captureUntil);
+  const cancelled = delayed(5);
+  await started();
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: 'capture:cancel' }));
+  assert((await cancelled).cancelled);
+  const switched = delayed(3);
+  await started();
+  await blue.bringToFront();
+  assert.equal((await switched).error, 'cancelled');
+  await red.bringToFront();
+  const menuReady = editorReady();
+  const menu = delayed(3);
+  await started();
+  await red.evaluate(() => {
+    document.body.innerHTML = '<button>Menu</button><aside>Tooltip</aside>';
+    document.head.insertAdjacentHTML('beforeend', '<style>aside{display:none}button:hover+aside{display:block;position:fixed;inset:100px;background:lime}</style>');
+  });
+  await red.hover('button');
+  assert((await menu).ok);
+  const delayedEditor = await menuReady;
+  await delayedEditor.waitForFunction(() => document.querySelector('canvas')?.getContext('2d').getImageData(250,250,1,1).data[1] === 255 &&
+    document.querySelector('canvas').getContext('2d').getImageData(250,250,1,1).data[0] === 0);
+  await delayedEditor.close();
+  console.log('PASS delayed screenshot, cancel, tab switch and hover menu');
+
   const other = await extensionPage('options');
   const field = (p, label) => p.locator('label:has-text("' + label + '") + input').first();
   const save = p => p.getByRole('button', { name: 'Save settings' }).first();

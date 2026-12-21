@@ -1,4 +1,7 @@
 {
+  "delay.title": "Opóźnienie zrzutu widoku",
+  "delay.now": "Teraz",
+  "delay.cancel": "Anuluj zrzut",
   "review.exclude": "Pomiń w tym zgłoszeniu",
   "review.reporter": "Dane zgłaszającego",
   "review.page": "Tytuł i adres strony",

@@ -20,8 +20,13 @@ export default defineBackground(() => {
         .catch(error => { console.error(error); sendResponse({ ok: false }); });
       return true;
     }
+    if (message?.type === 'capture:cancel') {
+      timer?.abort();
+      sendResponse({ ok: true });
+      return;
+    }
     if (message?.type === 'capture') {
-      handleCapture(message.mode as CaptureMode, message.profileId)
+      handleCapture(message.mode as CaptureMode, message.profileId, message.delay)
         .then(sendResponse)
         .catch(async () => {
           await chrome.storage.session.set({ captureFailed: true });
@@ -366,7 +371,10 @@ class CaptureSource {
   }
 }
 
-async function handleCapture(mode: CaptureMode, profileId?: string) {
+let timer: AbortController | undefined;
+
+async function handleCapture(mode: CaptureMode, profileId?: string, delay = 0) {
+  if (timer) return { error: 'pending' };
   const tab = await getActiveTab();
   if (!tab?.id || isRestrictedUrl(tab.url)) return { error: 'restricted' };
   const source = new CaptureSource(tab.id, tab.windowId, tab.url);
@@ -374,6 +382,21 @@ async function handleCapture(mode: CaptureMode, profileId?: string) {
     if (mode === 'region') {
       await source.send({ type: 'region:select', profileId, windowId: tab.windowId });
       return { pending: true };
+    }
+    if (mode === 'visible' && (delay === 3 || delay === 5)) {
+      if (timer) return { error: 'pending' };
+      const controller = timer = new AbortController();
+      try {
+        await chrome.storage.session.set({ captureUntil: Date.now() + delay * 1000 });
+        if (!controller.signal.aborted) await new Promise<void>(resolve => {
+          const id = setTimeout(resolve, delay * 1000);
+          controller.signal.addEventListener('abort', () => { clearTimeout(id); resolve(); });
+        });
+      } finally {
+        timer = undefined;
+        await chrome.storage.session.remove('captureUntil');
+      }
+      if (controller.signal.aborted) return { cancelled: true };
     }
     const blob = mode === 'visible' ? await source.image() : await captureFullPage(source);
     await openEditor(tab, source, blob, mode, profileId);

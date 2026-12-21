@@ -16,6 +16,11 @@ export function PopupApp() {
   const { t } = useT();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profileId, setProfileId] = useState('');
+  const [delay, setDelay] = useState(0);
+  const [until, setUntil] = useState(0);
+  useEffect(() => {
+    void chrome.storage.session.get('captureUntil').then(r => setUntil(Number(r.captureUntil) || 0));
+  }, []);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     void chrome.storage.session.get('captureFailed').then(({ captureFailed }) => setFailed(!!captureFailed));
@@ -41,10 +46,10 @@ export function PopupApp() {
 
   const hasRec = rec !== null;
   useEffect(() => {
-    if (!hasRec) return;
+    if (!hasRec && !until) return;
     const id = setInterval(() => setTick((n) => n + 1), 500);
     return () => clearInterval(id);
-  }, [hasRec]);
+  }, [hasRec, until]);
 
   const command = async (c: 'pause' | 'resume' | 'stop') => {
     try {
@@ -68,6 +73,11 @@ export function PopupApp() {
 
   const capture = async (mode: CaptureMode) => {
     await chrome.storage.session.remove('captureFailed');
+    if (mode === 'visible' && delay) {
+      void sendToBackground({ type: 'capture', mode, profileId, delay });
+      window.close();
+      return;
+    }
     const result = await sendToBackground<{ error?: string }>({ type: 'capture', mode, profileId });
     if (result?.error) { setFailed(true); return; }
     window.close();
@@ -113,14 +123,23 @@ export function PopupApp() {
       {failed && <p role="alert">{t('popup.captureFailed')}</p>}
       {restricted && <div class="hint" style="margin-bottom: 8px;">{t('popup.pageNotSupported')}</div>}
 
+      {until > Date.now() ? <button class="danger" onClick={async () => {
+        await sendToBackground({ type: 'capture:cancel' });
+        setUntil(0);
+      }}>{t('delay.cancel')} ({Math.ceil((until - Date.now()) / 1000)} s)</button> :
+        <div class="row" role="group" aria-label={t('delay.title')} style="margin-bottom:6px">
+          {t('delay.title')}
+          {[0, 3, 5].map(n => <label key={n}><input type="radio" name="delay" checked={delay === n}
+            onChange={() => setDelay(n)} />{n ? n + ' s' : t('delay.now')}</label>)}
+        </div>}
       <div style="display: grid; gap: 6px;">
-        <button class="primary" disabled={!settings || restricted} onClick={() => capture('visible')}>
+        <button class="primary" disabled={!settings || restricted || until > Date.now()} onClick={() => capture('visible')}>
           📷 {t('popup.screenshot.visible')}
         </button>
-        <button disabled={!settings || restricted} onClick={() => capture('fullpage')}>
+        <button disabled={!settings || restricted || until > Date.now()} onClick={() => capture('fullpage')}>
           📜 {t('popup.screenshot.fullpage')}
         </button>
-        <button disabled={!settings || restricted} onClick={() => capture('region')}>
+        <button disabled={!settings || restricted || until > Date.now()} onClick={() => capture('region')}>
           ✂ {t('popup.screenshot.region')}
         </button>
         {rec === null ? (

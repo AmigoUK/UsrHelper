@@ -1,4 +1,7 @@
 {
+  "delay.title": "Visible screenshot delay",
+  "delay.now": "Now",
+  "delay.cancel": "Cancel screenshot",
   "review.exclude": "Exclude from this report",
   "review.reporter": "Reporter details",
   "review.page": "Title and page URL",
