@@ -29,6 +29,15 @@ try {
   await site.goto('https://qa.invalid/audio');
   const opts = await context.newPage();
   await opts.goto(ext('options.html'));
+  const changes = opts.getByRole('link', { name: 'What’s new' });
+  const updated = context.waitForEvent('page');
+  await changes.click();
+  const notes = await updated;
+  await notes.waitForFunction(() => document.body.textContent.includes('CO NOWEGO'));
+  await notes.close();
+  await opts.getByLabel('Affected build', { exact: true }).check();
+  await opts.getByRole('button', { name: 'Save settings' }).first().click();
+  await opts.waitForFunction(async () => (await chrome.storage.sync.get('settings')).settings?.profiles[0].reportFields?.includes('build'));
   await site.bringToFront();
   const ready = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
   await opts.evaluate(() => chrome.runtime.sendMessage({ type: 'capture', mode: 'visible' }));
@@ -48,6 +57,7 @@ try {
   await input.fill('');
   assert(!await dirty(ed));
   console.log('PASS cancelled reload preserves edits and reverting clears warning');
+  await ed.getByLabel('Affected build', { exact: true }).fill('TestBuild');
   await input.fill('Private draft');
   await ed.getByText('Local drafts', { exact: true }).click();
   await ed.getByText('Save draft', { exact: true }).click();
@@ -56,6 +66,9 @@ try {
   await ed.reload();
   await ed.waitForFunction(() => document.querySelector('.editor-sidebar textarea')?.value === 'Private draft');
   assert(!await dirty(ed));
+  assert.equal(await ed.getByLabel('Affected build', { exact: true }).inputValue(), 'TestBuild');
+  assert(!await opts.evaluate(async () => JSON.stringify(await chrome.storage.sync.get('settings')).includes('TestBuild')));
+  console.log('PASS store changelog and project fields with local-only answers');
   console.log('PASS draft preserves description across reload');
   await input.fill('Retry me');
   await ed.evaluate(() => {
@@ -117,6 +130,7 @@ try {
     (await chrome.storage.local.get('history')).history.length, (await chrome.downloads.search({})).length,
   ]), [2, 4]);
   console.log('PASS delayed double-click saves a single recording report');
+  await rec.close();
   const imported = await context.newPage();
   await imported.goto(ext('editor.html?import=1'));
   const picker = imported.locator('input[type=file]');
@@ -143,14 +157,41 @@ try {
   assert.deepEqual(pair.images.map(i => i.caption), ['After', 'Before']);
   assert.equal(await imported.locator('dialog img').count(), 2);
   await imported.keyboard.press('Escape');
-  await imported.getByText('Edit image 2').click();
-  imported.once('dialog', d => d.accept());
-  await imported.getByText('Remove active image').click();
-  await imported.getByText('Preview export', { exact: true }).click();
-  await imported.locator('dialog img').first().waitFor();
-  assert.equal(await imported.locator('dialog img').count(), 1);
-  assert(!(await imported.locator('dialog pre').innerText()).includes('Before'));
-  assert.equal(await imported.locator('canvas').evaluate(c => c.width), 300);
+  await imported.getByText('Local drafts', { exact: true }).click();
+  await imported.getByText('Save draft', { exact: true }).click();
+  await imported.getByText('Draft saved until', { exact: false }).waitFor();
+  await imported.close();
+  const popup = await context.newPage();
+  await popup.goto(ext('popup.html'));
+  const resume = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
+  await popup.getByText('Resume', { exact: true }).click();
+  const reopened = await resume;
+  await reopened.getByLabel('Caption 1').waitFor();
+  assert.equal(await reopened.getByLabel('Caption 1').inputValue(), 'After');
+  await reopened.evaluate(() => {
+    const download = chrome.downloads.download.bind(chrome.downloads);
+    let n = 0;
+    chrome.downloads.download = async arg => {
+      if (++n === 2) throw new Error('Synthetic write failure on second image');
+      return download(arg);
+    };
+  });
+  const before = await reopened.evaluate(async () => (await chrome.downloads.search({})).length);
+  await reopened.getByRole('button', { name: /💾 Save$/ }).click();
+  await reopened.getByRole('button', { name: 'Retry', exact: true }).click();
+  await reopened.waitForFunction(async () => (await chrome.storage.local.get('history')).history?.[0]?.files?.length === 3);
+  await reopened.waitForFunction(() => !document.querySelector('.editor-layout').inert);
+  assert.equal(await reopened.evaluate(async () => (await chrome.downloads.search({})).length), before + 3);
+  console.log('PASS paired draft reopened, failed second image retried without duplication');
+  await reopened.getByText('Edit image 1').click();
+  await reopened.getByText('Edit image 2').click();
+  reopened.once('dialog', d => d.accept());
+  await reopened.getByText('Remove active image').click();
+  await reopened.getByText('Preview export', { exact: true }).click();
+  await reopened.locator('dialog img').first().waitFor();
+  assert.equal(await reopened.locator('dialog img').count(), 1);
+  assert(!(await reopened.locator('dialog pre').innerText()).includes('Before'));
+  assert.equal(await reopened.locator('canvas').evaluate(c => c.width), 300);
   console.log('PASS ordered pair, captions and removal of original');
 } finally {
   await context?.close();

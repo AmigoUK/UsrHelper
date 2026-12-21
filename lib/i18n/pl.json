@@ -1,4 +1,10 @@
 {
+  "image.origin": "Źródło",
+  "release.changes": "Co nowego",
+  "field.title": "Opcjonalne pola zgłoszenia",
+  "field.severity": "Waga błędu",
+  "field.frequency": "Powtarzalność",
+  "field.build": "Wersja aplikacji",
   "pair.add": "Dodaj drugi obraz",
   "pair.swap": "Odwróć kolejność",
   "pair.edit": "Edytuj obraz",

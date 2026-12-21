@@ -1,3 +1,5 @@
+import { ReportFields } from '@/components/ReportFields';
+import { reportAnswers, type Answers } from '@/lib/reportFields';
 import { cleanImage } from '@/lib/imageImport';
 import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
@@ -100,6 +102,7 @@ export function EditorApp() {
   const [tool, setTool] = useState<Tool>('pen');
   const [style, setStyle] = useState(DEFAULT_STYLE);
   const { color, width: size, font, outline } = style;
+  const [answers, setAnswers] = useState<Answers>({});
   const [description, setDescription] = useState('');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
@@ -163,6 +166,7 @@ export function EditorApp() {
   const [editingSecond, setEditingSecond] = useState(false);
   const [reversed, setReversed] = useState(false);
   const [captions, setCaptions] = useState(['', '']);
+  const [replaced, setReplaced] = useState(false);
   const [imageError, setImageError] = useState(false);
   const current = (): Sheet => ({ bases: bases.current, index: baseIndex.current,
     layers: annotations.current, undo: undoStack.current, redo: redoStack.current });
@@ -193,6 +197,7 @@ export function EditorApp() {
     if (!other || !record || !confirm(t('pair.confirm'))) return;
     if (!editingSecond) {
       activate(other);
+      setReplaced(true);
       setRecord({ ...record, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
         devicePixelRatio: 1, regionOrigin: undefined });
     }
@@ -204,10 +209,10 @@ export function EditorApp() {
   }
   const revision = () => JSON.stringify([description, first().index, first().layers,
     other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
-    omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
+    omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced]);
   const guard = useReportGuard((baseline) => !!record && (!!cropRect || !!textAnchor.current ||
     revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [], null, record?.mode,
-      false, false, false, false, false]))));
+      false, false, false, false, false, null, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -249,6 +254,8 @@ export function EditorApp() {
         setDescription(description);
         setOmit(omit);
         setOmitDetails(omitDetails);
+        const restored = reportAnswers(p.reportFields, rec.draft.fields ?? {});
+        setAnswers(restored ?? {});
         const pair = rec.draft.pair;
         if (pair) {
           setOther(await loadSheet(pair.blob, pair.layers));
@@ -257,7 +264,7 @@ export function EditorApp() {
         }
         guard.saved.current = JSON.stringify([description, 0, layers,
           pair ? [0, pair.layers, pair.captions, pair.reversed] : null, rec.mode, omitDetails,
-          !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
+          !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, restored, false]);
         setRetention(rec.draft.until - Date.now() > 86400000 ? 7 : 1);
       }
       setRecord({ ...rec, ...filterReportContext(s, rec) });
@@ -366,7 +373,7 @@ export function EditorApp() {
     forceRender((n) => n + 1);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onShift = (e: KeyboardEvent) => {
       if (e.key === 'Shift' && !e.repeat && drag.current?.targets.length && drag.current.last !== dragStart.current) {
         moveSelection(drag.current.last, e.shiftKey);
@@ -764,6 +771,7 @@ export function EditorApp() {
     const context = filterReportContext(settings, record!);
     return {
       kind: 'screenshot',
+      fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: record!.mode === 'import' ? '' : record!.capturedAt,
@@ -807,6 +815,7 @@ export function EditorApp() {
       const blob = await sheetBlob(first());
       const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
+        fields: reportAnswers(profile.reportFields, answers),
         until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
       } };
@@ -922,6 +931,7 @@ export function EditorApp() {
   if (choose && settings) return <main class="card" style="max-width:540px;margin:10vh auto">
     <p>{t('draft.review')}</p>
     {settings.profiles.map(p => <button style="display:block;margin:8px" key={p.id} onClick={() => {
+      setAnswers({});
       setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       setChoose(false);
@@ -1109,6 +1119,7 @@ export function EditorApp() {
         )}
 
         <div style="flex: 1; display: flex; flex-direction: column;">
+          <ReportFields fields={profile?.reportFields} answers={answers} change={setAnswers} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={text => { invalidateExport(); setDescription(text); }} />
         </div>

@@ -1,3 +1,4 @@
+import { fieldKeys } from '@/lib/reportFields';
 import { retentionDays } from '@/lib/captureRetention';
 import { sendToBackground } from '@/lib/messages';
 import { templateAction } from '@/lib/reportTemplate';
@@ -99,7 +100,7 @@ export function OptionsApp() {
     setSaveFailed(false);
     setSavedToast(false);
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!state || saving || !incoming) return;
     if (!conflict) setIncoming(null);
     else if (!changedSettings) review(incoming, false);
@@ -230,6 +231,7 @@ export function OptionsApp() {
       <h1>
         {t('options.title')}
         <AppVersion />
+        <a style="margin-left:12px;font-size:14px;" href="/CHANGELOG.txt" target="_blank" rel="noopener">{t('release.changes')}</a>
       </h1>
       {conflict && incoming && !saving && (
         <section role="alert" class="card">
@@ -480,6 +482,17 @@ export function OptionsApp() {
           {t(template.value === null ? 'options.template.tooLong' : 'options.template.hint')}
         </div>
 
+        <fieldset>
+          <legend>{t('field.title')}</legend>
+          {fieldKeys.map(key => <label key={key}>
+            <input type="checkbox" checked={profile.reportFields?.includes(key) ?? false}
+              onChange={event => {
+                const checked = event.currentTarget.checked;
+                const fields = fieldKeys.filter(k => k === key ? checked : profile.reportFields?.includes(k));
+                updateProfile(profile.id, { reportFields: fields.length ? fields : undefined });
+              }} />{t('field.' + key)}
+          </label>)}
+        </fieldset>
         <label>
           <input type="checkbox" checked={!!profile.annotationStyle}
             onChange={e => updateProfile(profile.id, { annotationStyle: e.currentTarget.checked ? DEFAULT_STYLE : undefined })} />

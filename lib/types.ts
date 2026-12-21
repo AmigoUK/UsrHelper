@@ -3,6 +3,7 @@ import type { AnnotationStyle } from './annotations/style';
 export type ReportKind = 'screenshot' | 'screencast';
 
 export interface ProjectProfile {
+  reportFields?: import('./reportFields').Field[];
   annotationStyle?: AnnotationStyle;
   /** Overrides the general customer number for reports from this project. */
   customerNo?: string;
@@ -96,6 +97,7 @@ export interface Moment {
 }
 
 export interface ReportMetadata {
+  fields?: import('./reportFields').Answers;
   moments?: Moment[];
   images?: { caption: string; source: 'capture' | 'import' }[];
   kind: ReportKind;

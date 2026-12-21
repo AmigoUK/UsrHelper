@@ -7,9 +7,7 @@ sessions.
 
 ## Release queue
 
-Approved releases in order.
-
-- v0.35.0 · Include severity, frequency and build when a project needs them
+All eight releases through v0.35.0 have shipped.
 
 ## Under review
 
@@ -19,6 +17,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Optional report fields per project** in v0.35.0.
 - **Pair before and after screenshots** in v0.34.0.
 - **Mark moments in a recording** in v0.33.0.
 - **Annotate a local or pasted image** in v0.32.0.

@@ -64,7 +64,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, seven Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
+This runs TypeScript, Vitest, npm audit, ZIP creation, eight Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -78,6 +78,7 @@ xvfb-run -a node scripts/e2e-sharing.mjs
 xvfb-run -a node scripts/e2e-guides.mjs
 xvfb-run -a node scripts/e2e-audio.mjs
 xvfb-run -a node scripts/e2e-roadmap.mjs
+xvfb-run -a node scripts/e2e-reports.mjs
 npm run test:resilience
 ```
 
@@ -85,7 +86,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.34.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.35.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

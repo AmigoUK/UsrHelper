@@ -1,0 +1,43 @@
+UsrHelper 0.35.0
+Release notes for Chrome Web Store · 21 December 2026
+
+WHAT'S NEW IN 0.35.0
+Choose which projects ask for severity, reproducibility and affected build. Fill in only the fields you need. Blank answers stay out of the report. Sharing a profile shares the field choices without your answers.
+
+RECENT UPDATES
+0.34.0  Compare two screenshots in one report. Redact each image separately, add captions and choose their order. Chrome keeps its built-in history page.
+0.33.0  Mark a moment while recording. Label it afterwards so the recipient can find the right clip and time.
+0.32.0  Open a PNG or JPEG or paste an image to annotate it. The report leaves out unrelated tab and device details.
+0.31.0  Save a local screenshot draft for 24 hours or seven days. Editable drafts retain pixels beneath masks. Share the exported PNG instead.
+0.30.3  Prevent duplicate recording reports when Save is clicked twice.
+0.30.2  Retry an incomplete screenshot report without downloading the same image twice.
+0.30.1  Get a warning before leaving a report with unsaved changes.
+
+EARLIER HIGHLIGHTS SINCE 0.10.0
+0.25–0.30  Check attachments, exclude report details, delay a screenshot, edit labels and notes, mute the microphone and search local reports.
+0.19–0.24  Clean up abandoned screenshots, find unfinished recordings, check microphone status, align annotations and optionally record shared tab audio. Fixes protect captures and settings across tabs.
+0.13–0.18  Camera fallback, project profiles by domain, explicit settings saves, annotation styles, alignment guides, solid redaction, preview and report templates.
+0.11–0.12  Recording controls, countdown and camera improvements.
+
+Full changelog
+https://github.com/AmigoUK/UsrHelper/blob/v0.35.0/CHANGELOG.md
+
+──────────────────────────
+
+CO NOWEGO W 0.35.0
+Wybierz, w których projektach zgłaszający może podać wagę błędu, powtarzalność i wersję aplikacji. Wypełnij tylko potrzebne pola. Puste odpowiedzi nie trafiają do raportu. Udostępniany profil zawiera wybór pól bez Twoich odpowiedzi.
+
+OSTATNIE ZMIANY
+0.34.0  Porównaj dwa zrzuty w jednym zgłoszeniu. Nałóż maski na każdy obraz osobno, dodaj podpisy i ustal kolejność. Chrome zachowuje własną stronę historii.
+0.33.0  Oznacz ważny moment podczas nagrywania. Po zatrzymaniu dodaj opis, aby odbiorca odnalazł właściwy plik i czas.
+0.32.0  Otwórz PNG lub JPEG albo wklej obraz do edycji. Raport pomija niezwiązane z nim dane karty i urządzenia.
+0.31.0  Zapisz lokalny szkic na 24 godziny lub siedem dni. Edytowalny szkic zachowuje piksele pod maskami. Udostępniaj wyeksportowany PNG.
+0.30.3  Dwuklik przy zapisie nagrania nie tworzy już dwóch raportów.
+0.30.2  Ponów niepełny zapis raportu bez ponownego pobierania tego samego obrazu.
+0.30.1  Przeglądarka ostrzega przed opuszczeniem zgłoszenia z niezapisanymi zmianami.
+
+WCZEŚNIEJSZE ZMIANY OD 0.10.0
+0.25–0.30  Lista załączników, wybór danych raportu, opóźniony zrzut, edycja tekstu i notatek, wyciszanie mikrofonu i wyszukiwanie w historii zgłoszeń.
+0.19–0.24  Sprzątanie porzuconych zrzutów, dostęp do niedokończonych nagrań, stan mikrofonu, wyrównywanie adnotacji i dźwięk karty. Poprawki chronią zrzuty i ustawienia przy zmianie kart.
+0.13–0.18  Zapasowy tryb kamery, dobór projektu według domeny, ręczny zapis ustawień, style i prowadnice, maskowanie, podgląd oraz szablony zgłoszeń.
+0.11–0.12  Sterowanie nagrywaniem, odliczanie i usprawnienia kamery.

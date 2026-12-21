@@ -219,8 +219,19 @@ try {
       (await chrome.downloads.search({})).length === 0 && !(await chrome.storage.local.get('history')).history?.length));
   await retention.selectOption('0');
   await save.click();
+  await options.waitForFunction(async () =>
+    (await chrome.storage.sync.get('settings')).settings.captureRetentionDays === 0 &&
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
   await options.reload();
-  check('D9', 'Cleanup can be disabled again', await retention.inputValue() === '0');
+  // Read storage and the rehydrated form in one sample, including the clean state.
+  const cleanupState = await options.waitForFunction(async () => {
+    const stored = (await chrome.storage.sync.get('settings')).settings;
+    const select = document.querySelector('#capture-retention');
+    if (!select || !document.querySelector('button.primary')?.disabled) return false;
+    return { days: stored.captureRetentionDays, value: select.value };
+  });
+  const result = await cleanupState.jsonValue();
+  check('D9', 'Cleanup can be disabled again', result.days === 0 && result.value === '0', result);
 
   const exported = await takeScreenshot();
   const exportId = new URL(exported.url()).searchParams.get('id');

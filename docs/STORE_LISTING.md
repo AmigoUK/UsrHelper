@@ -1,6 +1,6 @@
 # Chrome Web Store — listing & review notes
 
-Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-21 (v0.14.1) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision; the 2026-12-21 camera fallback adds nothing to the manifest). The previous v0.12.2 submission pack is `docs/SUBMISSION.md`.
+Working notes to satisfy the [Chrome Web Store program policies](https://support.google.com/chrome/a/answer/2714278) at publication time. Last validated against the codebase: 2026-12-21 (v0.14.1) — permissions unchanged since v0.9.1; the only manifest addition is the web-accessible `camera.html` (see the 2026-12-18 decision; the 2026-12-21 camera fallback adds nothing to the manifest). The current submission pack is [SUBMISSION.md](SUBMISSION.md).
 
 ## Single purpose
 
@@ -67,6 +67,8 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 9. Updates: bump version, `npm run zip`, upload; avoid bundling permission changes with big listing changes; avoid Friday submissions. Gradual percentage rollout becomes available above 10k 7-day active users.
 
 ## Listing copy (draft)
+
+Enable optional severity, reproducibility and build fields by project. Only field choices sync with the profile.
 
 Pair two annotated PNGs with captions and a single JSON report.
 

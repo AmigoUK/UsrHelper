@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.34.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.35.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -210,6 +210,8 @@ Po zatrzymaniu dopisz opis i kliknij **💾 Zapisz** (metadane `.json`), **✉ Z
 Jeśli karta nagrywania zamknie się przed zapisaniem raportu, otwórz **Klipy bez raportu** w oknie rozszerzenia. Rozwiń sesję i wybierz **Pokaż plik**, aby znaleźć ukończony klip. Po usunięciu pliku Chrome może potrzebować kilku sekund, aby oznaczyć klip jako niedostępny. Wyczyszczenie historii pobierania również wyłącza opcję **Pokaż plik**. **Usuń z listy** pozostawia pliki na dysku. Lista obejmuje do 20 sesji. Nie można odzyskać niedokończonego klipu ani wznowić nagrywania.
 
 ## 6. Historia i profile projektów
+
+W ustawieniach projektu włącz wagę błędu, powtarzalność lub wersję aplikacji i zapisz ustawienia. Wypełnij potrzebne pola przy zrzucie lub nagraniu. Puste pola są pomijane. Profil udostępnia wybór pól bez odpowiedzi.
 
 W oknie rozszerzenia wybierz Wszystkie zgłoszenia. Przeszukaj do 20 lokalnych wpisów według tekstu, nazwy pliku, projektu, typu lub daty lokalnej. Wpisy bez przypisanego projektu znajdziesz w osobnej grupie. Usunięcie wpisu pozostawia pobrane pliki na dysku.
 

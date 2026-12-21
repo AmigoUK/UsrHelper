@@ -1,3 +1,5 @@
+import { ReportFields } from '@/components/ReportFields';
+import { reportAnswers, type Answers } from '@/lib/reportFields';
 import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
 import { reviewed, type Exclusions } from '@/lib/reportContext';
@@ -67,6 +69,7 @@ export function RecorderApp() {
   }
   const [clipIndex, setClipIndex] = useState(1);
   const [paused, setPaused] = useState(false);
+  const [answers, setAnswers] = useState<Answers>({});
   const [description, setDescription] = useState('');
   const [savedJson, setSavedJson] = useState<SavedFile>();
   const [omit, setOmit] = useState<Exclusions>({});
@@ -605,6 +608,7 @@ export function RecorderApp() {
     return {
       kind: 'screencast',
       moments: moments.length ? moments : undefined,
+      fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: startedAtRef.current,
@@ -620,10 +624,10 @@ export function RecorderApp() {
   }
 
   const [preview, setPreview] = useState<ReportMetadata>();
-  const revision = () => JSON.stringify([description, !!omit.reporter, moments]);
+  const revision = () => JSON.stringify([description, !!omit.reporter, moments, reportAnswers(profile?.reportFields, answers)]);
   const guard = useReportGuard((baseline) => !!profile && phase === 'done' &&
-    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false, []])));
-  const metadata = preview && { ...preview, description, moments: moments.length ? moments : undefined };
+    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false, [], null])));
+  const metadata = preview && { ...preview, description, fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
 
   const savingRef = useRef(false);
   const [savingReport, setSavingReport] = useState(false);
@@ -832,6 +836,7 @@ export function RecorderApp() {
           </> : <button onClick={async () => setPreview(await buildMetadata(savedFiles.map(f => f.path)))}>
             {t('editor.preview')}
           </button>)}
+          <ReportFields fields={profile?.reportFields} answers={answers} change={setAnswers} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />
           <div class="row" style="margin-top: 10px;">

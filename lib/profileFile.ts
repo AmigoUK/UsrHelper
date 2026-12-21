@@ -1,3 +1,4 @@
+import { fieldConfig } from './reportFields';
 import { MAX_TEMPLATE } from './reportTemplate';
 import { readStyle } from './annotations/style';
 import { parseDomainList } from './domainScope';
@@ -36,6 +37,7 @@ export function buildProfileFile(profile: ProjectProfile): ProfileFile {
     version: VERSION,
     profile: {
       name: profile.name,
+      ...fieldConfig(profile.reportFields),
       ...(profile.annotationStyle && { annotationStyle: readStyle(profile.annotationStyle) }),
       customerNo: profile.customerNo ?? '',
       emailTo: [...profile.emailTo],
@@ -103,6 +105,7 @@ export function parseProfileFile(raw: string): ParseResult {
     ok: true,
     profile: {
       name: name || 'Imported profile',
+      ...fieldConfig(source.reportFields),
       ...(annotationStyle && { annotationStyle }),
       customerNo: text(source.customerNo, 40).trim(),
       emailTo: recipients(source.emailTo),

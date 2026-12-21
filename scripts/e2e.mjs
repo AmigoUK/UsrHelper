@@ -926,6 +926,9 @@ await sw.evaluate(settings => chrome.storage.sync.set({ settings }), original);
 
 console.log('— Profile export & import —');
 await options.bringToFront();
+// The fixture just replaced two profiles with one in a different context.
+// Wait for the form to render that update before editing its first field.
+await options.waitForFunction(n => document.querySelectorAll('[role=tab]').length === n, original.profiles.length);
 await setField('Customer no. for this project', 'EXPORT-42');
 const beforeExport = idsOf(await completedDownloads());
 await options.locator('button:has-text("Export")').first().click();

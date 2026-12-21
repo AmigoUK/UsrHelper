@@ -1,3 +1,4 @@
+import { fieldLines } from './reportFields';
 import { momentLines } from './moments';
 import type { ReportMetadata } from './types';
 
@@ -58,6 +59,7 @@ export function buildReportBody(meta: ReportMetadata, t: Translate): string {
       `${t('meta.userAgent')}: ${meta.environment.userAgent}`,
     );
   }
+  lines.push(...fieldLines(meta.fields, t));
   meta.images?.forEach((item, i) => lines.push((i + 1) + '. ' + meta.files[i] + ' — ' + item.caption));
   if (meta.moments?.length) lines.push('', t('mark.list'), ...momentLines(meta, t('mark.missing')));
   if (meta.notes.length > 0) {

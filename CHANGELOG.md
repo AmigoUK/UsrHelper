@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.35.0] — 2026-12-21
+
+### Added
+- English and Polish Chrome Web Store release notes in the ZIP and a Settings link to read them locally.
+- **Optional report fields per project.** Enable severity, reproducibility or affected build in a project and save settings. Fill in the fields you need in screenshots and recording reports. Blank fields are omitted. Shared profiles include the field choices without the answers.
+
 ## [0.34.0] — 2026-12-21
 
 ### Fixed
@@ -395,7 +401,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...v0.32.0

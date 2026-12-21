@@ -1,10 +1,10 @@
 # UsrHelper roadmap after v0.30.0
 
-Research snapshot · 21 December 2026 · **Approved sequence** · [Baseline release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.30.0) · [Previous roadmap](ROADMAP-v0.24-v0.30.md)
+Research snapshot · 21 December 2026 · **Shipped through v0.35.0** · [Baseline release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.30.0) · [Previous roadmap](ROADMAP-v0.24-v0.30.md)
 
-**Start by protecting work already done.** In Chromium, a reload lost a description, a partial save produced an extra PNG on retry and a double-click during a delayed save created two reports for one recording. The first three releases address those cases. The five features follow in the approved order. No release dates or store submissions are scheduled.
+**Start by protecting work already done.** In Chromium, a reload lost a description, a partial save produced an extra PNG on retry and a double-click during a delayed save created two reports for one recording. The first three releases address those cases. All eight versions are released on GitHub. Store publication remains a separate step.
 
-## Proposed sequence
+## Release sequence
 
 | Version | What the user can do | Evidence | Effort |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Use the unpacked v0.30.0 Chrome ZIP, Playwright Chromium, an isolated profile fo
 
 **Scope and pass criteria.** Lock all report actions synchronously before collecting metadata, freeze the reviewed values and unlock on completion or failure. Reuse the retry rules from 0.30.2. Double-click, press Enter repeatedly and alternate Save with Save + Copy under delay. Each attempt produces at most one handoff, one JSON and one history row. A deliberate later revision remains possible.
 
-## Feature candidates
+## Released features
 
 ### 0.31.0 · Explicit local drafts
 

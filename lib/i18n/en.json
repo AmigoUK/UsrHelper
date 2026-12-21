@@ -1,4 +1,10 @@
 {
+  "image.origin": "Source",
+  "release.changes": "What’s new",
+  "field.title": "Optional report fields",
+  "field.severity": "Severity",
+  "field.frequency": "Reproducibility",
+  "field.build": "Affected build",
   "pair.add": "Add second image",
   "pair.swap": "Reverse order",
   "pair.edit": "Edit image",

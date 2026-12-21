@@ -1,3 +1,4 @@
+import { fieldLines } from './reportFields';
 import { momentLines } from './moments';
 import type { ReportMetadata } from './types';
 
@@ -18,6 +19,7 @@ export function buildMarkdownReport(meta: ReportMetadata, t: Translate): string 
   if (meta.description.trim()) parts.push(meta.description.trim());
   parts.push(table(meta, t));
 
+  parts.push(...fieldLines(meta.fields, t));
   meta.images?.forEach((item, i) => parts.push((i + 1) + '. ' + meta.files[i] + ' — ' + item.caption));
   if (meta.moments?.length) {
     parts.push('### ' + t('mark.list') + '\n' + momentLines(meta, t('mark.missing')).map(s => '- ' + s).join('\n'));
@@ -53,7 +55,7 @@ function table(meta: ReportMetadata, t: Translate): string {
     // is what a browser does with it anyway.
     [t('meta.pageUrl'), meta.pageUrl ? `<${meta.pageUrl.replaceAll('|', '%7C')}>` : ''],
     [t('meta.capturedAt'), meta.capturedAt],
-    ['Source', meta.source === 'import' ? t('image.source') : ''],
+    [t('image.origin'), meta.source === 'import' ? t('image.source') : ''],
     [
       t('meta.environment'),
       !env ? '' : [env.platform, env.architecture, env.browser].filter(Boolean).join(' · ') +

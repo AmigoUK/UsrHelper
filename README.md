@@ -17,7 +17,17 @@ A Chrome extension that makes software-deployment feedback effortless. Testers a
 
 One click, nothing to configure, no account to create. It works offline; if you want to build it yourself instead, see [Build from source](#build-from-source-development).
 
+## Release notes
+
+[English and Polish store changelog](public/CHANGELOG.txt) · [Full changelog](CHANGELOG.md)
+
 ## Features
+
+- Save a local screenshot draft for 24 hours or seven days. Editable drafts retain original pixels beneath masks.
+- Open or paste a PNG or JPEG. Add a second image, redact each separately and order them with captions.
+- Mark moments during recording and add labels afterwards. Reports identify the clip and offset.
+- Enable severity, reproducibility and affected build fields for individual projects.
+
 
 ### Screenshots
 - **Delayed screenshots** let you open a menu during a 3 or 5 second delay. Reopen the popup to cancel. Changing tabs or navigating cancels capture.

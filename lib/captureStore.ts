@@ -13,6 +13,7 @@ const DB_VERSION = 1;
 
 export interface CaptureRecord {
   draft?: {
+    fields?: import('./reportFields').Answers;
     pair?: { blob: Blob; layers: import('./annotations/model').Annotation[]; captions: string[]; reversed: boolean };
     layers: import('./annotations/model').Annotation[];
     description: string;
