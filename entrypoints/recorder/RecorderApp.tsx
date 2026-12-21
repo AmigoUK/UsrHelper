@@ -11,7 +11,8 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { buildBaseName, clipFilename, companionFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
 import { useT } from '@/lib/i18n';
-import { buildMailtoUrl, buildReportBody } from '@/lib/mailto';
+import { manualMail } from '@/lib/mailFallback';
+import { mailSummary, buildMailtoUrl, buildReportBody } from '@/lib/mailto';
 import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
@@ -674,13 +675,15 @@ export function RecorderApp() {
       if (handoff === 'email') {
         const recipient = await checkedRecipient(profile, reported.files);
         if (!recipient) return;
-        const url = buildMailtoUrl({
+        const message = {
           to: recipient.emailTo,
           cc: recipient.emailCc,
           subject: `${recipient.subjectPrefix} ${t('mailto.subject.screencast')}`.trim(),
           body: buildReportBody(reported, t),
-          truncationNote: t('mailto.truncated'),
-        });
+          ...mailSummary(reported, t),
+        };
+        const url = buildMailtoUrl(message);
+        if (!url) return manualMail(message);
         window.open(url, '_self');
       } else if (handoff === 'clipboard') {
         const markdown = buildMarkdownReport(reported, t);

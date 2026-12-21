@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMailtoUrl, buildReportBody, MAILTO_MAX_LENGTH } from '../lib/mailto';
+import { mailSummary, buildMailtoUrl, buildReportBody, MAILTO_MAX_LENGTH } from '../lib/mailto';
 import type { ReportMetadata } from '../lib/types';
 
 describe('buildMailtoUrl', () => {
@@ -114,4 +114,21 @@ describe('buildReportBody', () => {
     expect(body).toContain('Attach: UsrHelper/a.png, UsrHelper/a.json');
     expect(body).toContain('TypeError: x is undefined');
   });
+});
+
+it.each([{ files: ['part-01.webm','part-02.webm','a.json'] }, { files: ['a (2).zip'] }, { files: ['one.png','two.png','a.json'] }])(
+  'keeps essential details for %#', ({ files }) => {
+    const body = 'Łódź 😀'.repeat(600);
+    const summary = mailSummary({ files, description: body, fields: { build: 'QA-187' } },
+      (k, values) => String(values?.files ?? k));
+    const url = buildMailtoUrl({ to: [], cc: ['qa@example.invalid'], subject: 'QA', body, ...summary });
+    expect(url.length).toBeLessThanOrEqual(MAILTO_MAX_LENGTH);
+    const text = new URL(url).searchParams.get('body')!;
+    expect(text).toContain('QA-187');
+    expect(text).not.toContain('�');
+    for (const file of files) expect(text).toContain(file);
+    if (files[0].endsWith('.zip')) expect(text).toContain('mailto.zipNote');
+  });
+it('requires manual composition for oversized headers', () => {
+  expect(buildMailtoUrl({ to: [], cc: [], subject: 'x'.repeat(7000), body: 'message' })).toBe('');
 });

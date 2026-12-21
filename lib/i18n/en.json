@@ -1,4 +1,6 @@
 {
+  "mailto.manual": "This message exceeds the email link limit. Copy the details below and attach the listed files manually.",
+  "mailto.zipNote": "Shortened message. The full report is in report.json inside the ZIP.",
   "reader.schema": "This report uses an unsupported format version. Check for an UsrHelper update.",
   "draft.localAnswers": "Check the current customer and fields. Disabled answers stay in the local draft and are excluded from exports.",
   "archive.prepare": "Prepare ZIP",

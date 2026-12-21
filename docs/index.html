@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.40.2 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.40.3 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -266,6 +266,7 @@
 <p><strong>Email again</strong> uses the report’s project. If the project is missing, choose a project explicitly. For older reports or changes to To or CC, check the recipients and click <strong>Open draft</strong>. You still send the message yourself.</p>
 <p><strong>Sharing profiles.</strong> <strong>Export</strong> saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose <strong>Import profile…</strong>, check the recipients, number and domains, then click <strong>Add this profile</strong> and <strong>Save settings</strong>. Import leaves the default unchanged.</p>
 <h2 id="7-what-a-report-contains">7. What a report contains</h2>
+<p>Long email drafts keep the build, customer number when included and the final attachment names. A ZIP reminder points to report.json inside the archive. If essential details exceed the link limit, copy the message manually.</p>
 <p>The reader checks the report format separately from the extension version. An unsupported format now has its own warning. Older readers may still need updating.</p>
 <p>In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.</p>
 <p>Email again uses a history summary. Choose Open report JSON to read the companion file up to 2 MiB, including fields, captions, notes and recording markers. Copy as Markdown keeps the text inside a code block.</p>
@@ -307,7 +308,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.40.2 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.40.3 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -522,6 +523,7 @@
 <p><strong>Wyślij ponownie</strong> korzysta z profilu przypisanego do raportu. Gdy brakuje projektu, wybierz go z listy. Przy starszych raportach lub po zmianie adresatów sprawdź pola Do i CC, a następnie kliknij <strong>Otwórz szkic</strong>. Wiadomość wysyłasz samodzielnie.</p>
 <p><strong>Udostępnianie profili.</strong> Przycisk <strong>Eksportuj</strong> zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu <strong>Importuj profil…</strong> sprawdź adresatów, numer i domeny. Kliknij <strong>Dodaj ten profil</strong>, a następnie <strong>Zapisz ustawienia</strong>. Import pozostawia profil domyślny bez zmian.</p>
 <h2 id="7-co-zawiera-raport">7. Co zawiera raport</h2>
+<p>Długie wiadomości zachowują wersję aplikacji, dołączony numer klienta i końcowe nazwy załączników. Dla ZIP wskazują report.json wewnątrz archiwum. Gdy dane przekraczają limit odnośnika, skopiuj wiadomość ręcznie.</p>
 <p>Czytnik sprawdza format raportu niezależnie od numeru wersji rozszerzenia. Nieobsługiwany format ma własny komunikat. Starszy czytnik może wymagać aktualizacji.</p>
 <p>W podglądzie eksportu sprawdź raport i wykluczenia, a następnie wybierz Przygotuj ZIP. Przed zapisem sprawdź nazwy, rozmiar i JSON. Rozpakuj obrazy PNG, report.json oraz report.md lokalnie. Użyj osobnych plików dla nagrań lub gdy obrazy przekraczają łącznie 32 MiB albo JSON przekracza 2 MiB.</p>
 <p>Ponowny e-mail korzysta ze skrótu w historii. Wybierz Otwórz raport JSON, aby odczytać plik do 2 MiB wraz z polami, podpisami, notatkami i znacznikami nagrania. Kopiuj jako Markdown umieszcza tekst w bloku kodu.</p>

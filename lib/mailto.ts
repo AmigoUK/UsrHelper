@@ -11,9 +11,11 @@ export interface MailtoInput {
   subject: string;
   body: string;
   truncationNote?: string;
+  essentials?: string;
+  excerpt?: string;
 }
 
-export function buildMailtoUrl({ to, cc, subject, body, truncationNote }: MailtoInput): string {
+export function buildMailtoUrl({ to, cc, subject, body, truncationNote, essentials, excerpt }: MailtoInput): string {
   const params = new URLSearchParams();
   if (cc.length > 0) params.set('cc', cc.join(','));
   params.set('subject', subject);
@@ -25,19 +27,38 @@ export function buildMailtoUrl({ to, cc, subject, body, truncationNote }: Mailto
     return `mailto:${to.join(',')}?${p.toString().replaceAll('+', '%20')}`;
   };
 
-  let url = encodeUrl(body);
-  if (url.length > MAILTO_MAX_LENGTH) {
-    const note = truncationNote ? `\n\n${truncationNote}` : '';
-    let keep = body.length;
-    while (keep > 0 && url.length > MAILTO_MAX_LENGTH) {
-      keep = Math.floor(keep * 0.8);
-      url = encodeUrl(body.slice(0, keep) + note);
-    }
+  const full = encodeUrl(body);
+  if (full.length <= MAILTO_MAX_LENGTH) return full;
+  const footer = [truncationNote, essentials].filter(Boolean).join('\n\n');
+  if (encodeUrl(footer).length > MAILTO_MAX_LENGTH) return '';
+  // Search a bounded prefix by code point so we never split an emoji.
+  const chars = Array.from((excerpt ?? body).slice(0, MAILTO_MAX_LENGTH + 2));
+  let low = 0;
+  let high = Math.min(chars.length, MAILTO_MAX_LENGTH);
+  let best = encodeUrl(footer);
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const candidate = encodeUrl(chars.slice(0, mid).join('') + '\n\n' + footer);
+    if (candidate.length <= MAILTO_MAX_LENGTH) {
+      best = candidate;
+      low = mid;
+    } else high = mid - 1;
   }
-  return url;
+  return best;
 }
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
+
+export function mailSummary(meta: Pick<ReportMetadata, 'files' | 'fields' | 'description' | 'reporter'>, t: Translate) {
+  const archive = meta.files.some(f => f.toLowerCase().endsWith('.zip'));
+  const customer = meta.reporter?.customerNo;
+  return {
+    truncationNote: t(archive ? 'mailto.zipNote' : 'mailto.truncated'),
+    excerpt: meta.description,
+    essentials: [customer && '#' + customer, ...fieldLines({ build: meta.fields?.build }, t),
+      t('mailto.attachReminder', { files: meta.files.join(', ') })].filter(Boolean).join('\n'),
+  };
+}
 
 /** Builds the plain-text email body from report metadata. */
 export function buildReportBody(meta: ReportMetadata, t: Translate): string {

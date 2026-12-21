@@ -2,8 +2,9 @@ import { checkedRecipient } from '@/lib/recipient';
 import { Attachments } from '@/components/Attachments';
 import { recipientFingerprint } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
-import { useT } from '@/lib/i18n';
-import { buildMailtoUrl } from '@/lib/mailto';
+import { translate, useT } from '@/lib/i18n';
+import { manualMail } from '@/lib/mailFallback';
+import { mailSummary, buildMailtoUrl } from '@/lib/mailto';
 import { loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
 
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
@@ -17,12 +18,15 @@ async function compose(entry: HistoryEntry, original: ProjectProfile): Promise<v
   const subject = `${profile.subjectPrefix} ${entry.kind === 'screenshot' ? 'Screenshot' : 'Screencast'} — ${
     entry.pageTitle || new Date(entry.createdAt).toLocaleString()
   }`.trim();
-  const url = buildMailtoUrl({
+  const message = {
     to: profile.emailTo,
     cc: profile.emailCc,
     subject,
     body: lines,
-  });
+    ...mailSummary(entry, translate),
+  };
+  const url = buildMailtoUrl(message);
+  if (!url) return manualMail(message);
   await chrome.tabs.create({ url });
 }
 

@@ -23,7 +23,8 @@ import { buildBaseName, buildDownloadPath, companionFilename, screenshotFilename
 import { AppVersion } from '@/components/AppVersion';
 import { FeedbackFooter } from '@/components/FeedbackFooter';
 import { useT } from '@/lib/i18n';
-import { buildMailtoUrl, buildReportBody } from '@/lib/mailto';
+import { manualMail } from '@/lib/mailFallback';
+import { mailSummary, buildMailtoUrl, buildReportBody } from '@/lib/mailto';
 import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyPng, copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
@@ -972,13 +973,15 @@ export function EditorApp() {
       if (handoff === 'email') {
         const recipient = await checkedRecipient(profile, reported.files);
         if (!recipient) return;
-        const url = buildMailtoUrl({
+        const message = {
           to: recipient.emailTo,
           cc: recipient.emailCc,
           subject: `${recipient.subjectPrefix} ${t('mailto.subject.screenshot')} ${meta.pageTitle ? '— ' + meta.pageTitle : ''}`.trim(),
           body: buildReportBody(reported, t),
-          truncationNote: t('mailto.truncated'),
-        });
+          ...mailSummary(reported, t),
+        };
+        const url = buildMailtoUrl(message);
+        if (!url) return manualMail(message);
         window.open(url, '_self');
       } else if (handoff === 'clipboard') {
         const markdown = buildMarkdownReport(reported, t);
