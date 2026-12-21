@@ -16,7 +16,7 @@ export function Drafts() {
           {t('draft.resume')}
         </button>
         <button onClick={async () => {
-          if (confirm(t('draft.remove'))) setItems(await listDrafts(item.id));
+          if (confirm(t('draft.remove'))) setItems(await listDrafts(item));
         }}>{t('draft.delete')}</button>
       </div>}
     </div>)}

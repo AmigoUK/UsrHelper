@@ -13,6 +13,7 @@ const DB_VERSION = 1;
 
 export interface CaptureRecord {
   draft?: {
+    revision?: string;
     fields?: import('./reportFields').Answers;
     pair?: { blob: Blob; layers: import('./annotations/model').Annotation[]; captions: string[]; reversed: boolean };
     layers: import('./annotations/model').Annotation[];
@@ -47,6 +48,43 @@ function openDb(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+}
+
+export class DraftConflict extends Error {}
+
+// The check and the mutation share a transaction across editor tabs.
+// A missing revision on an existing legacy draft differs from a missing row.
+export async function changeDraft(previous: CaptureRecord, next?: CaptureRecord) {
+  const id = next?.id ?? previous.id;
+  const create = id !== previous.id;
+  const db = await openDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      const request = store.get(id);
+      let conflict = false;
+      tx.oncomplete = () => conflict ? reject(new DraftConflict()) : resolve();
+      tx.onabort = () => reject(tx.error);
+      request.onsuccess = () => {
+        const current = request.result as CaptureRecord | undefined;
+        if (create ? !!current : (!current?.draft || current.draft.until <= Date.now() ||
+          current.draft.revision !== previous.draft?.revision)) {
+          conflict = true;
+          return;
+        }
+        if (next) store.put(next);
+        else store.delete(id);
+      };
+    });
+  } finally { db.close(); }
+}
+
+export async function releaseEditor(record: CaptureRecord, tabId?: number) {
+  if ((await activeEditors(tabId)).has(record.id)) return false;
+  if (record.draft) await changeDraft(record);
+  else if (!record.id.startsWith('draft-')) await deleteCapture(record.id);
+  return true;
 }
 
 export async function putCapture(record: CaptureRecord): Promise<void> {
@@ -125,9 +163,9 @@ export async function cleanupCaptures(days: unknown): Promise<void> {
 }
 
 
-export interface DraftSummary { id: string; until: number; bytes: number; open: boolean }
+export interface DraftSummary { revision?: string; id: string; until: number; bytes: number; open: boolean }
 
-export async function listDrafts(remove?: string) {
+export async function listDrafts(remove?: DraftSummary) {
   const active = await activeEditors();
   const db = await openDb();
   const drafts: DraftSummary[] = [];
@@ -143,8 +181,8 @@ export async function listDrafts(remove?: string) {
         const { id, draft, blob } = cursor.value as CaptureRecord;
         const open = active.has(id);
         if (draft) {
-          if (!open && (id === remove || draft.until <= Date.now())) cursor.delete();
-          else drafts.push({ id, until: draft.until, bytes: blob.size + (draft.pair?.blob.size ?? 0), open });
+          if (!open && ((id === remove?.id && draft.revision === remove.revision) || draft.until <= Date.now())) cursor.delete();
+          else drafts.push({ id, revision: draft.revision, until: draft.until, bytes: blob.size + (draft.pair?.blob.size ?? 0), open });
         }
         cursor.continue();
       };

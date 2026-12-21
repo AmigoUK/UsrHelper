@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.35.2] — 2026-12-21
+
+### Fixed
+- **Protect concurrent draft edits.** If another tab changed your draft, load the latest version, keep editing or save a separate draft. A stale tab cannot replace or remove the newer saved revision.
+
 ## [0.35.1] — 2026-12-21
 
 ### Fixed
@@ -406,7 +411,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.2...HEAD
+[0.35.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.1...v0.35.2
 [0.35.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...v0.34.0

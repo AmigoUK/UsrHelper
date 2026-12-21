@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.35.2 · Keep both edits when two tabs save one draft
 - v0.35.3 · Copy or email a saved screenshot without downloading it again
 - v0.36.0 · Recognize and manage local drafts
 - v0.37.0 · Zoom and pan while placing precise annotations and masks
@@ -26,6 +25,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Protect concurrent draft edits** in v0.35.2.
 - **Verify recipients before opening email** in v0.35.1.
 - **Optional report fields per project** in v0.35.0.
 - **Pair before and after screenshots** in v0.34.0.

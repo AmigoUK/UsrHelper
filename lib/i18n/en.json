@@ -1,4 +1,8 @@
 {
+  "draft.conflict": "Another tab changed or removed this draft, or it expired. Reloading discards your changes.",
+  "draft.reload": "Load latest version",
+  "draft.keep": "Keep editing",
+  "draft.copy": "Save as separate draft",
   "recipient.review": "Project details changed. Open email for these files and recipients?",
   "recipient.failed": "Cannot verify recipients. Check project settings. Saved files are unchanged.",
   "recipient.switch": "Switch project and clear project answers? Check the customer number and review the report before saving.",

@@ -1,4 +1,8 @@
 {
+  "draft.conflict": "Szkic zmieniono, usunięto lub upłynął termin ważności. Wczytanie odrzuci Twoje zmiany.",
+  "draft.reload": "Wczytaj najnowszą wersję",
+  "draft.keep": "Kontynuuj edycję",
+  "draft.copy": "Zapisz jako osobny szkic",
   "recipient.review": "Dane projektu uległy zmianie. Otworzyć wiadomość z tymi plikami i odbiorcami?",
   "recipient.failed": "Nie można potwierdzić odbiorców. Sprawdź ustawienia projektu. Zapisane pliki pozostały bez zmian.",
   "recipient.switch": "Zmienić projekt i wyczyścić odpowiedzi? Sprawdź numer klienta i treść raportu przed zapisem.",

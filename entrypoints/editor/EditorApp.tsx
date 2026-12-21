@@ -17,7 +17,7 @@ import { drawRedactions, notePlacement, renderScene, stampTimestamp, textLayout 
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
-import { getCapture, putCapture, releaseCapture } from '@/lib/captureStore';
+import { getCapture, changeDraft, DraftConflict, releaseEditor, releaseCapture } from '@/lib/captureStore';
 import { buildBaseName, buildDownloadPath, companionFilename, screenshotFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
 import { FeedbackFooter } from '@/components/FeedbackFooter';
@@ -115,6 +115,7 @@ export function EditorApp() {
   const [savedPng, setSavedPng] = useState<Blob | null>(null);
   const [imageStatus, setImageStatus] = useState('');
   const [retention, setRetention] = useState(1);
+  const [conflict, setConflict] = useState(false);
   const [draftStatus, setDraftStatus] = useState('');
   const [choose, setChoose] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -807,27 +808,29 @@ export function EditorApp() {
     return { base, ...image, second: extra?.blob, meta };
   }
 
-  async function saveDraft() {
+  async function saveDraft(copy = false) {
     if (!record || !profile || busy) return;
     setBusy(true);
     try {
       const until = Date.now() + retention * 86400000;
-      const id = record.draft ? record.id : 'draft-' + newId();
+      const id = record.draft && !copy ? record.id : 'draft-' + newId();
       const blob = await sheetBlob(first());
       const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
-        fields: reportAnswers(profile.reportFields, answers),
+        revision: newId(), fields: reportAnswers(profile.reportFields, answers),
         until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
       } };
-      await putCapture(next);
+      await changeDraft(record, next);
+      setConflict(false);
       setRecord(next);
       guard.saved.current = revision();
       window.history.replaceState(null, '', '?id=' + id);
       setDraftStatus(t('draft.saved') + ' ' + new Date(until).toLocaleString() + ' · ' + (blob.size + (pair?.blob.size ?? 0)).toLocaleString() + ' B');
-      if (id !== record.id) await releaseCapture(record.id).catch(console.error);
-    } catch {
-      setDraftStatus(t('draft.failed'));
+      if (!record.id.startsWith('draft-')) await releaseCapture(record.id).catch(console.error);
+    } catch (error) {
+      if (error instanceof DraftConflict) setConflict(true);
+      setDraftStatus(error instanceof DraftConflict ? '' : t('draft.failed'));
     } finally { setBusy(false); }
   }
 
@@ -838,12 +841,13 @@ export function EditorApp() {
     try {
       const tab = await chrome.tabs.getCurrent();
       if (tab?.id === undefined) throw new Error('Editor tab unavailable');
-      await releaseCapture(record.id, tab.id);
+      await releaseEditor(record, tab.id);
       guard.saved.current = revision();
       await chrome.tabs.remove(tab.id);
     } catch (error) {
       console.error(error);
-      setDiscardError(true);
+      if (error instanceof DraftConflict) setConflict(true);
+      else setDiscardError(true);
       setBusy(false);
     }
   }
@@ -900,7 +904,14 @@ export function EditorApp() {
         pageTitle: meta.pageTitle,
       });
       guard.saved.current = revision();
-      await releaseCapture(record.id, (await chrome.tabs.getCurrent())?.id);
+      try {
+        if (await releaseEditor(record, (await chrome.tabs.getCurrent())?.id) && record.draft) {
+          setRecord({ ...record, draft: undefined });
+        }
+      } catch (error) {
+        if (error instanceof DraftConflict) setConflict(true);
+        else setDraftStatus(t('draft.failed'));
+      }
       stage = 'export.share';
       const reported = { ...meta, files: files.map((f) => f.path) };
       if (handoff === 'email') {
@@ -1137,6 +1148,12 @@ export function EditorApp() {
         </label>
         <button disabled={sidebarDisabled} onClick={() => save('preview')}>{t('editor.preview')}</button>
         {previewError && <div role="alert">{t('editor.previewError')}</div>}
+        {conflict && <div role="alert" class="card">
+          <p>{t('draft.conflict')}</p>
+          <button disabled={busy} onClick={() => location.reload()}>{t('draft.reload')}</button>
+          <button disabled={busy} onClick={() => setConflict(false)}>{t('draft.keep')}</button>
+          <button disabled={sidebarDisabled} onClick={() => saveDraft(true)}>{t('draft.copy')}</button>
+        </div>}
         {!preview && actions}
         <details>
           <summary>{t('draft.title')}</summary>
@@ -1146,7 +1163,7 @@ export function EditorApp() {
               <option value="1">24 h</option><option value="7">{t('draft.week')}</option>
             </select>
           </label>
-          <button disabled={sidebarDisabled} onClick={saveDraft}>{t('draft.save')}</button>
+          <button disabled={sidebarDisabled} onClick={() => saveDraft()}>{t('draft.save')}</button>
           <div role="status">{draftStatus}</div>
         </details>
 
