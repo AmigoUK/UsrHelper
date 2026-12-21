@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.20.0] — 2026-12-21
+
+### Added
+- **Clips without a report** in the popup lists completed clips from up to 20 recording sessions closed before saving a report. Expand a session to locate a file or see when Chrome can no longer find it. Removing a session keeps the files and report history intact.
+- The local index survives browser restarts, hides open recorders and clears each session when its report is saved. It stores no media and cannot restore an unfinished clip.
+
 ## [0.19.0] — 2026-12-21
 
 ### Added
@@ -290,7 +296,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.16.0...v0.17.0
