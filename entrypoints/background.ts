@@ -13,13 +13,13 @@ const SCROLL_SETTLE_MS = 350;
 export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === 'capture') {
-      handleCapture(message.mode as CaptureMode)
+      handleCapture(message.mode as CaptureMode, message.profileId)
         .then(sendResponse)
         .catch((error) => sendResponse({ error: String(error) }));
       return true;
     }
     if (message?.type === 'region:done' && sender.tab?.id) {
-      handleRegionDone(sender.tab.id, message.rect as RegionRect | null, message.dpr as number)
+      handleRegionDone(sender.tab.id, message.rect as RegionRect | null, message.dpr as number, message.profileId)
         .catch(console.error);
       sendResponse({ ok: true });
       return;
@@ -307,7 +307,7 @@ async function collectContext(tabId: number): Promise<PageContext> {
   }
 }
 
-async function handleCapture(mode: CaptureMode) {
+async function handleCapture(mode: CaptureMode, profileId?: string) {
   const tab = await getActiveTab();
   if (!tab?.id || isRestrictedUrl(tab.url)) return { error: 'restricted' };
   const tabId = tab.id;
@@ -317,16 +317,16 @@ async function handleCapture(mode: CaptureMode) {
   if (mode === 'region') {
     // The content script replies later with a region:done message so the
     // selection can take arbitrarily long without holding a response open.
-    await sendToTab(tabId, { type: 'region:select' });
+    await sendToTab(tabId, { type: 'region:select', profileId });
     return { pending: true };
   }
 
   const blob = mode === 'visible' ? await captureVisible(tab.windowId) : await captureFullPage(tabId, tab.windowId);
-  await openEditor(tab, tabId, blob, mode);
+  await openEditor(tab, tabId, blob, mode, profileId);
   return { ok: true };
 }
 
-async function handleRegionDone(tabId: number, rect: RegionRect | null, dpr: number) {
+async function handleRegionDone(tabId: number, rect: RegionRect | null, dpr: number, profileId?: string) {
   if (!rect || rect.width < 3 || rect.height < 3) return; // cancelled or accidental click
   const tab = await chrome.tabs.get(tabId);
   await sleep(150); // let the selection overlay disappear before capturing
@@ -337,7 +337,7 @@ async function handleRegionDone(tabId: number, rect: RegionRect | null, dpr: num
     width: rect.width * dpr,
     height: rect.height * dpr,
   });
-  await openEditor(tab, tabId, cropped, 'region', { x: rect.x, y: rect.y }, dpr);
+  await openEditor(tab, tabId, cropped, 'region', profileId, { x: rect.x, y: rect.y }, dpr);
 }
 
 async function captureVisible(windowId: number): Promise<Blob> {
@@ -404,6 +404,7 @@ async function openEditor(
   tabId: number,
   blob: Blob,
   mode: CaptureMode,
+  profileId?: string,
   regionOrigin?: { x: number; y: number },
   dpr?: number,
 ): Promise<void> {
@@ -419,6 +420,7 @@ async function openEditor(
   }
   const id = crypto.randomUUID();
   await putCapture({
+    profileId,
     id,
     blob,
     pageUrl: tab.url ?? '',

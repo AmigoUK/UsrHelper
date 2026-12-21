@@ -101,6 +101,7 @@ export interface ReportMetadata {
 }
 
 export interface HistoryEntry {
+  profileId?: string;
   id: string;
   kind: ReportKind;
   createdAt: string; // ISO timestamp

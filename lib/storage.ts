@@ -51,10 +51,6 @@ export async function saveSettings(settings: Settings): Promise<void> {
   await chrome.storage.sync.set({ [SETTINGS_KEY]: settings });
 }
 
-export async function getActiveProfile(): Promise<ProjectProfile> {
-  const settings = await loadSettings();
-  return settings.profiles.find((p) => p.id === settings.activeProfileId) ?? settings.profiles[0];
-}
 
 export async function loadHistory(): Promise<HistoryEntry[]> {
   const stored = await chrome.storage.local.get(HISTORY_KEY);

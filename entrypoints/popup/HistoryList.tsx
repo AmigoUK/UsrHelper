@@ -1,12 +1,13 @@
+import { resolveProfile } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { buildMailtoUrl } from '@/lib/mailto';
-import { loadHistory, getActiveProfile } from '@/lib/storage';
+import { loadHistory, loadSettings } from '@/lib/storage';
 import { showFile } from '@/lib/save';
 import type { HistoryEntry } from '@/lib/types';
 
 async function reEmail(entry: HistoryEntry): Promise<void> {
-  const profile = await getActiveProfile();
+  const profile = resolveProfile(await loadSettings(), entry.profileId);
   const lines = [entry.description, '', entry.pageUrl, '', `Attach: ${entry.files.join(', ')}`]
     .filter((l, i) => l !== '' || i === 1 || i === 3)
     .join('\n');

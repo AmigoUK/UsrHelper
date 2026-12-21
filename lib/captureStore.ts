@@ -11,6 +11,7 @@ const STORE = 'captures';
 const DB_VERSION = 1;
 
 export interface CaptureRecord {
+  profileId?: string;
   id: string;
   blob: Blob;
   pageUrl: string;

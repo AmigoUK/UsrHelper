@@ -1,3 +1,4 @@
+import { resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
@@ -16,7 +17,7 @@ import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import { filterReportContext } from '@/lib/reportContext';
 import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
-import { addHistoryEntry, getActiveProfile, loadSettings, newId } from '@/lib/storage';
+import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#2563eb', '#a855f7', '#0f172a', '#ffffff'];
@@ -104,7 +105,7 @@ export function EditorApp() {
       setRecord(rec);
       const s = await loadSettings();
       setSettings(s);
-      const p = await getActiveProfile();
+      const p = resolveProfile(s, rec.profileId);
       setProfile(p);
       if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
 
@@ -483,7 +484,7 @@ export function EditorApp() {
     const context = filterReportContext(settings, record!);
     return {
       kind: 'screenshot',
-      reporter: settings?.reporter,
+      reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: record!.capturedAt,
       pageUrl: record!.pageUrl,
@@ -515,6 +516,7 @@ export function EditorApp() {
       const files = [image, json];
       setSavedFiles(files);
       await addHistoryEntry({
+        profileId: profile.id,
         id: newId(),
         kind: 'screenshot',
         createdAt: new Date().toISOString(),

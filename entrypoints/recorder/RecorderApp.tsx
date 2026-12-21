@@ -1,3 +1,4 @@
+import { resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { buildBaseName, clipFilename, companionFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
@@ -24,7 +25,7 @@ import {
   type RecordingState,
 } from '@/lib/recordingState';
 import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
-import { addHistoryEntry, getActiveProfile, loadSettings, newId } from '@/lib/storage';
+import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
 type Phase = 'setup' | 'countdown' | 'recording' | 'saving' | 'done' | 'error';
@@ -197,8 +198,7 @@ export function RecorderApp() {
     void loadSettings().then((s) => {
       setSettings(s);
       setCameraOn(s.showCameraBubble);
-    });
-    void getActiveProfile().then((p) => {
+      const p = resolveProfile(s, new URLSearchParams(location.search).get('profile'));
       setProfile(p);
       if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
     });
@@ -483,7 +483,7 @@ export function RecorderApp() {
   async function buildMetadata(files: string[]): Promise<ReportMetadata> {
     return {
       kind: 'screencast',
-      reporter: settings?.reporter,
+      reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: startedAtRef.current,
       pageUrl: '',
@@ -507,6 +507,7 @@ export function RecorderApp() {
       const json = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
       const allFiles = [...savedFiles, json];
       await addHistoryEntry({
+        profileId: profile.id,
         id: newId(),
         kind: 'screencast',
         createdAt: new Date().toISOString(),

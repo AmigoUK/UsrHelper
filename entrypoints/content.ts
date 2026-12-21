@@ -88,7 +88,7 @@ export default defineContentScript({
           break;
         }
         case 'region:select': {
-          startRegionSelection();
+          startRegionSelection(message.profileId);
           sendResponse({ ok: true });
           break;
         }
@@ -146,7 +146,7 @@ function hideStickyElements(store: { el: HTMLElement; visibility: string }[]): v
   }
 }
 
-function startRegionSelection(): void {
+function startRegionSelection(profileId?: string): void {
   const overlay = document.createElement('div');
   overlay.style.cssText =
     'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(0,0,0,0.25);';
@@ -169,6 +169,7 @@ function startRegionSelection(): void {
     cleanup();
     void chrome.runtime.sendMessage({
       type: 'region:done',
+      profileId,
       rect: selection,
       dpr: window.devicePixelRatio,
     });

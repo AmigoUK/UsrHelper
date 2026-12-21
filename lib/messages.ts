@@ -25,7 +25,7 @@ export interface OverlayOptions {
 
 /** popup/editor/recorder → background */
 export type BackgroundMessage =
-  | { type: 'capture'; mode: CaptureMode }
+  | { type: 'capture'; mode: CaptureMode; profileId?: string }
   | { type: 'recording:setOverlays'; enabled: boolean; options?: OverlayOptions }
   | { type: 'recording:queryOverlay' }
   | { type: 'recording:begin'; surface: CaptureSurface; camera: boolean }
@@ -38,7 +38,7 @@ export type BackgroundMessage =
 
 /** background → content script */
 export type ContentMessage =
-  | { type: 'region:select' }
+  | { type: 'region:select'; profileId?: string }
   | { type: 'page:info' }
   | { type: 'page:scrollTo'; y: number }
   | { type: 'page:prepare' }
