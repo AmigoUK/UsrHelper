@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, four Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0.
+This runs TypeScript, Vitest, npm audit, ZIP creation, five Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer.
 
 ```bash
 npm run compile
@@ -59,6 +59,7 @@ xvfb-run -a node scripts/e2e.mjs
 xvfb-run -a node scripts/e2e-tabcapture.mjs
 xvfb-run -a node scripts/e2e-annotations.mjs
 xvfb-run -a node scripts/e2e-sharing.mjs
+xvfb-run -a node scripts/e2e-guides.mjs
 npm run test:resilience
 ```
 
@@ -66,12 +67,18 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.17.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.18.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Alignment pilot
+
+The automated guide suite uses five synthetic screenshots with three markers each. It compares the snapped canvas to an exact manual placement, checks free movement beyond the threshold and under Shift, and compares the exported PNG with the expected image. It also exercises undo, redo and privacy tools.
+
+For a usability test, have each tester align numbered markers on five layouts (a row, a column, a grid, a table with uneven rows and a cropped view). Repeat each with guides off and on. Alternate the starting mode between testers. Include one deliberate near miss in each layout. Record completion time, unintended snaps, corrections and whether the tester used Shift. Compare the paired times and error counts before changing defaults or adding multi-select.
 
 ## Guided reports
 

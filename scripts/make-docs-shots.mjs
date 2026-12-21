@@ -188,6 +188,17 @@ await drag(at(0.71, 0.448), at(0.655, 0.399));
 await tool('Step marker');
 await editor.mouse.click(at(0.125, 0.273).x, at(0.125, 0.273).y);
 await editor.mouse.click(at(0.125, 0.377).x, at(0.125, 0.377).y);
+// Show the overlay during a drag, before the guides disappear on release.
+await tool('Select');
+const guides = editor.getByLabel('Snap to alignment guides');
+await guides.check();
+const marker = at(0.125, 0.377);
+await editor.mouse.move(marker.x, marker.y);
+await editor.mouse.down();
+await editor.mouse.move(marker.x + 3, marker.y + 2);
+await shot(editor, 'alignment-guides.png');
+await editor.mouse.up();
+await guides.uncheck();
 await tool('Text');
 await editor.mouse.click(at(0.655, 0.46).x, at(0.655, 0.46).y);
 await editor.waitForSelector('.editor-text-input');

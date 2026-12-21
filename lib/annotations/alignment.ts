@@ -1,0 +1,42 @@
+import type { Point } from './model';
+
+export interface Bounds extends Point {
+  w: number;
+  h: number;
+}
+
+interface Match {
+  offset: number;
+  guide: number;
+}
+
+/** Compare centers with centers and parallel edges with edges. Prefer the
+ * closest match on each axis, keeping center matches on equal distances. */
+function nearest(start: number, span: number, targets: Bounds[], axis: 'x' | 'y', limit: number) {
+  let best: Match | undefined;
+  function consider(from: number, guide: number) {
+    const offset = guide - from;
+    if (Math.abs(offset) <= limit && (!best || Math.abs(offset) < Math.abs(best.offset))) {
+      best = { offset, guide };
+    }
+  }
+  const size = axis === 'x' ? 'w' : 'h';
+  for (const target of targets) consider(start + span / 2, target[axis] + target[size] / 2);
+  for (const target of targets) {
+    for (const edge of [target[axis], target[axis] + target[size]]) {
+      consider(start, edge);
+      consider(start + span, edge);
+    }
+  }
+  return best;
+}
+
+/** Always measure from the unsnapped position. Five CSS pixels should feel
+ * the same on a full-page capture and a small region. */
+export function alignBounds(box: Bounds, targets: Bounds[], scale: number) {
+  const limit = 5 * scale;
+  return {
+    x: nearest(box.x, box.w, targets, 'x', limit),
+    y: nearest(box.y, box.h, targets, 'y', limit),
+  };
+}

@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.17.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.18.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -101,6 +101,16 @@ Narzędzia (pasek po prawej):
 | **Zasłoń** | Przeciągnij czarny prostokąt po poufnych danych. Zostaw mały margines. Prostokąt zasłania wszystkie warstwy obrazu w PNG i miniaturze historii. |
 | **Anonimizuj (mozaika)** | Zamień fragment na mozaikę. Niektóre szczegóły mogą pozostać rozpoznawalne. |
 | **Kadruj** | Przeciągnij prostokąt i kliknij „Zastosuj kadr". |
+
+### Wyrównywanie adnotacji
+
+Wybierz **Zaznacz** i włącz **Przyciągaj do prowadnic**. Przesuń znacznik, tekst lub kształt w pobliże innej adnotacji albo krawędzi obrazu. Różowe linie wskazują wyrównane krawędzie i środki. Przytrzymaj **Shift**, aby przesuwać swobodnie. Żeby zachować tę pozycję, puść przycisk myszy przed zwolnieniem klawisza Shift.
+
+![Wyrównywanie znaczników kroków podczas przeciągania](images/alignment-guides.png)
+
+Na każdym nowym zrzucie przyciąganie jest domyślnie wyłączone. Prowadnice nie trafiają do PNG. Czarne zasłony i mozaikę zawsze przesuwasz swobodnie.
+
+### Wygląd i udostępnianie
 
 Wybierz **Tekst** lub **Znacznik kroku**, aby ustawić rozmiar tekstu lub średnicę kółka w pikselach obrazu. Oba narzędzia korzystają ze wspólnego kroju pisma i opcjonalnego kontrastowego obrysu. Dla prostokąta, elipsy i strzałki możesz wybrać linię ciągłą, kreskowaną lub kropkowaną. Zmiany dotyczą kolejnych adnotacji na bieżącym zrzucie.
 

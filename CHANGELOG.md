@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Try optional alignment guides under Select. Drag annotations to align edges and centers with other annotations or the screenshot. Hold Shift for free movement. Each screenshot starts with snapping off. Redaction and mosaic strokes always move freely.
+
+### Fixed
+- Selecting an annotation without moving it no longer creates an undo entry or clears the saved image action. Sticky notes use the same measured bounds for selection and rendering.
 
 ## [0.17.0] — 2026-12-21
 

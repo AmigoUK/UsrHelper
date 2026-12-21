@@ -1,5 +1,5 @@
 import { contrastInk, FONTS } from './style';
-import type { Annotation, PixelateAnnotation, Redaction, TextAnnotation } from './model';
+import type { Annotation, NoteAnnotation, PixelateAnnotation, Redaction, TextAnnotation } from './model';
 import { layoutNote, NOTE_EDGE, NOTE_INK, NOTE_PAPER, noteFontSize } from './note';
 import { mosaicBlockSize, pixelateBuffer } from './pixelate';
 import { wrapText } from './wrapText';
@@ -122,6 +122,16 @@ export function textLayout(ctx: Ctx, a: TextAnnotation) {
   return { font, pad, lineHeight, lines, x, y, w, h };
 }
 
+export function notePlacement(ctx: Ctx, a: Pick<NoteAnnotation, 'text' | 'x' | 'y'>) {
+  ctx.save();
+  ctx.font = `500 ${noteFontSize(ctx.canvas.width)}px system-ui, sans-serif`;
+  const layout = layoutNote(a.text, ctx.canvas.width, s => ctx.measureText(s).width);
+  ctx.restore();
+  const x = Math.max(0, Math.min(a.x, ctx.canvas.width - layout.width));
+  const y = Math.max(0, Math.min(a.y, ctx.canvas.height - layout.height));
+  return { layout, x, y };
+}
+
 function drawAnnotation(ctx: Ctx, a: Exclude<Annotation, Redaction>, noteNumber = 1): void {
   ctx.save();
   ctx.strokeStyle = a.color;
@@ -165,13 +175,9 @@ function drawAnnotation(ctx: Ctx, a: Exclude<Annotation, Redaction>, noteNumber 
       break;
     }
     case 'note': {
-      // The font must be set before measuring — measureText reads ctx.font.
-      const font = noteFontSize(ctx.canvas.width);
+      const { layout, x, y } = notePlacement(ctx, a);
+      const font = layout.font;
       ctx.font = `500 ${font}px system-ui, sans-serif`;
-      const layout = layoutNote(a.text, ctx.canvas.width, (s) => ctx.measureText(s).width);
-      const x = Math.max(0, Math.min(a.x, ctx.canvas.width - layout.width));
-      const y = Math.max(0, Math.min(a.y, ctx.canvas.height - layout.height));
-
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
       ctx.shadowBlur = font * 0.6;

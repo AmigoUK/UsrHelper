@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.17.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.18.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -101,6 +101,16 @@ Tools (right-hand panel):
 | **Redact** | Drag a black rectangle over sensitive pixels. Leave a small margin. The rectangle covers all layers in the PNG and its history thumbnail. |
 | **Anonymize (mosaic)** | Pixelate a region for visual emphasis. Some details may still be recognizable. |
 | **Crop** | Drag a rectangle and click "Apply crop". |
+
+### Aligning annotations
+
+Choose **Select** and enable **Snap to alignment guides**. Drag a marker, label or shape close to another annotation or the image boundary. Pink lines show matching edges and centers. Hold **Shift** to move freely and release the mouse before releasing Shift to keep that position.
+
+![Two step markers aligned while dragging](images/alignment-guides.png)
+
+Guides start off on each new screenshot and never appear in the PNG. Redaction rectangles and mosaic strokes always move freely.
+
+### Styling and sharing
 
 Choose **Text** or **Step marker** to set the text size or circle diameter in image pixels. Both tools share a local font and an optional contrast outline. Rectangles, ellipses and arrows offer solid, dashed and dotted lines. Changes apply to the next annotation on this screenshot.
 

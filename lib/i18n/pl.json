@@ -23,6 +23,8 @@
   "popup.settings": "Ustawienia",
   "popup.pageNotSupported": "Tej strony nie można przechwycić (strona wewnętrzna przeglądarki).",
   "editor.title": "Adnotacje na zrzucie",
+  "editor.guides": "Przyciągaj do prowadnic",
+  "editor.guidesHint": "Wyrównuj krawędzie i środki podczas przeciągania. Przytrzymaj Shift, aby przesuwać swobodnie. Zasłony i mozaika zawsze przesuwają się swobodnie.",
   "editor.tool.select": "Zaznacz",
   "editor.tool.pen": "Marker",
   "editor.tool.rect": "Prostokąt",

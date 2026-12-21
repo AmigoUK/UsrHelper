@@ -1,10 +1,11 @@
+import { alignBounds, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
-import { collectNotes, layoutNote, NOTE_PAPER, noteFontSize } from '@/lib/annotations/note';
-import { drawRedactions, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
+import { collectNotes, NOTE_PAPER } from '@/lib/annotations/note';
+import { drawRedactions, notePlacement, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
@@ -85,6 +86,15 @@ export function EditorApp() {
   /** Set only when the clipboard refused the write — holds the text to copy by hand. */
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
   const [cropRect, setCropRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [guides, setGuides] = useState(false);
+  const drag = useRef<{
+    item: Annotation;
+    bounds: Bounds;
+    targets: Bounds[];
+    last: Point;
+    applied: Point;
+    moved: boolean;
+  } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [textInput, setTextInput] = useState<{
     x: number;
@@ -237,7 +247,13 @@ export function EditorApp() {
   }
 
   useEffect(() => {
+    const onShift = (e: KeyboardEvent) => {
+      if (e.key === 'Shift' && !e.repeat && drag.current?.targets.length && drag.current.last !== dragStart.current) {
+        moveSelection(drag.current.last, e.shiftKey);
+      }
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (drag.current) return;
       if (busy || preview) return;
       if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
@@ -254,7 +270,13 @@ export function EditorApp() {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onShift);
+    window.addEventListener('keyup', onShift);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onShift);
+      window.removeEventListener('keyup', onShift);
+    };
   }, [selectedId, busy, preview]);
 
   function canvasPoint(e: MouseEvent): Point {
@@ -278,9 +300,25 @@ export function EditorApp() {
     dragStart.current = p;
 
     if (tool === 'select') {
-      const hit = [...annotations.current].reverse().find((a) => hitTest(a, p, canvasRef.current!.getContext('2d')!));
+      const canvas = canvasRef.current!;
+      const ctx = canvas.getContext('2d')!;
+      const hit = [...annotations.current].reverse().find(a => hitTest(a, p, ctx));
       setSelectedId(hit?.id ?? null);
-      if (hit) snapshot();
+      if (hit) {
+        const targets: Bounds[] = [];
+        if (guides && canAlign(hit)) {
+          for (const other of annotations.current) {
+            if (other === hit || !canAlign(other)) continue;
+            const b = annotationBounds(other, ctx);
+            if (b.x + b.w >= 0 && b.y + b.h >= 0 && b.x <= canvas.width && b.y <= canvas.height) targets.push(b);
+          }
+          targets.push({ x: 0, y: 0, w: canvas.width, h: canvas.height });
+        }
+        drag.current = {
+          item: hit, bounds: annotationBounds(hit, ctx), targets,
+          last: p, applied: { x: 0, y: 0 }, moved: false,
+        };
+      }
       return;
     }
     if (tool === 'text' || tool === 'note') {
@@ -331,17 +369,62 @@ export function EditorApp() {
     }
   }
 
+  function moveSelection(p: Point, bypass: boolean) {
+    const state = drag.current;
+    const start = dragStart.current;
+    if (!state || !start) return;
+    const canvas = canvasRef.current!;
+    const scale = canvas.width / canvas.getBoundingClientRect().width;
+    const dx = p.x - start.x;
+    const dy = p.y - start.y;
+    if (!state.moved && !dx && !dy) return;
+    const b = state.bounds;
+    const match = !bypass && state.targets.length
+      ? alignBounds({ ...b, x: b.x + dx, y: b.y + dy }, state.targets, scale)
+      : undefined;
+    const x = dx + (match?.x?.offset ?? 0);
+    const y = dy + (match?.y?.offset ?? 0);
+    state.last = p;
+    if (!state.moved && (x || y)) {
+      snapshot();
+      state.moved = true;
+      // Notes can be clamped against a cropped edge. Start from the visible position.
+      if (state.item.kind === 'note') {
+        state.item.x = b.x;
+        state.item.y = b.y;
+      }
+    }
+    moveAnnotation(state.item, x - state.applied.x, y - state.applied.y);
+    state.applied = { x, y };
+    redraw();
+    if (match?.x || match?.y) {
+      const ctx = canvas.getContext('2d')!;
+      ctx.save();
+      ctx.beginPath();
+      if (match.x) {
+        ctx.moveTo(match.x.guide, 0);
+        ctx.lineTo(match.x.guide, canvas.height);
+      }
+      if (match.y) {
+        ctx.moveTo(0, match.y.guide);
+        ctx.lineTo(canvas.width, match.y.guide);
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+      ctx.strokeStyle = '#be1279';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function onPointerMove(e: MouseEvent) {
     if (!dragStart.current) return;
     const p = canvasPoint(e);
 
-    if (tool === 'select' && selectedId) {
-      const a = annotations.current.find((x) => x.id === selectedId);
-      if (a) {
-        moveAnnotation(a, p.x - dragStart.current.x, p.y - dragStart.current.y);
-        dragStart.current = p;
-        redraw();
-      }
+    if (tool === 'select') {
+      moveSelection(p, e.shiftKey);
       return;
     }
     if (tool === 'crop') {
@@ -372,6 +455,10 @@ export function EditorApp() {
 
   function onPointerUp() {
     dragStart.current = null;
+    if (drag.current) {
+      drag.current = null;
+      redraw();
+    }
     const d = drawing.current;
     if (d) {
       drawing.current = null;
@@ -388,14 +475,11 @@ export function EditorApp() {
     textAnchor.current = null;
     if (anchor && value.trim() && anchor.mode === 'note') {
       snapshot();
-      const base = currentBase();
-      const font = noteFontSize(base.width);
-      const layout = layoutNote(value, base.width, (s) => s.length * font * 0.55);
+      const { x, y } = notePlacement(canvasRef.current!.getContext('2d')!, { ...anchor, text: value });
       annotations.current.push({
         id: newId(),
         kind: 'note',
-        x: Math.max(0, Math.min(anchor.x, base.width - layout.width)),
-        y: Math.max(0, Math.min(anchor.y, base.height - layout.height)),
+        x, y,
         text: value,
         color: NOTE_PAPER,
         size: scaledSize(),
@@ -684,6 +768,15 @@ export function EditorApp() {
           </div>
         )}
 
+        {tool === 'select' && (
+          <div>
+            <label class="toggle">
+              <input type="checkbox" checked={guides} onChange={e => setGuides(e.currentTarget.checked)} />
+              {t('editor.guides')}
+            </label>
+            {guides && <div class="hint">{t('editor.guidesHint')}</div>}
+          </div>
+        )}
         {tool === 'redact' && <div class="hint">{t('editor.redactHint')}</div>}
         <AnnotationControls tool={tool} value={style} onChange={setStyle} />
 
@@ -745,6 +838,10 @@ export function EditorApp() {
   );
 }
 
+function canAlign(a: Annotation) {
+  return a.kind !== 'redact' && a.kind !== 'pixelate';
+}
+
 function annotationBounds(a: Annotation, ctx: CanvasRenderingContext2D): { x: number; y: number; w: number; h: number } {
   switch (a.kind) {
     case 'pen':
@@ -767,10 +864,8 @@ function annotationBounds(a: Annotation, ctx: CanvasRenderingContext2D): { x: nu
     case 'text':
       return textLayout(ctx, a);
     case 'note': {
-      // Same layout rules the renderer uses, measured with a cheap estimator.
-      const font = noteFontSize(ctx.canvas.width);
-      const layout = layoutNote(a.text, ctx.canvas.width, (s) => s.length * font * 0.55);
-      return { x: a.x, y: a.y, w: layout.width, h: layout.height };
+      const { x, y, layout } = notePlacement(ctx, a);
+      return { x, y, w: layout.width, h: layout.height };
     }
     case 'step': {
       const r = a.size / 2;

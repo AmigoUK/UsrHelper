@@ -23,6 +23,8 @@
   "popup.settings": "Settings",
   "popup.pageNotSupported": "This page cannot be captured (browser-internal page).",
   "editor.title": "Annotate screenshot",
+  "editor.guides": "Snap to alignment guides",
+  "editor.guidesHint": "Align edges and centers while dragging. Hold Shift to move freely. Redaction and mosaic always move freely.",
   "editor.tool.select": "Select",
   "editor.tool.pen": "Marker",
   "editor.tool.rect": "Rectangle",

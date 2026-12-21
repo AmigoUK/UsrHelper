@@ -41,11 +41,7 @@ export interface NoteLayout {
   lines: string[];
 }
 
-/**
- * The single source of truth for a note's geometry. The renderer calls it with
- * the canvas `measureText`, the hit test with a cheap estimator — same rules,
- * two measures, so the selection box always matches what is drawn.
- */
+/** Shared geometry for note rendering, selection and guides. */
 export function layoutNote(text: string, imageWidth: number, measure: (s: string) => number): NoteLayout {
   const font = noteFontSize(imageWidth);
   const width = noteBoxWidth(imageWidth);
