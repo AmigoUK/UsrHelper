@@ -55,6 +55,9 @@ function Session({ session, dismiss }: { session: Recording; dismiss: (id: strin
     <details class="card" style="margin-top: 6px;" onToggle={e => setOpen(e.currentTarget.open)}>
       <summary style="cursor: pointer;">{new Date(session.startedAt).toLocaleString()} ({session.clips.length})</summary>
       {open && session.clips.map(clip => <ClipRow key={clip.downloadId} clip={clip} />)}
+      <button onClick={() => void chrome.tabs.create({
+        url: chrome.runtime.getURL('/reports.html?recover=' + encodeURIComponent(session.id)),
+      })}>{t('recover.create')}</button>
       <button onClick={() => void dismiss(session.id)}>{t('popup.recovery.dismiss')}</button>
     </details>
   );

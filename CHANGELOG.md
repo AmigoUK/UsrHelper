@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.49.0] — 2026-12-21
+
+### Added
+- **Finish a report for completed recording clips.** In Clips without a report choose Create report. Select a project and check the original part numbers and recipients. Describe what happened and confirm any missing parts. Save creates a JSON report for available clips only. Lost video and previous answers cannot be restored.
+
 ## [0.48.0] — 2026-12-21
 
 ### Added
@@ -511,7 +516,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.48.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.49.0...HEAD
+[0.49.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.48.0...v0.49.0
 [0.48.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.2...v0.46.0

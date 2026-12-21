@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.49.0 Finish a report for clips saved before interruption
 - v0.50.0 Print a reviewed report or save it as PDF from Chrome
 
 ## Under review
@@ -23,6 +22,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Finish a report for completed recording clips** in v0.49.0.
 - **Annotate a paused video frame** in v0.48.0.
 - **Play clips without recording markers** in v0.47.0.
 - **Check attachment sizes before sharing** in v0.46.0.
