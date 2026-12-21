@@ -1,3 +1,4 @@
+import { expiredCapture, openCaptureIds, retentionDays } from './captureRetention';
 import type { ClickPathEntry, ConsoleErrorEntry } from './types';
 
 /**
@@ -62,11 +63,53 @@ export async function getCapture(id: string): Promise<CaptureRecord | undefined>
 
 export async function deleteCapture(id: string): Promise<void> {
   const db = await openDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-  db.close();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** Check actual tabs rather than relying on session storage across a restart. */
+async function activeEditors(exceptTab?: number) {
+  const tabs = await chrome.tabs.query({});
+  return openCaptureIds(tabs, chrome.runtime.getURL('/editor.html'), exceptTab);
+}
+
+/** Closing or saving one tab must not break Reload in a second copy. */
+export async function releaseCapture(id: string, tabId?: number): Promise<void> {
+  if (!(await activeEditors(tabId)).has(id)) await deleteCapture(id);
+}
+
+/** Run on user activity, without an alarm permission or a background timer.
+ * Iterate one record at a time so large screenshot blobs never accumulate. */
+export async function cleanupCaptures(days: unknown): Promise<void> {
+  if (!retentionDays(days)) return;
+  const db = await openDb();
+  try {
+    const protectedIds = await activeEditors();
+    const now = Date.now();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      const request = tx.objectStore(STORE).openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (typeof cursor.key === 'string' && !protectedIds.has(cursor.key) &&
+            expiredCapture(cursor.value?.capturedAt, days, now)) {
+          cursor.delete();
+        }
+        cursor.continue();
+      };
+    });
+  } finally {
+    db.close();
+  }
 }

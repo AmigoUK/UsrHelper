@@ -44,7 +44,7 @@ async function captureData(page, id) {
 }
 
 try {
-  context = await chromium.launchPersistentContext(join(work, 'profile'), {
+  const launch = () => chromium.launchPersistentContext(join(work, 'profile'), {
     headless: false,
     downloadsPath: join(work, 'downloads'),
     args: [
@@ -53,6 +53,7 @@ try {
       '--use-fake-device-for-media-stream', '--disable-gpu',
     ],
   });
+  context = await launch();
   context.setDefaultTimeout(15000);
   const sw = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
   const ext = path => new URL(path, sw.url()).href;
@@ -80,9 +81,9 @@ try {
   check('S2', 'Retry persists the original value', stored.reporter.company === 'Demo QA');
   const legacy = { ...stored.profiles[0], emailTo: ['default@example.invalid'] };
   delete legacy.customerNo;
-  await sw.evaluate(settings => chrome.storage.sync.set({ settings }), {
-    ...stored, profiles: [legacy],
-  });
+  const legacySettings = { ...stored, profiles: [legacy] };
+  delete legacySettings.captureRetentionDays;
+  await sw.evaluate(settings => chrome.storage.sync.set({ settings }), legacySettings);
   await options.reload();
   await options.waitForSelector('h1');
   const number = options.locator('label:has-text("Customer no. for this project") + input');
@@ -136,9 +137,89 @@ try {
   await editor.reload();
   await editor.waitForSelector('canvas');
   check('P5', 'Reload keeps the active capture', !!(await captureData(options, id))?.bytes);
+  const retention = options.locator('#capture-retention');
+  check('D1', 'Legacy profiles keep automatic cleanup off', await retention.inputValue() === '0');
+
+  // Synthetic leftovers simulate a crashed browser, without changing the OS clock.
+  async function seedAges(ages) {
+    await options.evaluate(({ id, ages }) => new Promise((resolve, reject) => {
+      const db = indexedDB.open('usrhelper');
+      db.onerror = () => reject(db.error);
+      db.onsuccess = () => {
+        const tx = db.result.transaction('captures', 'readwrite');
+        const store = tx.objectStore('captures');
+        const original = store.get(id);
+        original.onsuccess = () => {
+          for (const [key, days] of Object.entries(ages)) {
+            const capturedAt = new Date(Date.now() - days * 86400000).toISOString();
+            store.put({ ...original.result, id: key, capturedAt });
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+        db.result.close();
+      };
+    }), { id, ages });
+  }
+
+  await seedAges({ [id]: 40, old: 40, recent: 2 });
+  await retention.selectOption('7');
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: 'captures:cleanup' }));
+  check('D2', 'Unsaved selection cannot delete a leftover', !!await captureData(options, 'old'));
+  await save.click();
+  await waitUntil(async () => !await captureData(options, 'old'), 'expired capture');
+  check('D3', 'Saved interval removes old leftovers only', !!await captureData(options, 'recent') &&
+    !!await captureData(options, id));
+  await editor.reload();
+  await editor.waitForSelector('canvas');
+  await seedAges({ abandoned: 10 });
+  await sw.evaluate(id => chrome.storage.session.remove('editorCapture:' + id), await editor.evaluate(async () =>
+    (await chrome.tabs.getCurrent()).id));
+  const cleanupPopup = await context.newPage();
+  await cleanupPopup.goto(ext('popup.html'));
+  await waitUntil(async () => !await captureData(options, 'abandoned'), 'popup cleanup');
+  check('D4', 'Popup cleanup protects a restored tab without a session entry', !!await captureData(options, id));
+  await cleanupPopup.close();
+  await editor.reload();
+  await editor.getByText('Discard screenshot', { exact: true }).waitFor();
+  await editor.waitForFunction(() => document.querySelector('canvas').width > 600);
+  const duplicate = await context.newPage();
+  await duplicate.goto(editor.url());
+  await duplicate.waitForFunction(() => document.querySelector('canvas')?.width > 600);
+  await duplicate.locator('#report-description').fill('Keep this draft');
+  const discard = duplicate.getByRole('button', { name: 'Discard screenshot' });
+  duplicate.once('dialog', dialog => dialog.dismiss());
+  await discard.click();
+  check('D5', 'Cancel keeps the draft and temporary original',
+    await duplicate.locator('#report-description').inputValue() === 'Keep this draft' &&
+    !!await captureData(options, id));
+  duplicate.once('dialog', dialog => dialog.accept());
+  await Promise.all([duplicate.waitForEvent('close'), discard.click()]);
+  await editor.reload();
+  await editor.waitForFunction(() => document.querySelector('canvas')?.width > 600);
+  check('D6', 'Discarding a duplicate keeps the other editor reloadable', !!await captureData(options, id));
+  const staleUrl = editor.url();
   await editor.close();
   check('P6', 'Closing the editor discards its original',
     await waitUntil(async () => !await captureData(options, id), 'editor cleanup'));
+
+  const stale = await context.newPage();
+  await stale.goto(staleUrl);
+  await stale.getByText(/temporary screenshot is no longer available/).waitFor();
+  check('D7', 'Expired link offers an explanation', await stale.locator('canvas').count() === 0);
+  await stale.close();
+  const abandoned = await takeScreenshot();
+  const abandonedId = new URL(abandoned.url()).searchParams.get('id');
+  const discardLast = abandoned.getByRole('button', { name: 'Discard screenshot' });
+  abandoned.once('dialog', dialog => dialog.accept());
+  await Promise.all([abandoned.waitForEvent('close'), discardLast.click()]);
+  check('D8', 'Explicit discard removes the last copy without creating files or history',
+    !await captureData(options, abandonedId) && await options.evaluate(async () =>
+      (await chrome.downloads.search({})).length === 0 && !(await chrome.storage.local.get('history')).history?.length));
+  await retention.selectOption('0');
+  await save.click();
+  await options.reload();
+  check('D9', 'Cleanup can be disabled again', await retention.inputValue() === '0');
 
   const exported = await takeScreenshot();
   const exportId = new URL(exported.url()).searchParams.get('id');
@@ -288,6 +369,27 @@ try {
     await interrupted.evaluate(() => window.attempts === 2) &&
     await interrupted.locator('button.primary:enabled').count() === 3 &&
     (await interrupted.locator('li').textContent()).includes('_part-01.webm'));
+
+  // The two-day-old synthetic leftover survived a seven-day sweep before
+  // cleanup was disabled. Verify the preference and local DB across launches.
+  const optionsUrl = ext('options.html');
+  const popupUrl = ext('popup.html');
+  await context.close();
+  context = await launch();
+  const reopened = await context.newPage();
+  await reopened.goto(popupUrl);
+  await reopened.waitForSelector('button.primary');
+  await reopened.evaluate(() => chrome.runtime.sendMessage({ type: 'captures:cleanup' }));
+  check('D10', 'A restart with cleanup disabled preserves the leftover',
+    !!(await captureData(reopened, 'recent'))?.bytes);
+  await reopened.goto(optionsUrl);
+  const beforeCleanup = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  await reopened.locator('#capture-retention').selectOption('1');
+  await reopened.getByRole('button', { name: 'Save settings' }).last().click();
+  await waitUntil(async () => !await captureData(reopened, 'recent'), 'cleanup after restart');
+  const afterCleanup = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  check('D11', 'Shorter interval deletes the expired original without altering report history',
+    beforeCleanup.length > 0 && JSON.stringify(beforeCleanup) === JSON.stringify(afterCleanup));
   console.log(`${total - failed}/${total} checks passed`);
   if (failed) process.exitCode = 1;
 } finally {

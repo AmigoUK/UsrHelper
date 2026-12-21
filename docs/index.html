@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.18.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.19.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -113,7 +113,11 @@
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Recording settings — toggles and the camera bubble&#39;s corner"></p>
 <p>Click <strong>Save settings</strong> at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.</p>
-<p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. With error capture enabled, the extension captures <code>console.error</code> on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the editor discards the unsaved capture. All lists start empty.</p>
+<p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. With error capture enabled, the extension captures <code>console.error</code> on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the last editor discards the unsaved capture. All lists start empty.</p>
+<h3 id="temporary-screenshots">Temporary screenshots</h3>
+<p>Click <strong>Discard screenshot</strong> and confirm to close an unsaved editor. Cancel to keep working. Saving or closing the last editor normally removes the temporary original. Reloading an unsaved editor restores the original image and loses edits. A second open tab keeps the original available.</p>
+<p><img src="manual/images/capture-retention.png" alt="Screenshot settings and cleanup"></p>
+<p><strong>Clean up abandoned screenshot originals</strong> is off by default. To remove copies left behind after a crash, choose 24 hours, 7 days or 30 days and click <strong>Save settings</strong>. The interval starts at capture time. Cleanup runs when you save a new interval or open the extension popup. It skips open editors, downloaded files and history.</p>
 <h3 id="optional-bug-report-template">Optional bug report template</h3>
 <p>Open a project tab and click <strong>Add bug report template</strong> under <strong>Description template</strong>. Steps, Expected and Actual appear below any existing text. Edit the wording as needed and click <strong>Save settings</strong>. To undo the insertion, click <strong>Remove bug report template</strong> while the added sections are unchanged. Leaving the field empty keeps free text as the default.</p>
 <p><img src="manual/images/project-template.png" alt="Project with the bug report template"></p>
@@ -268,7 +272,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.18.0 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.19.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -330,7 +334,11 @@
 </tbody></table>
 <p><img src="manual/images/settings-recording.png" alt="Ustawienia nagrywania — przełączniki i róg dymka z kamerką"></p>
 <p>Kliknij <strong>Zapisz ustawienia</strong> u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.</p>
-<p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia <code>console.error</code> na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.</p>
+<p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia <code>console.error</code> na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie ostatniej karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.</p>
+<h3 id="tymczasowe-kopie-zrzutów">Tymczasowe kopie zrzutów</h3>
+<p>Kliknij <strong>Odrzuć zrzut</strong> i potwierdź zamknięcie karty. Anuluj, aby kontynuować edycję. Zapisanie zrzutu lub zamknięcie ostatniej karty edytora zwykle usuwa tymczasowy oryginał. Odświeżenie niezapisanej karty przywraca oryginał bez wprowadzonych zmian. Jeśli ten sam zrzut jest otwarty w drugiej karcie, oryginał pozostaje dostępny.</p>
+<p><img src="manual/images/capture-retention.png" alt="Ustawienia zrzutów i usuwania kopii"></p>
+<p><strong>Usuwanie porzuconych kopii zrzutów</strong> jest domyślnie wyłączone. Aby usuwać kopie pozostałe po awarii, wybierz 24 godziny, 7 lub 30 dni i kliknij <strong>Zapisz ustawienia</strong>. Czas liczy się od wykonania zrzutu. Rozszerzenie sprawdza wiek kopii po zapisaniu nowego okresu lub otwarciu panelu rozszerzenia. Nie usuwa otwartych zrzutów, pobranych plików ani historii.</p>
 <h3 id="opcjonalny-szablon-błędu">Opcjonalny szablon błędu</h3>
 <p>W zakładce projektu kliknij <strong>Dodaj szablon błędu</strong> pod polem <strong>Szablon opisu</strong>. Pod dotychczasową treścią pojawią się trzy sekcje — kroki do odtworzenia, oczekiwany wynik i rzeczywisty wynik. Dostosuj tekst i kliknij <strong>Zapisz ustawienia</strong>. Dopóki dodane sekcje pozostają bez zmian, możesz cofnąć ich dodanie przyciskiem <strong>Usuń szablon błędu</strong>. Pozostaw puste pole, jeśli wolisz domyślnie pisać własny opis.</p>
 <p><img src="manual/images/project-template.png" alt="Projekt z szablonem błędu"></p>

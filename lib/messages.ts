@@ -25,6 +25,7 @@ export interface OverlayOptions {
 
 /** popup/editor/recorder → background */
 export type BackgroundMessage =
+  | { type: 'captures:cleanup' }
   | { type: 'capture'; mode: CaptureMode; profileId?: string }
   | { type: 'recording:setOverlays'; enabled: boolean; options?: OverlayOptions }
   | { type: 'recording:queryOverlay' }

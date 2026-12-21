@@ -1,3 +1,5 @@
+import { retentionDays } from '@/lib/captureRetention';
+import { sendToBackground } from '@/lib/messages';
 import { templateAction } from '@/lib/reportTemplate';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
@@ -93,6 +95,9 @@ export function OptionsApp() {
     try {
       if (isDirty(saved, { ...saved, settings })) {
         await saveSettings(settings);
+        if (settings.captureRetentionDays && settings.captureRetentionDays !== saved.settings.captureRetentionDays) {
+          void sendToBackground({ type: 'captures:cleanup' }).catch(console.error);
+        }
         setState(current => current && ({ ...current, saved: { ...current.saved, settings } }));
       }
       // An unrelated edit must never move a bubble dragged on another page.
@@ -467,6 +472,7 @@ export function OptionsApp() {
         {toggle('showCameraBubble', 'options.record.camera')}
         <label style="display: block; margin-top: 10px;">{t('options.record.cameraCorner')}</label>
         <select
+            id="camera-corner"
             value={cameraCorner}
             onChange={(e) => {
               const v = e.currentTarget.value;
@@ -487,6 +493,14 @@ export function OptionsApp() {
         {toggle('stampTimestampOnScreenshots', 'options.screenshot.timestampStamp')}
         {toggle('trackClickPath', 'options.screenshot.clickPath')}
         {toggle('captureConsoleErrors', 'options.console.capture')}
+        <label for="capture-retention">{t('options.retention.label')}</label>
+        <select id="capture-retention" value={settings.captureRetentionDays} aria-describedby="retention-hint"
+          onChange={e => update({ ...settings, captureRetentionDays: retentionDays(Number(e.currentTarget.value)) })}>
+          {[0, 1, 7, 30].map(days => (
+            <option key={days} value={days}>{t('options.retention.' + days)}</option>
+          ))}
+        </select>
+        <div class="hint" id="retention-hint">{t('options.retention.hint')}</div>
       </div>
 
       {savedToast && <div class="toast">{t('options.saved')}</div>}

@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Discard screenshot asks for confirmation before closing an unsaved editor. Cancelling keeps the current edits.
+- Optional cleanup removes abandoned screenshot originals after 24 hours, 7 days or 30 days from capture. It runs when you save a new interval or open the popup. It starts off for new installations and upgrades.
+
+### Fixed
+- Saving, closing or discarding a duplicate editor preserves the original for other open tabs. Reopening a missing capture shows an explanation.
 
 ## [0.18.0] — 2026-12-21
 

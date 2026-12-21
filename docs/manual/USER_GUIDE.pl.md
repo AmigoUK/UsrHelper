@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.18.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.19.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -55,7 +55,15 @@ Ustaw kolejno:
 
 Kliknij **Zapisz ustawienia** u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.
 
-Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia `console.error` na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.
+Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia `console.error` na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie ostatniej karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.
+
+### Tymczasowe kopie zrzutów
+
+Kliknij **Odrzuć zrzut** i potwierdź zamknięcie karty. Anuluj, aby kontynuować edycję. Zapisanie zrzutu lub zamknięcie ostatniej karty edytora zwykle usuwa tymczasowy oryginał. Odświeżenie niezapisanej karty przywraca oryginał bez wprowadzonych zmian. Jeśli ten sam zrzut jest otwarty w drugiej karcie, oryginał pozostaje dostępny.
+
+![Ustawienia zrzutów i usuwania kopii](images/capture-retention.png)
+
+**Usuwanie porzuconych kopii zrzutów** jest domyślnie wyłączone. Aby usuwać kopie pozostałe po awarii, wybierz 24 godziny, 7 lub 30 dni i kliknij **Zapisz ustawienia**. Czas liczy się od wykonania zrzutu. Rozszerzenie sprawdza wiek kopii po zapisaniu nowego okresu lub otwarciu panelu rozszerzenia. Nie usuwa otwartych zrzutów, pobranych plików ani historii.
 
 ### Opcjonalny szablon błędu
 

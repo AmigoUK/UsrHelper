@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.18.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.19.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -55,7 +55,15 @@ Configure top to bottom:
 
 Click **Save settings** at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.
 
-Use **+** to add a project tab. **Set as default** moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example `app.example.com, *.staging.example.com`. With error capture enabled, the extension captures `console.error` on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the editor discards the unsaved capture. All lists start empty.
+Use **+** to add a project tab. **Set as default** moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example `app.example.com, *.staging.example.com`. With error capture enabled, the extension captures `console.error` on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the last editor discards the unsaved capture. All lists start empty.
+
+### Temporary screenshots
+
+Click **Discard screenshot** and confirm to close an unsaved editor. Cancel to keep working. Saving or closing the last editor normally removes the temporary original. Reloading an unsaved editor restores the original image and loses edits. A second open tab keeps the original available.
+
+![Screenshot settings and cleanup](images/capture-retention.png)
+
+**Clean up abandoned screenshot originals** is off by default. To remove copies left behind after a crash, choose 24 hours, 7 days or 30 days and click **Save settings**. The interval starts at capture time. Cleanup runs when you save a new interval or open the extension popup. It skips open editors, downloaded files and history.
 
 ### Optional bug report template
 

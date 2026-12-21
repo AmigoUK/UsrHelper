@@ -54,6 +54,9 @@ export function PopupApp() {
         setProfileId(profileForUrl(prefs, tab?.url));
         setRestricted(isRestrictedUrl(tab?.url));
         setSettings(prefs);
+        if (prefs.captureRetentionDays) {
+          void sendToBackground({ type: 'captures:cleanup' }).catch(console.error);
+        }
       });
   }, []);
 

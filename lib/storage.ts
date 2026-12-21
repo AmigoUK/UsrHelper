@@ -1,3 +1,4 @@
+import { retentionDays } from './captureRetention';
 import type { HistoryEntry, ProjectProfile, Settings } from './types';
 
 const SETTINGS_KEY = 'settings';
@@ -30,6 +31,7 @@ export function defaultSettings(): Settings {
     showRipples: true,
     showTimestampOverlay: true,
     stampTimestampOnScreenshots: true,
+    captureRetentionDays: 0,
     trackClickPath: true,
     captureConsoleErrors: true,
   };
@@ -40,6 +42,7 @@ export async function loadSettings(): Promise<Settings> {
   const settings = stored[SETTINGS_KEY] as Partial<Settings> | undefined;
   if (!settings) return defaultSettings();
   const merged = { ...defaultSettings(), ...settings };
+  merged.captureRetentionDays = retentionDays(merged.captureRetentionDays);
   merged.reporter = { ...defaultSettings().reporter, ...settings.reporter };
   if (!merged.profiles?.length) merged.profiles = [defaultProfile()];
   merged.profiles = merged.profiles.map((p) => ({ customerNo: '', ...p }));

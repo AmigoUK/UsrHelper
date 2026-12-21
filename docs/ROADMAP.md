@@ -2,7 +2,7 @@
 
 Research snapshot · 21 December 2026 · baseline [v0.14.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.14.0)
 
-**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.18.0 describe possible scope without release dates.
+**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Version 0.19.0 is testing optional cleanup of abandoned originals. Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.18.0 describe possible scope without release dates.
 
 ## What users actually asked for
 
@@ -31,6 +31,7 @@ Effort is relative and includes localization and tests. Small means one bounded 
 | 0.16 · paste evidence | Offer Copy image after Save while retaining Markdown. Use the final rendered PNG and preserve saved files on refusal. | M | Validate in two real ticket editors and one chat client. No raw screenshot reaches the clipboard. Require no new permission without a separate review. |
 | 0.17 · guided reports | Let users opt into a project template with Steps, Expected and Actual. Start with a preset for the existing description field. | S | Use the [sample report](https://attv.uk/projects/usrhelper.html#sample-report) as a baseline. Compare completeness and writing time against free text. Keep free text available. |
 | 0.18 · opt-in prototype | Show edge and center guides while dragging. Hold Shift to bypass snapping. Consider multi-select only if guides prove insufficient. | M then L | One vote. Compare time and accidental snaps on five multi-marker screenshots. Do not change dragging defaults until validated. |
+| 0.19 · temporary screenshots | Confirm Discard and optionally expire abandoned originals. Start off and offer 24 hours, 7 days or 30 days from capture. | M | Preserve active, duplicated and reloaded editors. Test a browser restart, cancellation, explicit save, history and downloads. |
 
 ## Why these experiments
 

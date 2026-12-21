@@ -48,6 +48,7 @@ export interface Settings {
   showRipples: boolean;
   showTimestampOverlay: boolean;
   stampTimestampOnScreenshots: boolean;
+  captureRetentionDays: 0 | 1 | 7 | 30;
   trackClickPath: boolean;
   captureConsoleErrors: boolean;
 }

@@ -9,7 +9,7 @@ import { drawRedactions, notePlacement, renderScene, stampTimestamp, textLayout 
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
-import { deleteCapture, getCapture } from '@/lib/captureStore';
+import { getCapture, releaseCapture } from '@/lib/captureStore';
 import { buildBaseName, buildDownloadPath, companionFilename, screenshotFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
 import { FeedbackFooter } from '@/components/FeedbackFooter';
@@ -80,6 +80,8 @@ export function EditorApp() {
   const [preview, setPreview] = useState<ScreenshotExport | null>(null);
   const [savedPng, setSavedPng] = useState<Blob | null>(null);
   const [imageStatus, setImageStatus] = useState('');
+  const [missing, setMissing] = useState(false);
+  const [discardError, setDiscardError] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -122,10 +124,21 @@ export function EditorApp() {
 
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
-    if (!id) return;
+    if (!id) {
+      setMissing(true);
+      return;
+    }
     void (async () => {
       const rec = await getCapture(id);
-      if (!rec) return;
+      if (!rec) {
+        setMissing(true);
+        return;
+      }
+      // Duplicated and restored editors may not have a session entry yet.
+      const tab = await chrome.tabs.getCurrent();
+      if (tab?.id !== undefined) {
+        await chrome.storage.session.set({ [`editorCapture:${tab.id}`]: id }).catch(console.error);
+      }
       const s = await loadSettings();
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
@@ -604,6 +617,22 @@ export function EditorApp() {
     return { base, ...image, meta };
   }
 
+  async function discard() {
+    if (!record || busy || !window.confirm(t('editor.discardConfirm'))) return;
+    setBusy(true);
+    setDiscardError(false);
+    try {
+      const tab = await chrome.tabs.getCurrent();
+      if (tab?.id === undefined) throw new Error('Editor tab unavailable');
+      await releaseCapture(record.id, tab.id);
+      await chrome.tabs.remove(tab.id);
+    } catch (error) {
+      console.error(error);
+      setDiscardError(true);
+      setBusy(false);
+    }
+  }
+
   async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview') {
     if (!record || !profile || busy) return;
     setBusy(true);
@@ -638,7 +667,7 @@ export function EditorApp() {
         pageUrl: meta.pageUrl,
         pageTitle: record.pageTitle,
       });
-      await deleteCapture(record.id);
+      await releaseCapture(record.id, (await chrome.tabs.getCurrent())?.id);
       const reported = { ...meta, files: files.map((f) => f.path) };
       if (handoff === 'email') {
         const url = buildMailtoUrl({
@@ -663,6 +692,14 @@ export function EditorApp() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (missing) {
+    return <main class="card" style="max-width: 540px; margin: 12vh auto;">
+      <h1>UsrHelper</h1>
+      <p>{t('editor.missing')}</p>
+      <button onClick={() => window.close()}>{t('editor.closeTab')}</button>
+    </main>;
   }
 
   const sidebarDisabled = !record || !profile || busy || !!cropRect || !!textInput;
@@ -832,6 +869,10 @@ export function EditorApp() {
           </div>
         )}
 
+        {!savedFiles && !preview && (
+          <button class="danger" disabled={busy || !record} onClick={discard}>{t('editor.discard')}</button>
+        )}
+        {discardError && <div role="alert">{t('editor.discardError')}</div>}
         <FeedbackFooter />
       </div>
     </div>

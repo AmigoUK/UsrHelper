@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, five Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer.
+This runs TypeScript, Vitest, npm audit, ZIP creation, five Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0.
 
 ```bash
 npm run compile
@@ -67,12 +67,20 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.18.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.19.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Temporary screenshot cleanup
+
+The resilience suite seeds synthetic local records, exercises duplicate tabs and reload, and restarts Chromium with a disposable persistent profile. Unit tests cover the exact interval boundaries and invalid values.
+
+- [ ] Confirm cleanup starts off on a fresh installation and after upgrading. Select an interval without saving and verify the persisted setting stays unchanged.
+- [ ] Cancel Discard with an edited description. Confirm the text and image are intact. Duplicate the editor, discard one copy and reload the other. Confirm the original is still available.
+- [ ] Use a disposable browser profile to try session restore after a forced exit. Open the popup after restoring the editor. Verify that cleanup preserves the active original, files and history.
 
 ## Alignment pilot
 

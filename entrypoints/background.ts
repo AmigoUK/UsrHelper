@@ -1,6 +1,6 @@
 import { filterReportContext } from '@/lib/reportContext';
 import { loadSettings } from '@/lib/storage';
-import { deleteCapture, putCapture } from '@/lib/captureStore';
+import { cleanupCaptures, deleteCapture, putCapture, releaseCapture } from '@/lib/captureStore';
 import type { CaptureSurface } from '@/lib/captureTarget';
 import { hostTabFor, targetFromActive } from '@/lib/captureTarget';
 import type { CaptureMode, OverlayOptions, PageContext, PageInfo, RegionRect } from '@/lib/messages';
@@ -14,6 +14,12 @@ const SCROLL_SETTLE_MS = 350;
 
 export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === 'captures:cleanup') {
+      loadSettings().then(settings => cleanupCaptures(settings.captureRetentionDays))
+        .then(() => sendResponse({ ok: true }))
+        .catch(error => { console.error(error); sendResponse({ ok: false }); });
+      return true;
+    }
     if (message?.type === 'capture') {
       handleCapture(message.mode as CaptureMode, message.profileId)
         .then(sendResponse)
@@ -452,7 +458,7 @@ async function discardEditorCapture(tabId: number) {
   const id = (await chrome.storage.session.get(key))[key];
   if (typeof id !== 'string') return;
   await chrome.storage.session.remove(key);
-  await deleteCapture(id);
+  await releaseCapture(id, tabId);
 }
 
 /** Enables/disables recording overlays on every open http(s) tab. */

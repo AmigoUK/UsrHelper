@@ -200,7 +200,7 @@ await options.reload();
 await options.waitForSelector('h1');
 options.off('dialog', acceptDialog);
 check('No warning after saving', !warnedAfterSave);
-const corner = options.locator('select').last();
+const corner = options.locator('#camera-corner');
 const moveBubble = position => sw.evaluate(cameraBubblePosition =>
   chrome.storage.local.set({ cameraBubblePosition }), position);
 await moveBubble({ fx: 0.3, fy: 0.7 });

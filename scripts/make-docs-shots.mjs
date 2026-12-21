@@ -156,6 +156,8 @@ const recCard = options.locator('h2', { hasText: 'Record screencast' }).locator(
 await recCard.scrollIntoViewIfNeeded();
 await recCard.screenshot({ path: join(OUT, 'settings-recording.png') });
 
+await options.locator('#capture-retention').locator('..').screenshot({ path: join(OUT, 'capture-retention.png') });
+
 // ---- 3. Demo page + visible capture → editor with annotations
 const site = await context.newPage();
 await site.goto(`http://orders.acme.test:${PORT}/`);
