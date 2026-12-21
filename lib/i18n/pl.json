@@ -1,4 +1,7 @@
 {
+  "recipient.review": "Dane projektu uległy zmianie. Otworzyć wiadomość z tymi plikami i odbiorcami?",
+  "recipient.failed": "Nie można potwierdzić odbiorców. Sprawdź ustawienia projektu. Zapisane pliki pozostały bez zmian.",
+  "recipient.switch": "Zmienić projekt i wyczyścić odpowiedzi? Sprawdź numer klienta i treść raportu przed zapisem.",
   "image.origin": "Źródło",
   "release.changes": "Co nowego",
   "field.title": "Opcjonalne pola zgłoszenia",

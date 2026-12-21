@@ -63,7 +63,14 @@ try {
   await ed.getByText('Save draft', { exact: true }).click();
   await ed.getByText('Draft saved until', { exact: false }).waitFor();
   assert(!await dirty(ed));
+  const changeRecipient = (key, value) => opts.evaluate(async ([key, value]) => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    settings.profiles[0][key] = [value];
+    await chrome.storage.sync.set({ settings });
+  }, [key, value]);
+  await changeRecipient('emailTo', 'new@example.invalid');
   await ed.reload();
+  await ed.getByRole('button', { name: /new@example.invalid/ }).click();
   await ed.waitForFunction(() => document.querySelector('.editor-sidebar textarea')?.value === 'Private draft');
   assert(!await dirty(ed));
   assert.equal(await ed.getByLabel('Affected build', { exact: true }).inputValue(), 'TestBuild');
@@ -130,6 +137,16 @@ try {
     (await chrome.storage.local.get('history')).history.length, (await chrome.downloads.search({})).length,
   ]), [2, 4]);
   console.log('PASS delayed double-click saves a single recording report');
+  await changeRecipient('emailCc', 'review@example.invalid');
+  await rec.evaluate(() => { window.open = url => { window.mail = url; }; });
+  rec.once('dialog', dialog => dialog.dismiss());
+  await rec.getByRole('button', { name: /Save.*Email/ }).click();
+  await rec.waitForFunction(() => !document.querySelector('button.primary:disabled'));
+  assert(!await rec.evaluate(() => window.mail));
+  rec.once('dialog', dialog => dialog.accept());
+  await rec.getByRole('button', { name: /Save.*Email/ }).click();
+  await rec.waitForFunction(() => decodeURIComponent(window.mail || '').includes('review@example.invalid'));
+  console.log('PASS CC change requires approval for recording');
   await rec.close();
   const imported = await context.newPage();
   await imported.goto(ext('editor.html?import=1'));

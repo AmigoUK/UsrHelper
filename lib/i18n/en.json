@@ -1,4 +1,7 @@
 {
+  "recipient.review": "Project details changed. Open email for these files and recipients?",
+  "recipient.failed": "Cannot verify recipients. Check project settings. Saved files are unchanged.",
+  "recipient.switch": "Switch project and clear project answers? Check the customer number and review the report before saving.",
   "image.origin": "Source",
   "release.changes": "What’s new",
   "field.title": "Optional report fields",

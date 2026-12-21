@@ -1,3 +1,4 @@
+import { checkedRecipient } from '@/lib/recipient';
 import { Attachments } from '@/components/Attachments';
 import { recipientFingerprint } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
@@ -7,7 +8,9 @@ import { loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
 
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
 
-async function compose(entry: HistoryEntry, profile: ProjectProfile): Promise<void> {
+async function compose(entry: HistoryEntry, original: ProjectProfile): Promise<void> {
+  const profile = await checkedRecipient(original, entry.files);
+  if (!profile) return;
   const lines = [entry.description, '', entry.pageUrl, '', `Attach: ${entry.files.join(', ')}`]
     .filter((l, i) => l !== '' || i === 1 || i === 3)
     .join('\n');
@@ -46,7 +49,9 @@ export function HistoryList({ full = false }: { full?: boolean }) {
   } | null>(null);
 
   async function reEmail(entry: HistoryEntry) {
-    const { profiles } = await loadSettings();
+    const settings = await loadSettings().catch(() => null);
+    if (!settings) return window.alert(t('recipient.failed'));
+    const { profiles } = settings;
     const selected = profiles.find(p => p.id === entry.profileId);
     if (selected && entry.recipientFingerprint === await recipientFingerprint(selected)) {
       await compose(entry, selected);

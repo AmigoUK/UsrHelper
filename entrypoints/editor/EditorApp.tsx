@@ -1,3 +1,4 @@
+import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
 import { reportAnswers, type Answers } from '@/lib/reportFields';
 import { cleanImage } from '@/lib/imageImport';
@@ -903,10 +904,12 @@ export function EditorApp() {
       stage = 'export.share';
       const reported = { ...meta, files: files.map((f) => f.path) };
       if (handoff === 'email') {
+        const recipient = await checkedRecipient(profile, reported.files);
+        if (!recipient) return;
         const url = buildMailtoUrl({
-          to: profile.emailTo,
-          cc: profile.emailCc,
-          subject: `${profile.subjectPrefix} ${t('mailto.subject.screenshot')} ${meta.pageTitle ? '— ' + meta.pageTitle : ''}`.trim(),
+          to: recipient.emailTo,
+          cc: recipient.emailCc,
+          subject: `${recipient.subjectPrefix} ${t('mailto.subject.screenshot')} ${meta.pageTitle ? '— ' + meta.pageTitle : ''}`.trim(),
           body: buildReportBody(reported, t),
           truncationNote: t('mailto.truncated'),
         });
@@ -931,7 +934,10 @@ export function EditorApp() {
   if (choose && settings) return <main class="card" style="max-width:540px;margin:10vh auto">
     <p>{t('draft.review')}</p>
     {settings.profiles.map(p => <button style="display:block;margin:8px" key={p.id} onClick={() => {
-      setAnswers({});
+      if (record?.profileId !== p.id) {
+        if (!window.confirm([t('recipient.switch'), p.name, reporterFor(settings.reporter, p)?.customerNo].join('\n'))) return;
+        setAnswers({});
+      }
       setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       setChoose(false);

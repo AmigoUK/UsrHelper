@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.35.1] — 2026-12-21
+
+### Fixed
+- **Verify recipients before opening email.** Check the current project and addresses when prompted. Cancel to keep the exported files without opening email. Resuming the same project retains enabled answers.
+
 ## [0.35.0] — 2026-12-21
 
 ### Added
@@ -401,7 +406,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.1...HEAD
+[0.35.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...v0.33.0

@@ -7,16 +7,26 @@ sessions.
 
 ## Release queue
 
-All eight releases through v0.35.0 have shipped.
+Approved releases in order.
+
+- v0.35.2 · Keep both edits when two tabs save one draft
+- v0.35.3 · Copy or email a saved screenshot without downloading it again
+- v0.36.0 · Recognize and manage local drafts
+- v0.37.0 · Zoom and pan while placing precise annotations and masks
+- v0.38.0 · Capture transient content with optional keyboard shortcuts
+- v0.39.0 · Read and reuse a saved report from its JSON file
+- v0.40.0 · Attach one ZIP containing reviewed screenshot evidence
 
 ## Under review
 
-- [Roadmap validation](ROADMAP.md) with reporters and recipients.
+- [Pilot validation for this cycle](ROADMAP.md).
+- [Previous roadmap validation](ROADMAP-v0.30-v0.35.md) with reporters and recipients.
 
 - **User validation.** Check [annotation readability](TESTING.md#annotation-readability-check), [pasting into real ticket and chat apps](TESTING.md#screenshot-sharing) and [guided reports](TESTING.md#guided-reports).
 
 ## Shipped
 
+- **Verify recipients before opening email** in v0.35.1.
 - **Optional report fields per project** in v0.35.0.
 - **Pair before and after screenshots** in v0.34.0.
 - **Mark moments in a recording** in v0.33.0.

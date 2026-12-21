@@ -1,3 +1,4 @@
+import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
 import { reportAnswers, type Answers } from '@/lib/reportFields';
 import { useReportGuard } from '@/lib/reportGuard';
@@ -671,10 +672,12 @@ export function RecorderApp() {
       stage = 'export.share';
       const reported = { ...meta, files: allFiles.map((f) => f.path) };
       if (handoff === 'email') {
+        const recipient = await checkedRecipient(profile, reported.files);
+        if (!recipient) return;
         const url = buildMailtoUrl({
-          to: profile.emailTo,
-          cc: profile.emailCc,
-          subject: `${profile.subjectPrefix} ${t('mailto.subject.screencast')}`.trim(),
+          to: recipient.emailTo,
+          cc: recipient.emailCc,
+          subject: `${recipient.subjectPrefix} ${t('mailto.subject.screencast')}`.trim(),
           body: buildReportBody(reported, t),
           truncationNote: t('mailto.truncated'),
         });

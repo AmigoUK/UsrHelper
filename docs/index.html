@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.35.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.35.1 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -248,6 +248,7 @@
 <p>After stopping, add a description and click <strong>💾 Save</strong> (writes the <code>.json</code> metadata), <strong>✉ Save + Email</strong>, or <strong>📋 Save + Copy</strong> to put the report in the clipboard as Markdown.</p>
 <p>If the recorder closes before you save a report, open <strong>Clips without a report</strong> in the popup. Expand a session and choose <strong>Show file</strong> to locate a completed clip. Chrome may take a few seconds to mark a deleted file as unavailable. Clearing the download history also disables <strong>Show file</strong>. <strong>Remove from list</strong> keeps your files. The list covers up to 20 sessions. It cannot restore an unfinished clip or resume recording.</p>
 <h2 id="6-history-and-project-profiles">6. History and project profiles</h2>
+<p>Check the current project and addresses when prompted. Cancel to keep the exported files without opening email. Resuming the same project retains enabled answers.</p>
 <p>Enable severity, reproducibility or affected build in a project and save settings. Fill in the fields you need in screenshots and recording reports. Blank fields are omitted. Shared profiles include the field choices without the answers.</p>
 <p>Open View all reports in the popup to search up to 20 local entries by text, file name, project, type or local date. Older reports without a matching project are grouped separately. Removing an entry leaves your downloads untouched.</p>
 <p>After saving, check the file names and sizes. In history, expand Attachments to reveal each PNG, recording part and JSON file. Show file opens its location. If Chrome loses track of a download, look for the listed name manually.</p>
@@ -297,7 +298,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.35.0 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.35.1 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -494,6 +495,7 @@
 <p>Po zatrzymaniu dopisz opis i kliknij <strong>💾 Zapisz</strong> (metadane <code>.json</code>), <strong>✉ Zapisz + Email</strong> albo <strong>📋 Zapisz + Kopiuj</strong>, żeby zgłoszenie trafiło do schowka jako Markdown.</p>
 <p>Jeśli karta nagrywania zamknie się przed zapisaniem raportu, otwórz <strong>Klipy bez raportu</strong> w oknie rozszerzenia. Rozwiń sesję i wybierz <strong>Pokaż plik</strong>, aby znaleźć ukończony klip. Po usunięciu pliku Chrome może potrzebować kilku sekund, aby oznaczyć klip jako niedostępny. Wyczyszczenie historii pobierania również wyłącza opcję <strong>Pokaż plik</strong>. <strong>Usuń z listy</strong> pozostawia pliki na dysku. Lista obejmuje do 20 sesji. Nie można odzyskać niedokończonego klipu ani wznowić nagrywania.</p>
 <h2 id="6-historia-i-profile-projektów">6. Historia i profile projektów</h2>
+<p>Sprawdź projekt i adresy w oknie potwierdzenia. Anulowanie zachowuje pliki bez otwierania poczty. Po wznowieniu tego samego projektu odpowiedzi na aktywne pytania pozostają w szkicu.</p>
 <p>W ustawieniach projektu włącz wagę błędu, powtarzalność lub wersję aplikacji i zapisz ustawienia. Wypełnij potrzebne pola przy zrzucie lub nagraniu. Puste pola są pomijane. Profil udostępnia wybór pól bez odpowiedzi.</p>
 <p>W oknie rozszerzenia wybierz Wszystkie zgłoszenia. Przeszukaj do 20 lokalnych wpisów według tekstu, nazwy pliku, projektu, typu lub daty lokalnej. Wpisy bez przypisanego projektu znajdziesz w osobnej grupie. Usunięcie wpisu pozostawia pobrane pliki na dysku.</p>
 <p>Po zapisie sprawdź nazwy i rozmiary plików. W historii rozwiń Załączniki, aby zobaczyć PNG, części nagrania i JSON. Przycisk Pokaż plik otwiera jego lokalizację. Gdy Chrome utraci wpis o pobraniu, wyszukaj plik po nazwie.</p>
