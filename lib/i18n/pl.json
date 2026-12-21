@@ -1,4 +1,5 @@
 {
+  "files.list": "Załączniki",
   "options.conflict": "Ustawienia zmieniono w innym miejscu. Zapis szkicu zastąpi nowsze dane.",
   "options.compare": "Porównaj ustawienia",
   "options.mine": "Twój szkic",

@@ -1,4 +1,5 @@
 {
+  "files.list": "Attachments",
   "options.conflict": "Settings changed elsewhere. Saving your draft will replace the newer settings.",
   "options.compare": "Compare settings",
   "options.mine": "Your draft",

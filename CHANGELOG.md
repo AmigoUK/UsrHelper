@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.25.0] — 2026-12-21
+
+### Added
+- **Attachment checklist.** After saving, check the file names and sizes. In history, expand Attachments to reveal each PNG, recording part and JSON file. Show file opens its location. If Chrome loses track of a download, look for the listed name manually.
+
 ## [0.24.2] — 2026-12-21
 
 ### Fixed
@@ -327,7 +332,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.2...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.2...v0.25.0
 [0.24.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.1...v0.24.2
 [0.24.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...v0.24.0

@@ -1,3 +1,4 @@
+import { Attachments } from '@/components/Attachments';
 import { alignBounds, alignments, groupBounds, groupOffsets, markerOffsets, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
@@ -684,7 +685,7 @@ export function EditorApp() {
       setPreview(null);
       const { blob, thumbnail, base, meta } = prepared;
       const image = await saveBlob(blob, profile.subfolder, screenshotFilename(base));
-      const json = await saveJson(meta, profile.subfolder, companionFilename(base));
+      const json = await saveJson({ ...meta, files: [image.path] }, profile.subfolder, companionFilename(base));
       const files = [image, json];
       setSavedFiles(files);
       setSavedPng(blob);
@@ -895,6 +896,7 @@ export function EditorApp() {
 
         {savedFiles && (
           <div class="card" style="border-color: var(--ok);">
+            <Attachments files={savedFiles} />
             <div>{t('editor.saved', { path: savedFiles[0].path })}</div>
             {savedPng && <button onClick={async () => {
               setImageStatus(await copyPng(savedPng) ? 'editor.imageCopied' : 'editor.imageRefused');

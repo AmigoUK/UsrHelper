@@ -1,3 +1,4 @@
+import { Attachments } from '@/components/Attachments';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
@@ -58,6 +59,7 @@ export function RecorderApp() {
   const [clipIndex, setClipIndex] = useState(1);
   const [paused, setPaused] = useState(false);
   const [description, setDescription] = useState('');
+  const [savedJson, setSavedJson] = useState<SavedFile>();
   const [savedFiles, setSavedFiles] = useState<SavedFile[]>([]);
   const [limitHit, setLimitHit] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -602,6 +604,7 @@ export function RecorderApp() {
     const meta = await buildMetadata(filePaths);
     try {
       const json = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
+      setSavedJson(json);
       const allFiles = [...savedFiles, json];
       await addHistoryEntry({
         recipientFingerprint: await recipientFingerprint(profile),
@@ -752,11 +755,7 @@ export function RecorderApp() {
           {phase === 'done' && (
             <div>{t('recorder.saved', { n: savedFiles.length, path: profile?.subfolder ?? 'UsrHelper' })}</div>
           )}
-          <ul class="hint" style="margin: 8px 0; padding-left: 18px;">
-            {savedFiles.map((f) => (
-              <li key={f.path}>{f.path}</li>
-            ))}
-          </ul>
+          <Attachments files={savedJson ? [...savedFiles, savedJson] : savedFiles} />
 
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />
@@ -773,7 +772,7 @@ export function RecorderApp() {
           </div>
           {phase === 'done' && (
             <div class="hint" style="margin-top: 8px;">
-              {t('mailto.attachReminder', { files: savedFiles.map((f) => f.path).join(', ') })}
+              {t('mailto.attachReminder', { files: (savedJson ? [...savedFiles, savedJson] : savedFiles).map((f) => f.path).join(', ') })}
             </div>
           )}
           {copied && (

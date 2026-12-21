@@ -1,9 +1,10 @@
+import { Attachments } from '@/components/Attachments';
 import { recipientFingerprint } from '@/lib/profiles';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { buildMailtoUrl } from '@/lib/mailto';
 import { loadHistory, loadSettings } from '@/lib/storage';
-import { showFile } from '@/lib/save';
+
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
 
 async function compose(entry: HistoryEntry, profile: ProjectProfile): Promise<void> {
@@ -24,6 +25,7 @@ async function compose(entry: HistoryEntry, profile: ProjectProfile): Promise<vo
 
 export function HistoryList() {
   const { t } = useT();
+  const [expanded, expand] = useState<string>();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   const [review, setReview] = useState<{
@@ -68,13 +70,16 @@ export function HistoryList() {
             </div>
           </div>
           <div style="display: flex; gap: 6px; margin-top: 6px;">
-            <button style="font-size: 11px; padding: 3px 8px;" onClick={() => showFile(entry.downloadIds[0])}>
-              {t('popup.history.open')}
+            <button style="font-size: 11px; padding: 3px 8px;" aria-expanded={expanded === entry.id} onClick={() => expand(expanded === entry.id ? undefined : entry.id)}>
+              {t('files.list')} ({entry.files.length})
             </button>
             <button style="font-size: 11px; padding: 3px 8px;" onClick={() => void reEmail(entry)}>
               {t('popup.history.mailto')}
             </button>
           </div>
+          {expanded === entry.id && <Attachments files={entry.files.map((path, i) => ({
+            path, downloadId: entry.downloadIds[i],
+          }))} />}
           {review?.entryId === entry.id && (
             <div style="margin-top: 8px; overflow-wrap: anywhere;">
               <label>

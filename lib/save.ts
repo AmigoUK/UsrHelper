@@ -1,5 +1,11 @@
 import { buildDownloadPath } from './filenames';
 
+export function completedPath(requested: string, actual?: string): string {
+  const name = actual?.split(/[\\/]/).pop();
+  if (!name || !name.toLowerCase().endsWith(requested.slice(requested.lastIndexOf('.')).toLowerCase())) return requested;
+  return requested.slice(0, requested.lastIndexOf('/') + 1) + name;
+}
+
 export interface SavedFile {
   /** Path relative to Downloads/. */
   path: string;
@@ -22,7 +28,8 @@ export async function saveBlob(blob: Blob, subfolder: string, filename: string):
       conflictAction: 'uniquify',
     });
     await waitForDownload(downloadId);
-    return { path, downloadId };
+    const [item] = await chrome.downloads.search({ id: downloadId }).catch(() => []);
+    return { path: completedPath(path, item?.filename), downloadId };
   } finally {
     // Give Chrome a moment to open the stream before revoking.
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
