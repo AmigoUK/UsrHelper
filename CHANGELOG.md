@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.19.0] — 2026-12-21
+
 ### Added
 - Discard screenshot asks for confirmation before closing an unsaved editor. Cancelling keeps the current edits.
 - Optional cleanup removes abandoned screenshot originals after 24 hours, 7 days or 30 days from capture. It runs when you save a new interval or open the popup. It starts off for new installations and upgrades.
@@ -286,7 +290,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.15.0...v0.16.0

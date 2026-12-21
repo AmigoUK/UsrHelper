@@ -2,7 +2,7 @@
 
 Research snapshot · 21 December 2026 · baseline [v0.14.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.14.0)
 
-**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Version 0.19.0 is testing optional cleanup of abandoned originals. Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.18.0 describe possible scope without release dates.
+**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Version 0.19.0 adds explicit screenshot discard and optional cleanup of abandoned originals. Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.19.0 describe possible scope without release dates.
 
 ## What users actually asked for
 
