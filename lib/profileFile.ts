@@ -35,6 +35,7 @@ export function buildProfileFile(profile: ProjectProfile): ProfileFile {
     version: VERSION,
     profile: {
       name: profile.name,
+      customerNo: profile.customerNo ?? '',
       emailTo: [...profile.emailTo],
       emailCc: [...profile.emailCc],
       domains: [...(profile.domains ?? [])],
@@ -99,6 +100,7 @@ export function parseProfileFile(raw: string): ParseResult {
     ok: true,
     profile: {
       name: name || 'Imported profile',
+      customerNo: text(source.customerNo, 40).trim(),
       emailTo: recipients(source.emailTo),
       emailCc: recipients(source.emailCc),
       domains,

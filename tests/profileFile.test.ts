@@ -40,6 +40,7 @@ describe('parseProfileFile', () => {
     if (!result.ok) return;
     expect(result.profile).toEqual({
       name: 'Deployment QA',
+      customerNo: '',
       emailTo: ['dev@example.com', 'qa@example.com'],
       emailCc: ['boss@example.com'],
       domains: ['app.example.com', '*.staging.example.com'],
@@ -116,4 +117,19 @@ describe('parseProfileFile', () => {
     expect(result.ok && JSON.stringify(result.profile)).not.toContain('payload');
     expect(result.ok && 'id' in result.profile).toBe(false);
   });
+});
+
+it('round-trips the project customer number', () => {
+  const result = parseProfileFile(JSON.stringify(buildProfileFile({ ...profile, customerNo: 'B-7' })));
+  expect(result.ok && result.profile.customerNo).toBe('B-7');
+});
+
+it('limits imported customer numbers to 40 characters', () => {
+  const result = parseProfileFile(fileText({ profile: { ...profile, customerNo: 'x'.repeat(50) } }));
+  expect(result.ok && result.profile.customerNo).toBe('x'.repeat(40));
+});
+
+it('accepts older files without customer numbers', () => {
+  const result = parseProfileFile(fileText({ profile }));
+  expect(result.ok && result.profile.customerNo).toBe('');
 });

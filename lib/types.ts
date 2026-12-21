@@ -1,6 +1,8 @@
 export type ReportKind = 'screenshot' | 'screencast';
 
 export interface ProjectProfile {
+  /** Overrides the general customer number for reports from this project. */
+  customerNo?: string;
   id: string;
   name: string;
   /** Recipient email addresses. */
@@ -35,6 +37,7 @@ export interface ReporterInfo {
 
 export interface Settings {
   reporter: ReporterInfo;
+  /** Default profile. Retain the original sync key for existing installations. */
   activeProfileId: string;
   profiles: ProjectProfile[];
   showCameraBubble: boolean;
