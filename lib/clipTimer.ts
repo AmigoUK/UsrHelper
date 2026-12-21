@@ -47,6 +47,10 @@ export class ClipTimer {
     this.clipStartedAt = now;
   }
 
+  moment(now: number, clip: number) {
+    return { clip, elapsedMs: Math.floor(this.totalElapsed(now)), offsetMs: Math.floor(this.clipElapsed(now)), label: '' };
+  }
+
   shouldSplit(now: number): boolean {
     return !this.paused && this.clipElapsed(now) >= this.clipMs && !this.shouldStop(now);
   }

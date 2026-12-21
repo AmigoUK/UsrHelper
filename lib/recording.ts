@@ -62,6 +62,11 @@ export class ClipRecorder {
     this.emitTick();
   }
 
+  moment() {
+    if (this.stopped || this.splitting || this.timer.paused || this.recorder?.state !== 'recording') return;
+    return this.timer.moment(performance.now(), this.clipIndex);
+  }
+
   get paused(): boolean {
     return this.timer.paused;
   }

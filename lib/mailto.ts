@@ -1,3 +1,4 @@
+import { momentLines } from './moments';
 import type { ReportMetadata } from './types';
 
 /** Conservative cap — long mailto: URLs break in some mail clients. */
@@ -57,6 +58,7 @@ export function buildReportBody(meta: ReportMetadata, t: Translate): string {
       `${t('meta.userAgent')}: ${meta.environment.userAgent}`,
     );
   }
+  if (meta.moments?.length) lines.push('', t('mark.list'), ...momentLines(meta, t('mark.missing')));
   if (meta.notes.length > 0) {
     lines.push('', `${t('meta.notes')}:`);
     for (const note of meta.notes) {

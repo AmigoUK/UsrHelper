@@ -88,7 +88,15 @@ export interface EnvironmentInfo {
   devicePixelRatio: number;
 }
 
+export interface Moment {
+  clip: number;
+  offsetMs: number;
+  elapsedMs: number;
+  label: string;
+}
+
 export interface ReportMetadata {
+  moments?: Moment[];
   kind: ReportKind;
   reporter?: ReporterInfo;
   description: string;

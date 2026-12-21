@@ -1,4 +1,9 @@
 {
+  "mark.now": "Oznacz moment",
+  "mark.list": "Znaczniki nagrania",
+  "mark.label": "Opis znacznika",
+  "mark.remove": "Usuń znacznik",
+  "mark.missing": "Brak części nagrania",
   "image.open": "Otwórz lub wklej obraz",
   "image.help": "Wybierz projekt, następnie wskaż PNG lub JPEG albo wklej przez Ctrl/⌘+V. Maksymalnie 20 MB, 24 megapiksele i 16384 piksele na bok.",
   "image.failed": "Nie można otworzyć obrazu. Sprawdź rozmiar i format.",

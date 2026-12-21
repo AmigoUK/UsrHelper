@@ -75,6 +75,7 @@ try {
   assert(await dirty(ed));
   await retry.click();
   await ed.waitForFunction(async () => (await chrome.storage.local.get('history')).history?.length === 1);
+  await ed.waitForFunction(() => !document.querySelector('.editor-layout').inert);
   assert.deepEqual(await ed.evaluate(async () => (await chrome.downloads.search({})).map(x => x.mime).sort()),
     ['application/json', 'image/png']);
   assert(!await dirty(ed));
@@ -86,10 +87,18 @@ try {
   await rec.getByText('Start recording', { exact: false }).click();
   await site.bringToFront();
   await rec.locator('button:has-text("Pause")').waitFor();
+  await opts.evaluate(() => chrome.runtime.sendMessage({ type: 'recording:command', command: 'mark' }).catch(() => {}));
   await rec.waitForTimeout(1300);
   await rec.bringToFront();
   await rec.locator('button:has-text("Stop")').click();
   await rec.getByText('Recording saved', { exact: false }).waitFor();
+  await rec.getByLabel('Marker label').fill('Price mismatch');
+  await rec.getByText('Preview export', { exact: true }).click();
+  const marker = JSON.parse(await rec.locator('pre').innerText()).moments[0];
+  assert.equal(marker.label, 'Price mismatch');
+  assert.equal(marker.clip, 1);
+  assert(marker.offsetMs >= 0 && marker.offsetMs <= marker.elapsedMs);
+  console.log('PASS recording marker reaches reviewed JSON');
   await rec.locator('textarea').first().fill('Video description');
   assert(await dirty(rec));
   await rec.evaluate(() => {

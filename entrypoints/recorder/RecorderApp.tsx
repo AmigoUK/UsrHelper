@@ -60,6 +60,11 @@ export function RecorderApp() {
   const [cameraBurned, setCameraBurned] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [elapsed, setElapsed] = useState(0);
+  const [moments, setMoments] = useState<import('@/lib/types').Moment[]>([]);
+  function mark() {
+    const moment = recorderRef.current?.moment();
+    if (moment) setMoments(items => [...items, moment]);
+  }
   const [clipIndex, setClipIndex] = useState(1);
   const [paused, setPaused] = useState(false);
   const [description, setDescription] = useState('');
@@ -174,7 +179,8 @@ export function RecorderApp() {
     const onMessage = (message: BackgroundMessage) => {
       if (message?.type !== 'recording:command') return;
       const h = handlersRef.current;
-      if (message.command === 'mute' || message.command === 'unmute') setMicMuted(message.command === 'mute');
+      if (message.command === 'mark') mark();
+      else if (message.command === 'mute' || message.command === 'unmute') setMicMuted(message.command === 'mute');
       else if (message.command === 'stop') h.stop();
       else if (message.command === 'pause') h.pause();
       else if (message.command === 'resume') h.resume();
@@ -598,6 +604,7 @@ export function RecorderApp() {
   async function buildMetadata(files: string[]): Promise<ReportMetadata> {
     return {
       kind: 'screencast',
+      moments: moments.length ? moments : undefined,
       reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: startedAtRef.current,
@@ -613,10 +620,10 @@ export function RecorderApp() {
   }
 
   const [preview, setPreview] = useState<ReportMetadata>();
-  const revision = () => JSON.stringify([description, !!omit.reporter]);
-  const guard = useReportGuard((baseline) => !!profile &&
-    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false])));
-  const metadata = preview && { ...preview, description };
+  const revision = () => JSON.stringify([description, !!omit.reporter, moments]);
+  const guard = useReportGuard((baseline) => !!profile && phase === 'done' &&
+    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false, []])));
+  const metadata = preview && { ...preview, description, moments: moments.length ? moments : undefined };
 
   const savingRef = useRef(false);
   const [savingReport, setSavingReport] = useState(false);
@@ -768,6 +775,7 @@ export function RecorderApp() {
           {cameraBurned && <div class="hint camera-burned">{t('recorder.camera.burned')}</div>}
           {audioPanel}
           <div class="row">
+            {!paused && <button onClick={mark}>{t('mark.now')} ({moments.length})</button>}
             {mic === 'ready' && <button onClick={() => setMicMuted(!muted)}>
               {t(muted ? 'mic.unmute' : 'mic.mute')}
             </button>}
@@ -802,6 +810,19 @@ export function RecorderApp() {
           )}
           <Attachments files={savedJson ? [...savedFiles, savedJson] : savedFiles} />
 
+          {moments.length > 0 && <fieldset disabled={savingReport}>
+            <legend>{t('mark.list')}</legend>
+            {moments.map((m, i) => <div key={i} style="overflow-wrap:anywhere">
+              {formatElapsed(m.elapsedMs)} · #{m.clip} +{formatElapsed(m.offsetMs)} · {' '}
+              {failedClips.includes(m.clip) ? t('mark.missing') :
+                phase === 'done' ? savedFiles[m.clip - 1]?.path ?? t('mark.missing') : ''}
+              <input aria-label={t('mark.label')} maxLength={120} value={m.label} onInput={event => {
+                const label = event.currentTarget.value;
+                setMoments(items => items.map((item, j) => i === j ? { ...item, label } : item));
+              }} />
+              <button onClick={() => setMoments(items => items.filter((_, j) => i !== j))}>{t('mark.remove')}</button>
+            </div>)}
+          </fieldset>}
           <div inert={savingReport} aria-busy={savingReport}>
           {phase === 'done' && (metadata ? <>
             <Review meta={metadata} omit={omit} change={setOmit} />

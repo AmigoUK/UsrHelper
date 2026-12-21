@@ -1,3 +1,4 @@
+import { momentLines } from './moments';
 import type { ReportMetadata } from './types';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -17,6 +18,9 @@ export function buildMarkdownReport(meta: ReportMetadata, t: Translate): string 
   if (meta.description.trim()) parts.push(meta.description.trim());
   parts.push(table(meta, t));
 
+  if (meta.moments?.length) {
+    parts.push('### ' + t('mark.list') + '\n' + momentLines(meta, t('mark.missing')).map(s => '- ' + s).join('\n'));
+  }
   const notes = noteList(meta);
   if (notes) parts.push(`### ${t('meta.notes')}\n\n${notes}`);
 

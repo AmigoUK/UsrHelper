@@ -52,7 +52,7 @@ export function PopupApp() {
     return () => clearInterval(id);
   }, [hasRec, until]);
 
-  const command = async (c: 'pause' | 'resume' | 'stop' | 'mute' | 'unmute') => {
+  const command = async (c: 'pause' | 'resume' | 'stop' | 'mute' | 'unmute' | 'mark') => {
     try {
       await sendToBackground({ type: 'recording:command', command: c });
     } finally {
@@ -161,6 +161,7 @@ export function PopupApp() {
             </div>
             {rec.mic && <div class="hint" role="status">{t(audioLabel(rec.mic, rec.tabAudio ?? 'off', rec.micMuted))}</div>}
             <div class="row" style="margin-top: 6px;">
+              {rec.phase === 'recording' && <button onClick={() => command('mark')}>{t('mark.now')}</button>}
               {rec.mic === 'ready' && <button onClick={() => command(rec.micMuted ? 'unmute' : 'mute')}>
                 {t(rec.micMuted ? 'mic.unmute' : 'mic.mute')}
               </button>}

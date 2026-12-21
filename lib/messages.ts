@@ -34,7 +34,7 @@ export type BackgroundMessage =
   | { type: 'recording:begin'; surface: CaptureSurface; camera: boolean }
   | { type: 'recording:countdown'; n: number; label: string }
   | { type: 'recording:end' }
-  | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' | 'mute' | 'unmute' }
+  | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' | 'mute' | 'unmute' | 'mark' }
   | { type: 'camera:mayStart' }
   | { type: 'camera:failed' }
   | { type: 'camera:status'; live: boolean };

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.33.0] — 2026-12-21
+
+### Added
+- **Mark moments in a recording.** Choose Mark moment in the recorder or popup while recording. After Stop, label or remove markers. The report lists elapsed time, clip and offset for each marker. Pauses are excluded.
+
 ## [0.32.0] — 2026-12-21
 
 ### Added
@@ -382,7 +387,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.3...v0.31.0
 [0.30.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.2...v0.30.3
