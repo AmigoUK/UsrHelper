@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.28.0] — 2026-12-21
+
+### Added
+- **Edit labels and sticky notes in place.** Use Select and double-click a label or note, or select one and press Enter. Confirm text with Enter and notes with Ctrl/Cmd+Enter. Escape cancels. Undo reverses the entire edit.
+
 ## [0.27.0] — 2026-12-21
 
 ### Added
@@ -342,7 +347,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.2...v0.25.0

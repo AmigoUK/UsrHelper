@@ -105,6 +105,7 @@ export function EditorApp() {
   const [textInput, setTextInput] = useState<{
     x: number;
     y: number;
+    initial?: string;
     screenX: number;
     screenY: number;
     mode: 'text' | 'note';
@@ -125,7 +126,7 @@ export function EditorApp() {
   // being removed from the DOM, so Enter/Escape and the blur handler can both
   // reach commitText(); `textInput` state clears too late to stop the second
   // one. This ref is cleared synchronously and is the single commit gate.
-  const textAnchor = useRef<(Point & { mode: 'text' | 'note' }) | null>(null);
+  const textAnchor = useRef<(Point & { mode: 'text' | 'note'; editId?: string }) | null>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -280,6 +281,9 @@ export function EditorApp() {
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
         e.preventDefault();
         redo();
+      } else if (e.key === 'Enter' && selected.length === 1 && !(e.target as HTMLElement)?.closest('button, select, a')) {
+        const item = annotations.current.find(a => a.id === selected[0]);
+        if (item) { e.preventDefault(); editText(item); }
       } else if (e.key === 'Escape') {
         setSelected([]);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.length) {
@@ -315,6 +319,20 @@ export function EditorApp() {
     return Math.max(2, Math.round((size * base.width) / 1400));
   }
 
+  function editText(item: Annotation) {
+    if (item.kind !== 'text' && item.kind !== 'note') return;
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    const { x, y, kind: mode } = item;
+    textAnchor.current = { x, y, mode, editId: item.id };
+    setSelected([item.id]);
+    setTextInput({
+      x, y, mode, initial: item.text,
+      screenX: Math.max(0, Math.min(rect.left + x * rect.width / canvas.width, window.innerWidth - 344)),
+      screenY: Math.max(0, Math.min(rect.top + y * rect.height / canvas.height, window.innerHeight - 150)),
+    });
+  }
+
   function onPointerDown(e: MouseEvent) {
     if (!record || textInput) return;
     const p = canvasPoint(e);
@@ -334,6 +352,11 @@ export function EditorApp() {
             ? selected.filter(id => id !== hit.id)
             : [...selection.filter(canAlign).map(a => a.id), hit.id]);
         }
+        return;
+      }
+      if (e.detail === 2 && (hit.kind === 'note' || hit.kind === 'text')) {
+        e.preventDefault();
+        editText(hit);
         return;
       }
       const items = selected.includes(hit.id) ? selection : [hit];
@@ -525,7 +548,13 @@ export function EditorApp() {
     // Claim the anchor: whichever trigger fires first commits, the rest no-op.
     const anchor = textAnchor.current;
     textAnchor.current = null;
-    if (anchor && value.trim() && anchor.mode === 'note') {
+    if (anchor?.editId) {
+      const item = annotations.current.find(a => a.id === anchor.editId);
+      if (value.trim() && (item?.kind === 'text' || item?.kind === 'note') && item.text !== value) {
+        snapshot();
+        item.text = value;
+      }
+    } else if (anchor && value.trim() && anchor.mode === 'note') {
       snapshot();
       const { x, y } = notePlacement(canvasRef.current!.getContext('2d')!, { ...anchor, text: value });
       annotations.current.push({
@@ -769,6 +798,7 @@ export function EditorApp() {
           >
           <textarea
             class="editor-text-input"
+            defaultValue={textInput.initial}
             ref={focusTextArea}
             style="position: static;"
             onKeyDown={(e) => {

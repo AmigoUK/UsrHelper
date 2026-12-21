@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.28.0 · Fix typos in existing labels and notes without redrawing them.
 - v0.29.0 · Mute narration mid-recording while keeping shared tab sound.
 - v0.30.0 · Find an older report by project and remove its local entry.
 
@@ -19,6 +18,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Edit labels and sticky notes in place** in v0.28.0.
 - **Delayed visible screenshots** in v0.27.0.
 - **Per-report privacy controls** in v0.26.0.
 - **Attachment checklist** in v0.25.0.
