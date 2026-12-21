@@ -321,9 +321,11 @@ try {
   assert.equal(await reopened.evaluate(async () => (await chrome.downloads.search({})).length), before + 3);
   console.log('PASS paired draft reopened, failed second image retried without duplication');
   await reopened.getByText('Preview export', { exact: true }).click();
+  await reopened.locator('dialog').getByLabel('Reporter details').check();
   await reopened.getByText('Prepare ZIP', { exact: true }).click();
   await reopened.getByText(/report.md · .* B/).waitFor();
   const previewJSON = JSON.parse(await reopened.locator('dialog pre').innerText());
+  assert(!previewJSON.reporter);
   const rendered = await reopened.locator('dialog img').evaluateAll(images => Promise.all(images.map(async img =>
     Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())))));
   const zipCount = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history.length);
@@ -350,6 +352,20 @@ try {
     assert.deepEqual(await archive.file(previewJSON.files[i]).async('nodebuffer'), Buffer.from(bytes));
   }
   console.log('PASS retried ZIP matches reviewed PNGs and JSON with one history entry');
+  assert(!(await archive.file('report.md').async('string')).includes('QA-NEW'));
+  await reopened.evaluate(() => {
+    const search = chrome.downloads.search.bind(chrome.downloads);
+    chrome.downloads.search = async q => (await search(q)).map(item => item.mime === 'application/zip'
+      ? { ...item, filename: '/tmp/collision (1).zip' } : item);
+  });
+  await reopened.getByRole('button', { name: /Save another ZIP/ }).click();
+  await reopened.waitForFunction(() => !document.querySelector('.editor-layout').inert &&
+    document.body.textContent.includes('collision (1).zip'));
+  const again = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  assert.equal(again.length, zipCount + 2);
+  assert.deepEqual(again[0].files, ['UsrHelper/collision (1).zip']);
+  assert.equal(again[1].files.length, 1);
+  console.log('PASS ZIP repeat, name collision and reporter exclusion');
   await reopened.getByText('Edit image 1').click();
   await reopened.getByText('Edit image 2').click();
   reopened.once('dialog', d => d.accept());

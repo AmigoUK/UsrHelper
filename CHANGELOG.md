@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.40.4] — 2026-12-21
+
+### Fixed
+- **Keep the ZIP format for additional copies.** After saving a ZIP, choose Save another ZIP to repeat the reviewed package. Separate files switches to PNG and JSON. Copy and email reuse the saved attachment.
+
 ## [0.40.3] — 2026-12-21
 
 ### Fixed
@@ -456,7 +461,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.3...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.4...HEAD
+[0.40.4]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.3...v0.40.4
 [0.40.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.2...v0.40.3
 [0.40.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.1...v0.40.2
 [0.40.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.0...v0.40.1

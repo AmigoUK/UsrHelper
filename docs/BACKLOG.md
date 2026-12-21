@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.40.4 · Save another ZIP without silently switching formats
 - v0.41.0 · Open a screenshot ZIP locally, with images and report together
 - v0.42.0 · Remember privacy choices by project
 - v0.43.0 · Compare two final screenshots side by side or with a slider
@@ -32,6 +31,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Keep the ZIP format for additional copies** in v0.40.4.
 - **Keep attachment names in long emails** in v0.40.3.
 - **Read compatible reports across app updates** in v0.40.2.
 - **Keep local answers when a project changes** in v0.40.1.

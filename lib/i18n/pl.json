@@ -1,4 +1,5 @@
 {
+  "archive.again": "Zapisz kolejny ZIP",
   "mailto.manual": "Wiadomość przekracza limit odnośnika e-mail. Skopiuj dane poniżej i ręcznie załącz wymienione pliki.",
   "mailto.zipNote": "Wiadomość skrócona. Pełny raport znajdziesz w pliku report.json wewnątrz ZIP.",
   "reader.schema": "Nieobsługiwana wersja formatu raportu. Sprawdź aktualizacje UsrHelper.",

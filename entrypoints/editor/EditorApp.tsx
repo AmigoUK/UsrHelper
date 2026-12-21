@@ -886,6 +886,7 @@ export function EditorApp() {
     try {
       const key = revision();
       let job = pending.current;
+      const repeated = archive && job?.key === key && archive === job.archive ? job.prepared : undefined;
       if (archive) {
         invalidateExport();
         job = null;
@@ -905,7 +906,7 @@ export function EditorApp() {
         if (job.archive) job.image = undefined;
         else job = pending.current = null;
       }
-      const prepared = job?.prepared ?? preview ?? await prepareExport();
+      const prepared = repeated ?? job?.prepared ?? preview ?? await prepareExport();
       if (handoff === 'preview') {
         setPreview(prepared);
         return;
@@ -1025,9 +1026,14 @@ export function EditorApp() {
 
   const sidebarDisabled = !record || !profile || busy || !!cropRect || !!textInput;
   const reuse = !!savedFiles && pending.current?.complete && pending.current.key === revision();
+  const savedZip = reuse ? pending.current?.archive : undefined;
   const actions = (
     <div class="row">
-      <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>💾 {t(reuse ? 'editor.newCopy' : 'editor.save')}</button>
+      {savedZip && <button class="primary" disabled={sidebarDisabled}
+        onClick={() => save('none', savedZip)}>💾 {t('archive.again')}</button>}
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>
+        💾 {t(savedZip ? 'archive.loose' : reuse ? 'editor.newCopy' : 'editor.save')}
+      </button>
       <button class="primary" disabled={sidebarDisabled} onClick={() => save('email')}>✉ {t(reuse ? 'editor.emailReport' : 'editor.saveEmail')}</button>
       <button class="primary" disabled={sidebarDisabled} onClick={() => save('clipboard')}>📋 {t(reuse ? 'editor.copyReport' : 'editor.saveCopy')}</button>
     </div>

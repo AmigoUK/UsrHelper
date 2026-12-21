@@ -3,7 +3,7 @@
   "description": "Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.",
   "license": "MIT",
   "private": true,
-  "version": "0.40.3",
+  "version": "0.40.4",
   "type": "module",
   "scripts": {
     "dev": "wxt",
