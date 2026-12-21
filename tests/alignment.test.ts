@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { alignBounds, groupOffsets, groupBounds } from '../lib/annotations/alignment';
+import { alignBounds, groupOffsets, groupBounds, markerOffsets } from '../lib/annotations/alignment';
 
 const marker = { x: 100, y: 200, w: 40, h: 40 };
 
@@ -51,4 +51,17 @@ it.each([
   ['top', [0, 0], [0, -30]], ['middle', [0, 20], [0, -15]], ['bottom', [0, 40], [0, 0]],
 ] as const)('aligns unequal boxes to the group %s', (mode, a, b) => {
   expect(groupOffsets(boxes, mode).map(p => [p.x, p.y])).toEqual([a, b]);
+});
+
+it.each(['x', 'y'] as const)('distributes unsorted markers along %s without renumbering', axis => {
+  const cross = axis === 'x' ? 'y' : 'x';
+  const points = [{ x: 40, y: 40 }, { x: 0, y: 0 }, { x: 10, y: 10 }, { x: 100, y: 100 }];
+  const offsets = markerOffsets(points, axis);
+  expect(offsets.map((p, i) => p[cross] + points[i][cross])).toEqual([50, 50, 50, 50]);
+  expect(offsets.map((p, i) => p[axis] + points[i][axis])).toEqual([200 / 3, 0, 100 / 3, 100]);
+});
+it('does not collapse markers with no span or move a pair', () => {
+  const points = [0, 20, 80].map(y => ({ x: 0, y }));
+  expect(markerOffsets(points, 'x')).toEqual(points.map(() => ({ x: 0, y: 0 })));
+  expect(markerOffsets(points.slice(1), 'y')).toEqual([{ x: 0, y: 0 }, { x: 0, y: 0 }]);
 });

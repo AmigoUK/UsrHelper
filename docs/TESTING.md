@@ -11,6 +11,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Editor
 
+- [ ] Select three or more unevenly spaced markers. Check row and column spacing, unchanged numbers, undo, redo and exported positions. Adding a shape should hide distribution controls.
 - [ ] Select shapes of different sizes with Ctrl or Command. Verify six alignment commands, group drag, Delete, Esc, undo and PNG. Try adding a redaction and a mosaic. Neither should move with the group.
 - [ ] Every tool draws: marker, rectangle, ellipse, arrow, text (Enter commits, Esc cancels), step markers auto-number 1-2-3.
 - [ ] **Anonymization brush**: paint over text → mosaic; check the saved PNG and thumbnail at full size. Pixelation can leave clues. Use only synthetic text in this test.
@@ -71,7 +72,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.22.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.23.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

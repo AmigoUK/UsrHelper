@@ -134,3 +134,4 @@
 }
 .group-controls strong { grid-column: 1 / -1; font-size: 13px; }
 .group-controls button { padding: 5px 2px; font-size: 13px; }
+.group-controls .row, .group-controls .hint { grid-column: 1 / -1; }

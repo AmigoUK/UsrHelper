@@ -9,7 +9,6 @@ sessions.
 
 Approved on 2026-12-21. Implement and release in order.
 
-- v0.23.0 · Space numbered markers evenly in a row or column.
 - v0.24.0 · Optionally record shared tab audio.
 
 ## Under review
@@ -18,6 +17,7 @@ Approved on 2026-12-21. Implement and release in order.
 
 ## Shipped
 
+- **Space numbered markers evenly** in v0.23.0.
 - **Select and align multiple annotations** in v0.22.0.
 - **Microphone status and video-only capture while permission is pending** in v0.21.0.
 - **Clips without a report** in v0.20.0.

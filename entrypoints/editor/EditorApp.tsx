@@ -1,4 +1,4 @@
-import { alignBounds, alignments, groupBounds, groupOffsets, type Bounds } from '@/lib/annotations/alignment';
+import { alignBounds, alignments, groupBounds, groupOffsets, markerOffsets, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -112,6 +112,7 @@ export function EditorApp() {
   const baseIndex = useRef(0);
   const annotations = useRef<Annotation[]>([]);
   const selection = annotations.current.filter(a => selected.includes(a.id));
+  const markers = selection.length >= 3 && selection.every(a => a.kind === 'step') ? selection : [];
   const undoStack = useRef<HistorySnapshot[]>([]);
   const redoStack = useRef<HistorySnapshot[]>([]);
   const drawing = useRef<Annotation | null>(null);
@@ -855,6 +856,18 @@ export function EditorApp() {
                     {t(`editor.align.${mode}`)}
                   </button>
                 ))}
+                {markers.length > 0 && (
+                  <div class="row">
+                    {(['x', 'y'] as const).map(axis => (
+                      <button key={axis} disabled={!markers.some(m => m[axis] !== markers[0][axis])}
+                        onClick={() => arrange(markerOffsets(markers, axis))}>
+                        {t(`editor.distribute.${axis}`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {selection.every(a => a.kind === 'step') && markers.length === 0 &&
+                  <div class="hint">{t('editor.distribute.hint')}</div>}
               </div>
             )}
           </div>

@@ -68,3 +68,21 @@ export function groupOffsets(boxes: Bounds[], mode: Alignment): Point[] {
     }
   });
 }
+
+/** Space centers in their current spatial order. Keep drawing order and numbering intact. */
+export function markerOffsets(points: Point[], axis: 'x' | 'y'): Point[] {
+  const cross = axis === 'x' ? 'y' : 'x';
+  const order = points.map((_, i) => i).sort((a, b) => points[a][axis] - points[b][axis]);
+  const offsets = points.map(() => ({ x: 0, y: 0 }));
+  if (points.length < 3) return offsets;
+  const start = points[order[0]][axis];
+  const span = points[order[order.length - 1]][axis] - start;
+  if (!span) return offsets;
+  const values = points.map(p => p[cross]);
+  const line = (Math.min(...values) + Math.max(...values)) / 2;
+  order.forEach((i, rank) => {
+    offsets[i][axis] = start + span * rank / (points.length - 1) - points[i][axis];
+    offsets[i][cross] = line - points[i][cross];
+  });
+  return offsets;
+}

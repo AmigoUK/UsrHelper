@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.23.0] — 2026-12-21
+
+### Added
+- **Space numbered markers evenly.** Select at least three numbered step markers without other shapes. **Even row** places their centers at equal intervals from left to right. **Even column** works from top to bottom. The line passes through the middle of the selected center positions on the other axis. The outer positions along the chosen axis and the marker numbers are preserved. Undo restores the previous arrangement.
+
 ## [0.22.0] — 2026-12-21
 
 ### Added
@@ -307,7 +312,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...v0.20.0

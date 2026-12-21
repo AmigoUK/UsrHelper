@@ -95,6 +95,21 @@ try {
       assert(await snapshot() !== before);
       await undo();
       assert.equal(await snapshot(), before, 'Group drag and delete each take one undo');
+      for (const name of ['Even row', 'Even column']) {
+        await selectPair();
+        assert.equal(await editor.getByRole('button', { name }).count(), 0);
+        await toggleItem(origin);
+        await editor.getByRole('button', { name }).click();
+        await editor.keyboard.press('Escape');
+        const arranged = await snapshot();
+        assert(arranged !== before);
+        await undo();
+        assert.equal(await snapshot(), before);
+        await editor.getByText('Redo', { exact: false }).click();
+        assert.equal(await snapshot(), arranged);
+        await undo();
+        console.log('PASS', name, 'for three steps, undo and redo');
+      }
       console.log('PASS Multiple selection, alignment, movement and deletion');
     }
 
