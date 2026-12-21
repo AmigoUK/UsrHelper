@@ -40,3 +40,31 @@ export function alignBounds(box: Bounds, targets: Bounds[], scale: number) {
     y: nearest(box.y, box.h, targets, 'y', limit),
   };
 }
+
+export function groupBounds(boxes: Bounds[]): Bounds {
+  const x = Math.min(...boxes.map(b => b.x));
+  const y = Math.min(...boxes.map(b => b.y));
+  return {
+    x, y,
+    w: Math.max(...boxes.map(b => b.x + b.w)) - x,
+    h: Math.max(...boxes.map(b => b.y + b.h)) - y,
+  };
+}
+
+export const alignments = ['left', 'center', 'right', 'top', 'middle', 'bottom'] as const;
+export type Alignment = typeof alignments[number];
+
+export function groupOffsets(boxes: Bounds[], mode: Alignment): Point[] {
+  if (boxes.length < 2) return boxes.map(() => ({ x: 0, y: 0 }));
+  const g = groupBounds(boxes);
+  return boxes.map(b => {
+    switch (mode) {
+      case 'left': return { x: g.x - b.x, y: 0 };
+      case 'center': return { x: g.x - b.x + (g.w - b.w) / 2, y: 0 };
+      case 'right': return { x: g.x - b.x + g.w - b.w, y: 0 };
+      case 'top': return { x: 0, y: g.y - b.y };
+      case 'middle': return { x: 0, y: g.y - b.y + (g.h - b.h) / 2 };
+      case 'bottom': return { x: 0, y: g.y - b.y + g.h - b.h };
+    }
+  });
+}

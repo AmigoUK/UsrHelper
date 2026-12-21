@@ -1,4 +1,4 @@
-import { alignBounds, type Bounds } from '@/lib/annotations/alignment';
+import { alignBounds, alignments, groupBounds, groupOffsets, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -90,14 +90,14 @@ export function EditorApp() {
   const [cropRect, setCropRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [guides, setGuides] = useState(false);
   const drag = useRef<{
-    item: Annotation;
+    items: Annotation[];
     bounds: Bounds;
     targets: Bounds[];
     last: Point;
     applied: Point;
     moved: boolean;
   } | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   const [textInput, setTextInput] = useState<{
     x: number;
     y: number;
@@ -111,6 +111,7 @@ export function EditorApp() {
   const bases = useRef<HTMLCanvasElement[]>([]);
   const baseIndex = useRef(0);
   const annotations = useRef<Annotation[]>([]);
+  const selection = annotations.current.filter(a => selected.includes(a.id));
   const undoStack = useRef<HistorySnapshot[]>([]);
   const redoStack = useRef<HistorySnapshot[]>([]);
   const drawing = useRef<Annotation | null>(null);
@@ -176,7 +177,7 @@ export function EditorApp() {
   const currentBase = () => bases.current[baseIndex.current];
 
   // Repaint overlays after Preact commits the new selection or crop coordinates.
-  useLayoutEffect(() => redraw(), [cropRect, selectedId]);
+  useLayoutEffect(() => redraw(), [cropRect, selected]);
 
   function redraw(extra?: Annotation | null) {
     const canvas = canvasRef.current;
@@ -202,9 +203,8 @@ export function EditorApp() {
       ctx.fillRect(cropRect.x + cropRect.w, cropRect.y, base.width - cropRect.x - cropRect.w, cropRect.h);
       ctx.restore();
     }
-    if (selectedId) {
-      const a = annotations.current.find((x) => x.id === selectedId);
-      if (a) {
+    for (const a of annotations.current) {
+      if (selected.includes(a.id)) {
         const box = annotationBounds(a, ctx);
         ctx.save();
         ctx.strokeStyle = '#38bdf8';
@@ -241,7 +241,7 @@ export function EditorApp() {
     redoStack.current.push({ annotations: structuredClone(annotations.current), baseIndex: baseIndex.current });
     annotations.current = prev.annotations;
     baseIndex.current = prev.baseIndex;
-    setSelectedId(null);
+    setSelected([]);
     setCropRect(null);
     redraw();
     forceRender((n) => n + 1);
@@ -254,7 +254,7 @@ export function EditorApp() {
     undoStack.current.push({ annotations: structuredClone(annotations.current), baseIndex: baseIndex.current });
     annotations.current = next.annotations;
     baseIndex.current = next.baseIndex;
-    setSelectedId(null);
+    setSelected([]);
     redraw();
     forceRender((n) => n + 1);
   }
@@ -275,10 +275,13 @@ export function EditorApp() {
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
         e.preventDefault();
         redo();
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+      } else if (e.key === 'Escape') {
+        setSelected([]);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.length) {
+        e.preventDefault();
         snapshot();
-        annotations.current = annotations.current.filter((a) => a.id !== selectedId);
-        setSelectedId(null);
+        annotations.current = annotations.current.filter((a) => !selected.includes(a.id));
+        setSelected([]);
         redraw();
       }
     };
@@ -290,7 +293,7 @@ export function EditorApp() {
       window.removeEventListener('keydown', onShift);
       window.removeEventListener('keyup', onShift);
     };
-  }, [selectedId, busy, preview]);
+  }, [selected, busy, preview]);
 
   function canvasPoint(e: MouseEvent): Point {
     const canvas = canvasRef.current!;
@@ -316,22 +319,33 @@ export function EditorApp() {
       const canvas = canvasRef.current!;
       const ctx = canvas.getContext('2d')!;
       const hit = [...annotations.current].reverse().find(a => hitTest(a, p, ctx));
-      setSelectedId(hit?.id ?? null);
-      if (hit) {
-        const targets: Bounds[] = [];
-        if (guides && canAlign(hit)) {
-          for (const other of annotations.current) {
-            if (other === hit || !canAlign(other)) continue;
-            const b = annotationBounds(other, ctx);
-            if (b.x + b.w >= 0 && b.y + b.h >= 0 && b.x <= canvas.width && b.y <= canvas.height) targets.push(b);
-          }
-          targets.push({ x: 0, y: 0, w: canvas.width, h: canvas.height });
-        }
-        drag.current = {
-          item: hit, bounds: annotationBounds(hit, ctx), targets,
-          last: p, applied: { x: 0, y: 0 }, moved: false,
-        };
+      if (!hit) {
+        setSelected([]);
+        return;
       }
+      if (e.ctrlKey || e.metaKey) {
+        if (canAlign(hit)) {
+          setSelected(selected.includes(hit.id)
+            ? selected.filter(id => id !== hit.id)
+            : [...selection.filter(canAlign).map(a => a.id), hit.id]);
+        }
+        return;
+      }
+      const items = selected.includes(hit.id) ? selection : [hit];
+      if (!selected.includes(hit.id)) setSelected([hit.id]);
+      const targets: Bounds[] = [];
+      if (guides && canAlign(hit)) {
+        for (const other of annotations.current) {
+          if (items.includes(other) || !canAlign(other)) continue;
+          const b = annotationBounds(other, ctx);
+          if (b.x + b.w >= 0 && b.y + b.h >= 0 && b.x <= canvas.width && b.y <= canvas.height) targets.push(b);
+        }
+        targets.push({ x: 0, y: 0, w: canvas.width, h: canvas.height });
+      }
+      drag.current = {
+        items, bounds: groupBounds(items.map(a => annotationBounds(a, ctx))), targets,
+        last: p, applied: { x: 0, y: 0 }, moved: false,
+      };
       return;
     }
     if (tool === 'text' || tool === 'note') {
@@ -382,6 +396,30 @@ export function EditorApp() {
     }
   }
 
+  // Notes can be clamped against a cropped edge. Start from the visible position.
+  function normalizeNotes(items: Annotation[]) {
+    const ctx = canvasRef.current!.getContext('2d')!;
+    for (const a of items) {
+      if (a.kind !== 'note') continue;
+      const { x, y } = annotationBounds(a, ctx);
+      a.x = x;
+      a.y = y;
+    }
+  }
+
+  function arrange(offsets: Point[]) {
+    if (!offsets.some(p => Math.abs(p.x) > 1e-8 || Math.abs(p.y) > 1e-8)) return;
+    snapshot();
+    normalizeNotes(selection);
+    selection.forEach((item, i) => moveAnnotation(item, offsets[i].x, offsets[i].y));
+    redraw();
+  }
+
+  function selectionBounds() {
+    const ctx = canvasRef.current!.getContext('2d')!;
+    return selection.map(a => annotationBounds(a, ctx));
+  }
+
   function moveSelection(p: Point, bypass: boolean) {
     const state = drag.current;
     const start = dragStart.current;
@@ -401,13 +439,9 @@ export function EditorApp() {
     if (!state.moved && (x || y)) {
       snapshot();
       state.moved = true;
-      // Notes can be clamped against a cropped edge. Start from the visible position.
-      if (state.item.kind === 'note') {
-        state.item.x = b.x;
-        state.item.y = b.y;
-      }
+      normalizeNotes(state.items);
     }
-    moveAnnotation(state.item, x - state.applied.x, y - state.applied.y);
+    for (const item of state.items) moveAnnotation(item, x - state.applied.x, y - state.applied.y);
     state.applied = { x, y };
     redraw();
     if (match?.x || match?.y) {
@@ -772,7 +806,7 @@ export function EditorApp() {
               title={t(`editor.tool.${tl}`)}
               onClick={() => {
                 setTool(tl);
-                setSelectedId(null);
+                setSelected([]);
                 if (tl !== 'crop') setCropRect(null);
               }}
             >
@@ -812,6 +846,17 @@ export function EditorApp() {
               {t('editor.guides')}
             </label>
             {guides && <div class="hint">{t('editor.guidesHint')}</div>}
+            <div class="hint">{t('editor.groupHint')}</div>
+            {selection.length > 1 && (
+              <div class="group-controls">
+                <strong>{t('editor.align', { n: selection.length })}</strong>
+                {alignments.map(mode => (
+                  <button key={mode} onClick={() => arrange(groupOffsets(selectionBounds(), mode))}>
+                    {t(`editor.align.${mode}`)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {tool === 'redact' && <div class="hint">{t('editor.redactHint')}</div>}

@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.21.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.22.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -111,6 +111,8 @@ Narzędzia (pasek po prawej):
 | **Kadruj** | Przeciągnij prostokąt i kliknij „Zastosuj kadr". |
 
 ### Wyrównywanie adnotacji
+
+Wybierz **Zaznacz**, kliknij adnotację, a kolejne dodawaj lub usuwaj z zaznaczenia przez **Ctrl+kliknięcie** lub **⌘+kliknięcie**. Wyrównaj krawędzie lub środki w obrębie zaznaczenia. Przeciągnij dowolny zaznaczony obiekt, aby przesunąć całą grupę. Delete usuwa zaznaczone obiekty, a Esc usuwa zaznaczenie. Każdą operację można cofnąć jednym kliknięciem. Zasłony i mozaiki pozostają osobno.
 
 Wybierz **Zaznacz** i włącz **Przyciągaj do prowadnic**. Przesuń znacznik, tekst lub kształt w pobliże innej adnotacji albo krawędzi obrazu. Różowe linie wskazują wyrównane krawędzie i środki. Przytrzymaj **Shift**, aby przesuwać swobodnie. Żeby zachować tę pozycję, puść przycisk myszy przed zwolnieniem klawisza Shift.
 

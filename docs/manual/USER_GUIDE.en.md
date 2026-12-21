@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.21.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.22.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -111,6 +111,8 @@ Tools (right-hand panel):
 | **Crop** | Drag a rectangle and click "Apply crop". |
 
 ### Aligning annotations
+
+In **Select**, click an annotation, then use **Ctrl+click** or **⌘+click** to add or remove others. Align their left, center or right positions, or their top, middle or bottom positions within the selection. Drag any selected item to move the group. Delete removes the selection and Esc clears it. Each action takes one undo. Redactions and mosaics stay separate.
 
 Choose **Select** and enable **Snap to alignment guides**. Drag a marker, label or shape close to another annotation or the image boundary. Pink lines show matching edges and centers. Hold **Shift** to move freely and release the mouse before releasing Shift to keep that position.
 

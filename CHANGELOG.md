@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.22.0] — 2026-12-21
+
+### Added
+- **Select and align multiple annotations.** In **Select**, click an annotation, then use **Ctrl+click** or **⌘+click** to add or remove others. Align their left, center or right positions, or their top, middle or bottom positions within the selection. Drag any selected item to move the group. Delete removes the selection and Esc clears it. Each action takes one undo. Redactions and mosaics stay separate.
+
 ## [0.21.0] — 2026-12-21
 
 ### Added
@@ -302,7 +307,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...v0.19.0

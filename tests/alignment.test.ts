@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { alignBounds } from '../lib/annotations/alignment';
+import { alignBounds, groupOffsets, groupBounds } from '../lib/annotations/alignment';
 
 const marker = { x: 100, y: 200, w: 40, h: 40 };
 
@@ -40,4 +40,15 @@ it('handles exact image edges at zero and no targets', () => {
   const image = { x: 0, y: 0, w: 1280, h: 720 };
   expect(alignBounds({ ...marker, x: -3 }, [image], 1).x).toEqual({ offset: 3, guide: 0 });
   expect(alignBounds(marker, [], 1)).toEqual({ x: undefined, y: undefined });
+});
+
+const boxes = [{ x: 10, y: 20, w: 30, h: 20 }, { x: 70, y: 50, w: 10, h: 30 }];
+it('measures the group including each object extent', () => {
+  expect(groupBounds(boxes)).toEqual({ x: 10, y: 20, w: 70, h: 60 });
+});
+it.each([
+  ['left', [0, 0], [-60, 0]], ['center', [20, 0], [-30, 0]], ['right', [40, 0], [0, 0]],
+  ['top', [0, 0], [0, -30]], ['middle', [0, 20], [0, -15]], ['bottom', [0, 40], [0, 0]],
+] as const)('aligns unequal boxes to the group %s', (mode, a, b) => {
+  expect(groupOffsets(boxes, mode).map(p => [p.x, p.y])).toEqual([a, b]);
 });

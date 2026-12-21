@@ -2,7 +2,7 @@
 
 Research snapshot · 21 December 2026 · baseline [v0.14.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.14.0)
 
-**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Version 0.19.0 adds explicit screenshot discard and optional cleanup of abandoned originals. Version 0.20.0 adds [Clips without a report](TESTING.md#clips-without-a-report) for interrupted recordings. Version 0.21.0 clarifies microphone-only audio and allows video-only recording while access is pending. Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.21.0 describe possible scope without release dates.
+**The three fixes in 0.14.1 have shipped. Version 0.15.0 adds project styles and more readable annotations. Version 0.16.0 adds opaque redaction, export preview, URL filtering and PNG copying. Version 0.17.0 adds optional project templates for bug reports. Version 0.18.0 adds an opt-in [alignment prototype](TESTING.md#alignment-pilot). Version 0.19.0 adds explicit screenshot discard and optional cleanup of abandoned originals. Version 0.20.0 adds [Clips without a report](TESTING.md#clips-without-a-report) for interrupted recordings. Version 0.21.0 clarifies microphone-only audio and allows video-only recording while access is pending. Recipient readability, external paste testing and the [guided report comparison](TESTING.md#guided-reports) are pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions 0.22–0.24 were approved on 21 December 2026. See the [release queue](BACKLOG.md).
 
 ## What users actually asked for
 
@@ -34,6 +34,9 @@ Effort is relative and includes localization and tests. Small means one bounded 
 | 0.19 · temporary screenshots | Confirm Discard and optionally expire abandoned originals. Start off and offer 24 hours, 7 days or 30 days from capture. | M | Preserve active, duplicated and reloaded editors. Test a browser restart, cancellation, explicit save, history and downloads. |
 | 0.20 · recording recovery prototype | List completed clips from sessions closed before a report was saved. Reveal existing files or dismiss the session locally. | M | Check interrupted multi-clip recording, retry, browser restart, deleted files and normal report completion. |
 | 0.21 · audio sources | Explain microphone-only capture before recording and show microphone status in the recorder and popup. Allow video-only capture while permission is pending. | S | Verify denial, late permission, mute, disconnect and audio tracks in exported WebM files. Keep tab and system audio off. |
+| 0.22 · multi-selection | Move and align selected annotations as a group. | M | Test undo and export. Keep privacy masks out of groups. |
+| 0.23 · marker spacing | Distribute selected numbered markers in rows or columns. | S | Verify fixed endpoints, numbering and undo. |
+| 0.24 · tab audio | Offer opt-in tab sound with or without narration. | L | Check missing audio, permissions, separate sources and mixed recordings. |
 
 ## Why these experiments
 

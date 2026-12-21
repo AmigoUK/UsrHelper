@@ -125,3 +125,12 @@
   .preview-content { grid-template-columns: 1fr; }
   .preview-scroll, .preview-content pre { max-height: 33vh; }
 }
+
+.group-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.group-controls strong { grid-column: 1 / -1; font-size: 13px; }
+.group-controls button { padding: 5px 2px; font-size: 13px; }

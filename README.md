@@ -22,6 +22,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 ### Screenshots
 - **Three capture modes:** visible area, full page (auto-scroll & stitch), selected region.
 - **Annotation editor:** freehand marker, rectangle/ellipse, arrow, text, numbered step markers (1-2-3…), crop, full undo/redo. Set text size and step diameter independently, choose a local font and contrast outline, and distinguish shapes and arrows with solid, dashed or dotted lines.
+- **Group alignment** under Select. Use Ctrl+click or ⌘+click to select multiple annotations, move them together and align edges or centers.
 - **Alignment guides** are an opt-in prototype under Select. Align edges and centers while dragging, or hold Shift to bypass snapping. Redaction and mosaic tools always move freely.
 - **Yellow sticky notes** for a reviewer's comment: numbered on the image, sized to stay readable on anything from a small region crop to a retina capture, and repeated as text in the companion `.json` so the developer can quote them.
 - **Redact** covers sensitive pixels with a solid black rectangle. The mosaic brush can leave recognizable details.

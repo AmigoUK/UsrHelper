@@ -7,16 +7,18 @@ sessions.
 
 ## Release queue
 
-As of v0.21.0, all stages in the [release sequence](ROADMAP.md#release-sequence) have shipped. No further version is scheduled.
+Approved on 2026-12-21. Implement and release in order.
+
+- v0.23.0 · Space numbered markers evenly in a row or column.
+- v0.24.0 · Optionally record shared tab audio.
 
 ## Under review
 
-- **Select and align multiple annotations, distribute numbered markers.** The [public vote](https://attv.uk/projects/usrhelper.html#roadmap) groups these with snapping. Compare times and corrections in the [alignment pilot](TESTING.md#alignment-pilot) before extending the selection model.
-- **Optional tab audio.** Confirm a use case and test permissions, feedback and echo across platforms before adding another audio source.
 - **User validation.** Check [annotation readability](TESTING.md#annotation-readability-check), [pasting into real ticket and chat apps](TESTING.md#screenshot-sharing) and [guided reports](TESTING.md#guided-reports).
 
 ## Shipped
 
+- **Select and align multiple annotations** in v0.22.0.
 - **Microphone status and video-only capture while permission is pending** in v0.21.0.
 - **Clips without a report** in v0.20.0.
 - **Screenshot discard and optional cleanup** in v0.19.0.

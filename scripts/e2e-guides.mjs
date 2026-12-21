@@ -58,6 +58,46 @@ try {
     assert(!await toggle.isChecked(), 'New screenshots must start with free dragging');
     const before = await snapshot();
 
+    if (i === 0) {
+      const first = [x, box.y + 125];
+      const second = [box.x + 70, y];
+      const toggleItem = async point => {
+        await editor.keyboard.down('Control');
+        await editor.mouse.click(...point);
+        await editor.keyboard.up('Control');
+      };
+      const selectPair = async () => {
+        await editor.mouse.click(...first);
+        await toggleItem(second);
+        await editor.getByText('Align selection (2)').waitFor();
+      };
+      await start(first);
+      await editor.mouse.move(second[0], first[1]);
+      await editor.mouse.up();
+      await deselect();
+      const aligned = await snapshot();
+      await undo();
+      await selectPair();
+      await toggleItem(origin);
+      await editor.getByText('Align selection (3)').waitFor();
+      await toggleItem(origin);
+      await editor.getByRole('button', { name: 'Left', exact: true }).click();
+      await editor.keyboard.press('Escape');
+      assert.equal(await snapshot(), aligned, 'Only selected markers align');
+      await undo();
+      assert.equal(await snapshot(), before, 'Alignment takes one undo');
+      await selectPair();
+      await start(first);
+      await editor.mouse.move(first[0] + 35, first[1] + 48);
+      await editor.mouse.up();
+      await editor.keyboard.press('Delete');
+      await undo();
+      assert(await snapshot() !== before);
+      await undo();
+      assert.equal(await snapshot(), before, 'Group drag and delete each take one undo');
+      console.log('PASS Multiple selection, alignment, movement and deletion');
+    }
+
     // Exact free placement is the reference for the snapped coordinates.
     await start();
     await editor.mouse.move(x, y);
