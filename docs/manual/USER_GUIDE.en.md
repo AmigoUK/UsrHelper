@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.19.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.20.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -174,6 +174,8 @@ While recording, the extension icon in the toolbar shows a blinking red **REC** 
 Keep the recorder open until every clip finishes saving. Report actions become available once all clips are on disk. If a write fails, choose **Retry** to save only the missing clips.
 
 After stopping, add a description and click **💾 Save** (writes the `.json` metadata), **✉ Save + Email**, or **📋 Save + Copy** to put the report in the clipboard as Markdown.
+
+If the recorder closes before you save a report, open **Clips without a report** in the popup. Expand a session and choose **Show file** to locate a completed clip. Chrome may take a few seconds to mark a deleted file as unavailable. Clearing the download history also disables **Show file**. **Remove from list** keeps your files. The list covers up to 20 sessions. It cannot restore an unfinished clip or resume recording.
 
 ## 6. History and project profiles
 

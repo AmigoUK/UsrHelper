@@ -344,6 +344,9 @@ try {
   check('R2', 'History includes the delayed clip', history[0].kind === 'screencast' &&
     history[0].files.some(path => path.endsWith('_part-01.webm')), history[0].files);
   await recorder.close();
+  const pending = page => page.evaluate(async () =>
+    (await chrome.storage.local.get('unfinishedRecordings')).unfinishedRecordings ?? []);
+  check('V1', 'Reported recording leaves no recovery entry', !(await pending(sw)).length);
 
   const interrupted = await context.newPage();
   await interrupted.goto(ext('recorder.html'));
@@ -370,6 +373,44 @@ try {
     await interrupted.locator('button.primary:enabled').count() === 3 &&
     (await interrupted.locator('li').textContent()).includes('_part-01.webm'));
 
+  check('V2', 'Retry indexes the successful download only once',
+    (await pending(sw))[0]?.clips.length === 1);
+  await interrupted.close();
+  const recovery = await context.newPage();
+  await recovery.goto(ext('popup.html'));
+  await recovery.locator('details summary').click();
+  await recovery.locator('details button:has-text("Show file")').waitFor();
+  const firstId = (await pending(sw))[0].clips[0].downloadId;
+  await recovery.evaluate(id => chrome.downloads.removeFile(id), firstId);
+  await recovery.getByText('File unavailable', { exact: false }).waitFor();
+  check('V3', 'Deleted clip loses its Show file action',
+    !await recovery.locator('details button:has-text("Show file")').count());
+  await recovery.getByText('Remove from list').click();
+  await recovery.locator('details').waitFor({ state: 'detached' });
+
+  // Keep completed downloads on disk across the Playwright context restart.
+  const multi = await context.newPage();
+  const cdp = await context.newCDPSession(multi);
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: join(work, 'clips') });
+  await sw.evaluate(async () => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    settings.profiles[0].clipMinutes = 2 / 60;
+    await chrome.storage.sync.set({ settings });
+  });
+  await multi.goto(ext('recorder.html'));
+  await multi.getByText('Start recording', { exact: false }).click();
+  await multi.locator('button:has-text("Pause")').waitFor();
+  await waitUntil(async () => (await pending(sw))[0]?.clips.length >= 2, 'two completed clips');
+  await recovery.reload();
+  await recovery.getByText('Recording in progress', { exact: false }).waitFor();
+  check('V4', 'Active session is hidden from recovery',
+    !await recovery.getByText('Clips without a report').count());
+  await multi.close();
+  const clips = (await pending(sw))[0].clips;
+  const kept = await sw.evaluate(async id => (await chrome.downloads.search({ id }))[0].filename, clips[0].downloadId);
+  await sw.evaluate(id => chrome.downloads.removeFile(id), clips[1].downloadId);
+  await waitUntil(() => sw.evaluate(async id => !(await chrome.downloads.search({id}))[0]?.exists, clips[1].downloadId), 'file deletion');
+
   // The two-day-old synthetic leftover survived a seven-day sweep before
   // cleanup was disabled. Verify the preference and local DB across launches.
   const optionsUrl = ext('options.html');
@@ -382,6 +423,28 @@ try {
   await reopened.evaluate(() => chrome.runtime.sendMessage({ type: 'captures:cleanup' }));
   check('D10', 'A restart with cleanup disabled preserves the leftover',
     !!(await captureData(reopened, 'recent'))?.bytes);
+  await reopened.locator('details summary').click();
+  await reopened.locator('details button:has-text("Show file")').first().waitFor();
+  await reopened.getByText('File unavailable', { exact: false }).first().waitFor();
+  const recovered = await reopened.locator('details').innerText();
+  check('V5', 'Restart lists completed clips in order and marks the deleted file',
+    recovered.includes(clips[0].name) && recovered.indexOf(clips[1].name) > recovered.indexOf(clips[0].name)
+    && await reopened.locator('details button:has-text("Show file")').count() === clips.length - 1, recovered);
+  await reopened.evaluate(() => {
+    chrome.downloads.show = async id => { window.revealed = id; };
+  });
+  await reopened.locator('details button:has-text("Show file")').first().click();
+  await reopened.waitForFunction(() => window.revealed !== undefined);
+  check('V6', 'Show file targets the surviving download', await reopened.evaluate(() => window.revealed) === clips[0].downloadId);
+  await reopened.evaluate(id => chrome.downloads.erase({ id }), clips[0].downloadId);
+  await reopened.getByText('File unavailable', { exact: false }).nth(1).waitFor();
+  check('V7', 'Erasing a download record keeps its clip name visible',
+    (await reopened.locator('details').innerText()).includes(clips[0].name));
+  await reopened.getByText('Remove from list').click();
+  await reopened.locator('details').waitFor({ state: 'detached' });
+  check('V8', 'Dismissal keeps downloaded video and report history',
+    !(await pending(reopened)).length && (await readFile(kept)).length > 0 &&
+    JSON.stringify(await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history)) === JSON.stringify(history));
   await reopened.goto(optionsUrl);
   const beforeCleanup = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
   await reopened.locator('#capture-retention').selectOption('1');

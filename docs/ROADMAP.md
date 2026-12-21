@@ -32,6 +32,7 @@ Effort is relative and includes localization and tests. Small means one bounded 
 | 0.17 · guided reports | Let users opt into a project template with Steps, Expected and Actual. Start with a preset for the existing description field. | S | Use the [sample report](https://attv.uk/projects/usrhelper.html#sample-report) as a baseline. Compare completeness and writing time against free text. Keep free text available. |
 | 0.18 · opt-in prototype | Show edge and center guides while dragging. Hold Shift to bypass snapping. Consider multi-select only if guides prove insufficient. | M then L | One vote. Compare time and accidental snaps on five multi-marker screenshots. Do not change dragging defaults until validated. |
 | 0.19 · temporary screenshots | Confirm Discard and optionally expire abandoned originals. Start off and offer 24 hours, 7 days or 30 days from capture. | M | Preserve active, duplicated and reloaded editors. Test a browser restart, cancellation, explicit save, history and downloads. |
+| 0.20 · recording recovery prototype | List completed clips from sessions closed before a report was saved. Reveal existing files or dismiss the session locally. | M | Check interrupted multi-clip recording, retry, browser restart, deleted files and normal report completion. |
 
 ## Why these experiments
 

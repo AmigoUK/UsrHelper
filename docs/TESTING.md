@@ -67,12 +67,16 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.19.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.20.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Clips without a report
+
+From v0.20.0 the resilience suite covers interrupted recordings with multiple clips. For a manual check, close the recorder during the third clip. Restart Chrome, expand **Clips without a report** and use **Show file** for each completed clip. Check the file manager selects the right file. Delete one file and reopen the list. Clear the download history and confirm the remaining filename stays visible. Remove the session, then verify the surviving file and previous reports remain intact.
 
 ## Temporary screenshot cleanup
 

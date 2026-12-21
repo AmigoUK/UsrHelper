@@ -8,6 +8,7 @@ import { RECORDING_STATE_KEY, elapsedAt, formatElapsed } from '@/lib/recordingSt
 import { profileForUrl } from '@/lib/profiles';
 import { loadSettings } from '@/lib/storage';
 import type { Settings } from '@/lib/types';
+import { RecoveryList } from './RecoveryList';
 import { HistoryList } from './HistoryList';
 
 export function PopupApp() {
@@ -142,6 +143,7 @@ export function PopupApp() {
         )}
       </div>
 
+      <RecoveryList />
       <HistoryList />
     </div>
   );

@@ -36,6 +36,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 - Mic level indicator, 3-2-1 countdown (also shown on the recorded tab or window), pause/resume, elapsed-time counter.
 - Blinking red **REC** badge on the toolbar icon while recording; pause, resume and stop also from the popup.
 - Optional **live camera bubble** on the recorded page: drag it anywhere, before or during the recording, or pick a corner in Settings; it remembers its place and is removed, with the camera off, when the recording ends. On pages that cannot show it (sites such as Facebook that forbid cameras in embedded frames, browser pages, the recorder panel), the camera is burned into the video at the same place instead.
+- **Clips without a report** lists completed downloads after the recorder closes unexpectedly. Find each file in Downloads or dismiss the session without deleting files.
 - **Automatic clip splitting:** long recordings are split into standalone clips (default 5 min, total cap 30 min — configurable).
 - Click ripples and pressed-key captions visible on the recording.
 

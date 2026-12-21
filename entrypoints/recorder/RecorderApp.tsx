@@ -9,6 +9,7 @@ import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import type { CaptureSurface } from '@/lib/captureTarget';
+import { forgetRecording, markRecorderOpen, rememberClip } from '@/lib/clipRecovery';
 import { ClipWrites } from '@/lib/clipWrites';
 import { ClipRecorder, composeStreams, type ComposedStream } from '@/lib/recording';
 import {
@@ -68,6 +69,7 @@ export function RecorderApp() {
 
   const recorderRef = useRef<ClipRecorder | null>(null);
   const streamsRef = useRef<{ display?: MediaStream; compositorStop?: () => void }>({});
+  const recoveryId = useRef('');
   const writesRef = useRef<ClipWrites | null>(null);
   const [failedClips, setFailedClips] = useState<number[]>([]);
   const baseNameRef = useRef('');
@@ -410,8 +412,14 @@ export function RecorderApp() {
     const now = new Date();
     baseNameRef.current = buildBaseName(now);
     startedAtRef.current = now.toISOString();
-    const writes = new ClipWrites((blob, index) =>
-      saveBlob(blob, profile.subfolder, clipFilename(baseNameRef.current, index)));
+    const id = newId();
+    recoveryId.current = id;
+    markRecorderOpen(id);
+    const writes = new ClipWrites(async (blob, index) => {
+      const file = await saveBlob(blob, profile.subfolder, clipFilename(baseNameRef.current, index));
+      await rememberClip(id, startedAtRef.current, index, file);
+      return file;
+    });
     writesRef.current = writes;
 
     const recorder = new ClipRecorder(recordedStream, {
@@ -518,6 +526,7 @@ export function RecorderApp() {
         pageUrl: '',
         pageTitle: '',
       });
+      await forgetRecording(recoveryId.current).catch(console.warn);
       const reported = { ...meta, files: allFiles.map((f) => f.path) };
       if (handoff === 'email') {
         const url = buildMailtoUrl({
