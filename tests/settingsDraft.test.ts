@@ -18,7 +18,9 @@ it('ignores object key order', () => {
   expect(isDirty(saved, { settings, bubblePosition: { fy: 1, fx: 0 } })).toBe(false);
 });
 it('treats missing and undefined fields alike', () => {
-  const draft = structuredClone(saved);
+  const legacy = structuredClone(saved);
+  delete legacy.settings.profiles[0].customerNo;
+  const draft = structuredClone(legacy);
   draft.settings.profiles[0].customerNo = undefined;
-  expect(isDirty(saved, draft)).toBe(false);
+  expect(isDirty(legacy, draft)).toBe(false);
 });

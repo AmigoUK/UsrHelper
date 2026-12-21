@@ -131,7 +131,6 @@ await options.waitForSelector('h1');
 const setField = async (label, value) => {
   const input = options.locator(`label:has-text("${label}")`).first().locator('xpath=following-sibling::*[self::input or self::textarea][1]');
   await input.fill(String(value));
-  await input.dispatchEvent('change');
 };
 await setField('Customer no.', 'C-102');
 await setField('Company', 'ACME Ltd');
@@ -141,6 +140,13 @@ await setField('AnyDesk no.', '123 456 789');
 await setField('Email to', 'dev@yourcompany.com');
 await setField('CC', 'pm@yourcompany.com');
 await setField('Subfolder in Downloads', 'UsrHelper/my-project');
+await setField('Profile name', 'ACME');
+await setField('Customer no. for this project', 'QA-42');
+await options.getByTitle('Add profile').click();
+await setField('Profile name', 'Staging');
+await options.getByRole('tab').first().click();
+await options.getByRole('button', { name: 'Save settings' }).first().click();
+await options.evaluate(() => window.scrollTo(0, 0));
 await options.waitForTimeout(1800); // let the "saved" toast disappear
 await shot(options, 'settings.png');
 // The recording card: toggles and the camera bubble's corner.

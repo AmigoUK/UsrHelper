@@ -8,6 +8,7 @@ export function defaultProfile(id = 'default'): ProjectProfile {
   return {
     id,
     name: 'Default',
+    customerNo: '',
     emailTo: [],
     emailCc: [],
     domains: [],
@@ -41,6 +42,7 @@ export async function loadSettings(): Promise<Settings> {
   const merged = { ...defaultSettings(), ...settings };
   merged.reporter = { ...defaultSettings().reporter, ...settings.reporter };
   if (!merged.profiles?.length) merged.profiles = [defaultProfile()];
+  merged.profiles = merged.profiles.map((p) => ({ customerNo: '', ...p }));
   if (!merged.profiles.some((p) => p.id === merged.activeProfileId)) {
     merged.activeProfileId = merged.profiles[0].id;
   }
@@ -50,7 +52,6 @@ export async function loadSettings(): Promise<Settings> {
 export async function saveSettings(settings: Settings): Promise<void> {
   await chrome.storage.sync.set({ [SETTINGS_KEY]: settings });
 }
-
 
 export async function loadHistory(): Promise<HistoryEntry[]> {
   const stored = await chrome.storage.local.get(HISTORY_KEY);

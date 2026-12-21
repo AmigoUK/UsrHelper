@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { ListField } from '@/components/ListField';
+import { isDirty, type OptionsState } from '@/lib/settingsDraft';
+import { resolveProfile } from '@/lib/profiles';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { AppFooter } from '@/components/AppFooter';
 import { AppVersion } from '@/components/AppVersion';
 import { useT, type Language } from '@/lib/i18n';
@@ -22,52 +25,93 @@ const emailList = (value: string): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+function positionChanged(saved: OptionsState, draft: OptionsState) {
+  return saved.bubblePosition.fx !== draft.bubblePosition.fx || saved.bubblePosition.fy !== draft.bubblePosition.fy;
+}
+
 export function OptionsApp() {
   const { t, lang, setLang } = useT();
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [state, setState] = useState<{ saved: OptionsState; draft: OptionsState } | null>(null);
+  const [tabId, setTabId] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
   const [pending, setPending] = useState<SharedProfile | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
-  /** Where the camera bubble sits: a corner, or 'custom' after dragging it on a page. */
-  const [cameraCorner, setCameraCorner] = useState<BubbleCorner | 'custom'>('bottom-left');
 
   useEffect(() => {
-    void loadSettings().then(setSettings);
-    // The position lives in local storage (it is per device): the bubble writes it when dragged.
-    const read = () =>
-      void chrome.storage.local
-        .get(BUBBLE_POSITION_KEY)
-        .then((v) => setCameraCorner(cornerOf(parsePosition(v[BUBBLE_POSITION_KEY])) ?? 'custom'))
-        .catch(() => {});
-    read();
+    void Promise.all([loadSettings(), chrome.storage.local.get(BUBBLE_POSITION_KEY)]).then(([settings, local]) => {
+      const saved = { settings, bubblePosition: parsePosition(local[BUBBLE_POSITION_KEY]) };
+      setState({ saved, draft: saved });
+      setTabId(settings.activeProfileId);
+    });
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
-      if (area === 'local' && BUBBLE_POSITION_KEY in changes) read();
+      if (area !== 'local' || !(BUBBLE_POSITION_KEY in changes)) return;
+      const bubblePosition = parsePosition(changes[BUBBLE_POSITION_KEY].newValue);
+      setState(current => {
+        if (!current) return current;
+        const { saved, draft } = current;
+        const edited = positionChanged(saved, draft);
+        return { saved: { ...saved, bubblePosition }, draft: edited ? draft : { ...draft, bubblePosition } };
+      });
     };
     chrome.storage.onChanged.addListener(onChanged);
     return () => chrome.storage.onChanged.removeListener(onChanged);
   }, []);
 
-  const chooseCameraCorner = (corner: BubbleCorner) => {
-    setCameraCorner(corner);
-    void chrome.storage.local.set({ [BUBBLE_POSITION_KEY]: CORNER_POSITIONS[corner] }).then(() => {
+  const dirty = !!state && isDirty(state.saved, state.draft);
+  useLayoutEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  if (!state) return null;
+  const { draft, saved } = state;
+  const { settings, bubblePosition } = draft;
+  const cameraCorner = cornerOf(bubblePosition) ?? 'custom';
+  const profile = resolveProfile(settings, tabId);
+  const edit = (patch: Partial<OptionsState>) => {
+    setState(current => current && ({ ...current, draft: { ...current.draft, ...patch } }));
+    setSavedToast(false);
+    setSaveFailed(false);
+  };
+  const update = (settings: Settings) => edit({ settings });
+
+  const save = async () => {
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      if (isDirty(saved, { ...saved, settings })) {
+        await saveSettings(settings);
+        setState(current => current && ({ ...current, saved: { ...current.saved, settings } }));
+      }
+      // An unrelated edit must never move a bubble dragged on another page.
+      if (positionChanged(saved, draft)) {
+        await chrome.storage.local.set({ [BUBBLE_POSITION_KEY]: bubblePosition });
+      }
       setSavedToast(true);
       setTimeout(() => setSavedToast(false), 1500);
-    });
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setSaving(false);
+    }
   };
-
-  if (!settings) return null;
-
-  const persist = (next: Settings) => {
-    setSettings(next);
-    void saveSettings(next).then(() => {
-      setSavedToast(true);
-      setTimeout(() => setSavedToast(false), 1500);
-    });
-  };
+  const saveButton = () => (
+    <div style="margin: 12px 0;">
+      <button class="primary" disabled={!dirty || saving} onClick={save}>{t('options.save')}</button>
+      {saveFailed && <span role="alert" style="margin-left: 10px;">{t('options.saveFailed')}</span>}
+    </div>
+  );
 
   const updateProfile = (id: string, patch: Partial<ProjectProfile>) => {
-    persist({
+    update({
       ...settings,
       profiles: settings.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p)),
     });
@@ -75,14 +119,16 @@ export function OptionsApp() {
 
   const addProfile = () => {
     const profile = defaultProfile(newId());
-    profile.name = `Profile ${settings.profiles.length + 1}`;
-    persist({ ...settings, profiles: [...settings.profiles, profile], activeProfileId: profile.id });
+    profile.name = t('options.profiles.newName', { number: settings.profiles.length + 1 });
+    update({ ...settings, profiles: [...settings.profiles, profile] });
+    setTabId(profile.id);
   };
 
   const deleteProfile = (id: string) => {
     if (settings.profiles.length <= 1) return;
     const profiles = settings.profiles.filter((p) => p.id !== id);
-    persist({
+    setTabId(settings.activeProfileId === id ? profiles[0].id : settings.activeProfileId);
+    update({
       ...settings,
       profiles,
       activeProfileId: settings.activeProfileId === id ? profiles[0].id : settings.activeProfileId,
@@ -95,7 +141,7 @@ export function OptionsApp() {
     setExported(saved.path);
   }
 
-  /** Reads the picked file; nothing is stored until the user confirms below. */
+  /** Reads the picked file; confirmation only adds it to the draft. */
   async function pickProfileFile(file: File | null) {
     setImportError(null);
     setPending(null);
@@ -106,9 +152,10 @@ export function OptionsApp() {
   }
 
   function confirmImport() {
-    if (!settings || !pending) return;
+    if (!pending) return;
     const profile: ProjectProfile = { id: newId(), ...pending };
-    persist({ ...settings, profiles: [...settings.profiles, profile], activeProfileId: profile.id });
+    update({ ...settings, profiles: [...settings.profiles, profile] });
+    setTabId(profile.id);
     setPending(null);
   }
 
@@ -117,7 +164,7 @@ export function OptionsApp() {
       <input
         type="checkbox"
         checked={settings[key] as boolean}
-        onChange={(e) => persist({ ...settings, [key]: e.currentTarget.checked })}
+        onChange={(e) => update({ ...settings, [key]: e.currentTarget.checked })}
       />
       {t(label)}
     </label>
@@ -129,6 +176,7 @@ export function OptionsApp() {
         {t('options.title')}
         <AppVersion />
       </h1>
+      {saveButton()}
 
       <div class="card">
         <label>{t('options.language')}</label>
@@ -146,8 +194,8 @@ export function OptionsApp() {
             <input
               type="text"
               value={settings.reporter.customerNo}
-              onChange={(e) =>
-                persist({ ...settings, reporter: { ...settings.reporter, customerNo: e.currentTarget.value } })
+              onInput={(e) =>
+                update({ ...settings, reporter: { ...settings.reporter, customerNo: e.currentTarget.value } })
               }
             />
           </div>
@@ -156,8 +204,8 @@ export function OptionsApp() {
             <input
               type="text"
               value={settings.reporter.company}
-              onChange={(e) =>
-                persist({ ...settings, reporter: { ...settings.reporter, company: e.currentTarget.value } })
+              onInput={(e) =>
+                update({ ...settings, reporter: { ...settings.reporter, company: e.currentTarget.value } })
               }
             />
           </div>
@@ -168,8 +216,8 @@ export function OptionsApp() {
             <input
               type="text"
               value={settings.reporter.firstName}
-              onChange={(e) =>
-                persist({ ...settings, reporter: { ...settings.reporter, firstName: e.currentTarget.value } })
+              onInput={(e) =>
+                update({ ...settings, reporter: { ...settings.reporter, firstName: e.currentTarget.value } })
               }
             />
           </div>
@@ -178,8 +226,8 @@ export function OptionsApp() {
             <input
               type="text"
               value={settings.reporter.lastName}
-              onChange={(e) =>
-                persist({ ...settings, reporter: { ...settings.reporter, lastName: e.currentTarget.value } })
+              onInput={(e) =>
+                update({ ...settings, reporter: { ...settings.reporter, lastName: e.currentTarget.value } })
               }
             />
           </div>
@@ -188,8 +236,8 @@ export function OptionsApp() {
             <input
               type="text"
               value={settings.reporter.anyDesk}
-              onChange={(e) =>
-                persist({ ...settings, reporter: { ...settings.reporter, anyDesk: e.currentTarget.value } })
+              onInput={(e) =>
+                update({ ...settings, reporter: { ...settings.reporter, anyDesk: e.currentTarget.value } })
               }
             />
           </div>
@@ -198,128 +246,28 @@ export function OptionsApp() {
       </div>
 
       <h2>{t('options.profiles.title')}</h2>
-      {settings.profiles.map((profile) => (
-        <div class="card" key={profile.id}>
-          <div class="row">
-            <div>
-              <label>{t('options.profiles.name')}</label>
-              <input
-                type="text"
-                value={profile.name}
-                onChange={(e) => updateProfile(profile.id, { name: e.currentTarget.value })}
-              />
-            </div>
-            <div style="flex: 0 0 auto; display: flex; gap: 8px; align-items: flex-end; padding-top: 18px;">
-              <label class="toggle" style="margin: 0;">
-                <input
-                  type="radio"
-                  name="activeProfile"
-                  checked={settings.activeProfileId === profile.id}
-                  onChange={() => persist({ ...settings, activeProfileId: profile.id })}
-                />
-                {t('options.profiles.active')}
-              </label>
-              <button onClick={() => void exportProfile(profile)}>{t('options.profiles.export')}</button>
-              <button
-                class="danger"
-                disabled={settings.profiles.length <= 1}
-                onClick={() => deleteProfile(profile.id)}
-              >
-                {t('options.profiles.delete')}
-              </button>
-            </div>
-          </div>
-
-          <label>{t('options.email.to')}</label>
-          <input
-            type="text"
-            placeholder="dev@example.com, qa@example.com"
-            value={profile.emailTo.join(', ')}
-            onChange={(e) => updateProfile(profile.id, { emailTo: emailList(e.currentTarget.value) })}
-          />
-
-          <label>{t('options.email.cc')}</label>
-          <input
-            type="text"
-            placeholder="manager@example.com"
-            value={profile.emailCc.join(', ')}
-            onChange={(e) => updateProfile(profile.id, { emailCc: emailList(e.currentTarget.value) })}
-          />
-
-          <label>{t('options.console.domains')}</label>
-          <input
-            type="text"
-            placeholder="app.example.com, *.staging.example.com, localhost"
-            value={(profile.domains ?? []).join(', ')}
-            onChange={(e) => updateProfile(profile.id, { domains: parseDomainList(e.currentTarget.value) })}
-          />
-          <div class="hint">{t('options.console.domainsHint')}</div>
-
-          <div class="row">
-            <div>
-              <label>{t('options.email.subjectPrefix')}</label>
-              <input
-                type="text"
-                value={profile.subjectPrefix}
-                onChange={(e) => updateProfile(profile.id, { subjectPrefix: e.currentTarget.value })}
-              />
-            </div>
-            <div>
-              <label>{t('options.folder.label')}</label>
-              <input
-                type="text"
-                value={profile.subfolder}
-                onChange={(e) => updateProfile(profile.id, { subfolder: e.currentTarget.value })}
-              />
-            </div>
-          </div>
-          <div class="hint">{t('options.folder.hint')}</div>
-
-          <label>{t('options.template.label')}</label>
-          <textarea
-            rows={3}
-            value={profile.descriptionTemplate}
-            onChange={(e) =>
-              updateProfile(profile.id, { descriptionTemplate: e.currentTarget.value })
-            }
-          />
-          <div class="hint">{t('options.template.hint')}</div>
-
-          <div class="row">
-            <div>
-              <label>{t('options.record.clipMinutes')}</label>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={profile.clipMinutes}
-                onChange={(e) =>
-                  updateProfile(profile.id, {
-                    clipMinutes: Math.max(1, Number(e.currentTarget.value) || 5),
-                  })
-                }
-              />
-            </div>
-            <div>
-              <label>{t('options.record.maxMinutes')}</label>
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={profile.maxMinutes}
-                onChange={(e) =>
-                  updateProfile(profile.id, {
-                    maxMinutes: Math.max(1, Number(e.currentTarget.value) || 30),
-                  })
-                }
-              />
-            </div>
-          </div>
+      <div class="hint">{t('options.profiles.defaultHint')}</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0;">
+        <div role="tablist" aria-label={t('options.profiles.title')} style="display: flex; flex-wrap: wrap; gap: 6px;">
+          {settings.profiles.map((item, index) => (
+            <button key={item.id} role="tab" id={`tab-${item.id}`} aria-controls="project-panel"
+              aria-selected={item.id === profile.id} class={item.id === profile.id ? 'primary' : ''}
+              style="overflow-wrap: anywhere;" onClick={() => setTabId(item.id)}
+              onKeyDown={event => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                event.preventDefault();
+                const count = settings.profiles.length;
+                const next = settings.profiles[(index + count + (event.key === 'ArrowRight' ? 1 : -1)) % count];
+                setTabId(next.id);
+                document.getElementById(`tab-${next.id}`)?.focus();
+              }}>
+              {item.name || t('options.profiles.name')}
+              {item.id === settings.activeProfileId && <span title={t('options.profiles.default')}> ★</span>}
+            </button>
+          ))}
         </div>
-      ))}
-      <div class="row" style="gap: 8px;">
-        <button style="flex: 0 0 auto;" onClick={addProfile}>{t('options.profiles.add')}</button>
-        <label class="button-like" style="flex: 0 0 auto;">
+        <button title={t('options.profiles.add')} aria-label={t('options.profiles.add')} onClick={addProfile}>+</button>
+        <label class="button-like" style="margin: 0;">
           {t('options.profiles.import')}
           <input
             type="file"
@@ -346,6 +294,8 @@ export function OptionsApp() {
           <dl class="import-preview">
             <dt>{t('options.profiles.name')}</dt>
             <dd>{pending.name}</dd>
+            <dt>{t('options.profiles.customerNo')}</dt>
+            <dd>{pending.customerNo || '—'}</dd>
             <dt>{t('options.email.to')}</dt>
             <dd>{pending.emailTo.join(', ') || '—'}</dd>
             <dt>{t('options.email.cc')}</dt>
@@ -364,6 +314,127 @@ export function OptionsApp() {
         </div>
       )}
 
+      <div class="card" key={profile.id} role="tabpanel" id="project-panel" aria-labelledby={`tab-${profile.id}`}>
+        <div class="row">
+          <div>
+            <label>{t('options.profiles.name')}</label>
+            <input
+              type="text"
+              value={profile.name}
+              onInput={(e) => updateProfile(profile.id, { name: e.currentTarget.value })}
+            />
+          </div>
+          <div>
+            <label>{t('options.profiles.customerNo')}</label>
+            <input type="text" maxLength={40} value={profile.customerNo ?? ''}
+              onInput={e => updateProfile(profile.id, { customerNo: e.currentTarget.value })} />
+          </div>
+        </div>
+        <div class="hint">{t('options.profiles.customerNoHint')}</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            <button disabled={profile.id === settings.activeProfileId}
+              onClick={() => update({ ...settings, activeProfileId: profile.id })}>
+              {t('options.profiles.makeDefault')}
+            </button>
+            <button onClick={() => void exportProfile(profile)}>{t('options.profiles.export')}</button>
+            <button
+              class="danger"
+              disabled={settings.profiles.length <= 1}
+              onClick={() => deleteProfile(profile.id)}
+            >
+              {t('options.profiles.delete')}
+            </button>
+        </div>
+
+        <label>{t('options.email.to')}</label>
+        <ListField
+          placeholder="dev@example.com, qa@example.com"
+          value={profile.emailTo ?? []}
+          parse={emailList}
+          onChange={value => updateProfile(profile.id, { emailTo: value })}
+        />
+
+        <label>{t('options.email.cc')}</label>
+        <ListField
+          placeholder="manager@example.com"
+          value={profile.emailCc ?? []}
+          parse={emailList}
+          onChange={value => updateProfile(profile.id, { emailCc: value })}
+        />
+
+        <label>{t('options.console.domains')}</label>
+        <ListField
+          placeholder="app.example.com, *.staging.example.com, localhost"
+          value={profile.domains ?? []}
+          parse={parseDomainList}
+          onChange={value => updateProfile(profile.id, { domains: value })}
+        />
+        <div class="hint">{t('options.console.domainsHint')}</div>
+
+        <div class="row">
+          <div>
+            <label>{t('options.email.subjectPrefix')}</label>
+            <input
+              type="text"
+              value={profile.subjectPrefix}
+              onInput={(e) => updateProfile(profile.id, { subjectPrefix: e.currentTarget.value })}
+            />
+          </div>
+          <div>
+            <label>{t('options.folder.label')}</label>
+            <input
+              type="text"
+              value={profile.subfolder}
+              onInput={(e) => updateProfile(profile.id, { subfolder: e.currentTarget.value })}
+            />
+          </div>
+        </div>
+        <div class="hint">{t('options.folder.hint')}</div>
+
+        <label>{t('options.template.label')}</label>
+        <textarea
+          rows={3}
+          value={profile.descriptionTemplate}
+          onInput={(e) =>
+            updateProfile(profile.id, { descriptionTemplate: e.currentTarget.value })
+          }
+        />
+        <div class="hint">{t('options.template.hint')}</div>
+
+        <div class="row">
+          <div>
+            <label>{t('options.record.clipMinutes')}</label>
+            <input
+              type="number"
+              min={1}
+              max={30}
+              defaultValue={profile.clipMinutes}
+              onBlur={e => { e.currentTarget.value = String(profile.clipMinutes); }}
+              onInput={(e) =>
+                updateProfile(profile.id, {
+                  clipMinutes: Math.max(1, Number(e.currentTarget.value) || 5),
+                })
+              }
+            />
+          </div>
+          <div>
+            <label>{t('options.record.maxMinutes')}</label>
+            <input
+              type="number"
+              min={1}
+              max={180}
+              defaultValue={profile.maxMinutes}
+              onBlur={e => { e.currentTarget.value = String(profile.maxMinutes); }}
+              onInput={(e) =>
+                updateProfile(profile.id, {
+                  maxMinutes: Math.max(1, Number(e.currentTarget.value) || 30),
+                })
+              }
+            />
+          </div>
+        </div>
+      </div>
+
       <h2>{t('recorder.title')}</h2>
       <div class="card">
         {toggle('showRipples', 'options.record.ripples')}
@@ -374,7 +445,7 @@ export function OptionsApp() {
             value={cameraCorner}
             onChange={(e) => {
               const v = e.currentTarget.value;
-              if (v !== 'custom') chooseCameraCorner(v as BubbleCorner);
+              if (v !== 'custom') edit({ bubblePosition: CORNER_POSITIONS[v as BubbleCorner] });
             }}
           >
             {(Object.keys(CORNER_POSITIONS) as BubbleCorner[]).map((c) => (
@@ -394,6 +465,7 @@ export function OptionsApp() {
       </div>
 
       {savedToast && <div class="toast">{t('options.saved')}</div>}
+      {saveButton()}
       <AppFooter />
     </div>
   );

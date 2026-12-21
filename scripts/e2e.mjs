@@ -149,8 +149,73 @@ check(
 const setField = async (label, value) => {
   const input = options.locator(`label:has-text("${label}")`).first().locator('xpath=following-sibling::*[self::input or self::textarea][1]');
   await input.fill(String(value));
-  await input.dispatchEvent('change');
 };
+const saveButtons = options.getByRole('button', { name: 'Save settings', exact: true });
+const currentSettings = () => sw.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
+const saveOptions = async (button = saveButtons.first()) => {
+  await button.click();
+  await options.waitForFunction(() => {
+    const buttons = [...document.querySelectorAll('button')].filter(b => b.textContent === 'Save settings');
+    return buttons.length === 2 && buttons.every(b => b.disabled) && document.querySelector('.toast');
+  });
+};
+check('Both Save buttons start disabled', await saveButtons.count() === 2 &&
+  await saveButtons.first().isDisabled() && await saveButtons.last().isDisabled());
+await setField('Company', 'temporary');
+check('Editing enables Save without persisting', await saveButtons.last().isEnabled() &&
+  !(await currentSettings())?.reporter.company);
+await setField('Company', '');
+check('Reverting the edit disables Save', await saveButtons.first().isDisabled());
+await setField('Company', 'ACME');
+let warning = '';
+options.once('dialog', async dialog => {
+  warning = dialog.type();
+  await dialog.dismiss();
+});
+await options.evaluate(() => location.reload());
+await waitFor(() => warning !== '', 'unload warning', 3000);
+check('Chrome warns before discarding unsaved edits', warning === 'beforeunload');
+await setField('Company', 'saved immediately');
+await saveOptions(saveButtons.last());
+check('Save includes the last keystroke', (await currentSettings()).reporter.company === 'saved immediately');
+let warnedAfterSave = false;
+const acceptDialog = async dialog => { warnedAfterSave = true; await dialog.accept(); };
+options.on('dialog', acceptDialog);
+await options.reload();
+await options.waitForSelector('h1');
+options.off('dialog', acceptDialog);
+check('No warning after saving', !warnedAfterSave);
+const corner = options.locator('select').last();
+const moveBubble = position => sw.evaluate(cameraBubblePosition =>
+  chrome.storage.local.set({ cameraBubblePosition }), position);
+await moveBubble({ fx: 0.3, fy: 0.7 });
+check('A camera drag updates a clean draft', await waitFor(async () =>
+  await corner.inputValue() === 'custom' && await saveButtons.first().isDisabled(), 'custom position'));
+await corner.selectOption('top-right');
+await moveBubble({ fx: 0, fy: 0 });
+check('A camera drag preserves an edited corner', await corner.inputValue() === 'top-right');
+await saveOptions();
+const position = await sw.evaluate(async () => (await chrome.storage.local.get('cameraBubblePosition')).cameraBubblePosition);
+check('Save writes the chosen corner', position.fx === 1 && position.fy === 0);
+await corner.selectOption('bottom-left');
+await saveOptions();
+const tabs = options.getByRole('tab');
+const initialDefault = (await currentSettings()).activeProfileId;
+await options.getByTitle('Add profile').click();
+await setField('Customer no. for this project', 'TEMP');
+await saveOptions();
+check('New tab selected, default unchanged', await tabs.count() === 2 &&
+  await tabs.last().getAttribute('aria-selected') === 'true' &&
+  (await currentSettings()).activeProfileId === initialDefault &&
+  (await currentSettings()).profiles[1].customerNo === 'TEMP');
+await options.getByText('Set as default').click();
+await saveOptions();
+check('New default saved', (await currentSettings()).activeProfileId !== initialDefault);
+await options.getByText('Delete profile').click();
+await saveOptions();
+check('Deleting the default promotes the first remaining profile',
+  (await currentSettings()).activeProfileId === initialDefault &&
+  await tabs.count() === 1 && await options.getByText('Delete profile').isDisabled());
 await setField('Customer no.', 'C-102');
 await setField('Company', 'ACME Sp. z o.o.');
 await setField('First name', 'Jan');
@@ -161,7 +226,7 @@ await setField('CC', 'boss@example.com');
 await setField('Subfolder in Downloads', 'UsrHelper/e2e');
 await setField('Clip length (minutes)', '1');
 await setField('Maximum total recording (minutes)', '2');
-await options.waitForTimeout(400);
+await saveOptions();
 const stored = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings))));
 const prof = stored?.profiles?.[0];
 check(
@@ -459,6 +524,7 @@ check('console.error is left untouched while no domain is configured', await con
 
 await options.bringToFront();
 await setField('Project domains', '127.0.0.1');
+await saveOptions();
 // Wait for the setting to actually land in storage, and then for the content
 // script to act on it — both are async, so fixed sleeps here made this flaky.
 await waitFor(async () => {
@@ -750,14 +816,13 @@ check(
 
 // ============================================ 6. Profile export / import
 // Per-capture selection. Keep the site active while the popup loads in a background tab.
-const readSettings = () => sw.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
-const original = await readSettings();
+const original = await currentSettings();
 const second = {
   ...original.profiles[0], id: 'second', name: 'Second', domains: ['localhost'],
   emailTo: ['second@example.com'], customerNo: 'P-2', clipMinutes: 17,
 };
 await sw.evaluate(settings => chrome.storage.sync.set({ settings }), {
-  ...original, profiles: [...original.profiles, second],
+  ...original, profiles: [{ ...original.profiles[0], domains: [] }, second],
 });
 const choice = await context.newPage();
 const target = await context.newPage();
@@ -783,12 +848,22 @@ const email = await projectEditor.evaluate(() => window.testMail);
 check('Selected project supplies recipients and customer number',
   email?.startsWith('mailto:second@example.com?') && email.includes('P-2') &&
   report && JSON.parse(readFileSync(report.filename, 'utf8')).reporter.customerNo === 'P-2');
-check('Popup leaves the default unchanged', (await readSettings()).activeProfileId === original.activeProfileId);
+check('Popup leaves the default unchanged', (await currentSettings()).activeProfileId === original.activeProfileId);
 await projectEditor.close();
-await target.bringToFront();
 const recordChoice = await context.newPage();
 await target.bringToFront();
 await recordChoice.goto(extUrl('popup.html'));
+// Intercept the mail link so no external client is launched from this test.
+await recordChoice.evaluate(() => {
+  const create = chrome.tabs.create.bind(chrome.tabs);
+  chrome.tabs.create = async args => {
+    if (!args.url.startsWith('mailto:')) return create(args);
+    window.repeatMail = args.url;
+  };
+});
+await recordChoice.getByText('Email again').first().evaluate(button => button.click());
+check('History keeps the original project recipients', await waitFor(() =>
+  recordChoice.evaluate(() => window.repeatMail?.startsWith('mailto:second@example.com?')), 'history email'));
 await recordChoice.selectOption('select', second.id);
 const nextRecorder = context.waitForEvent('page', { predicate: p => p.url().includes('recorder.html') });
 await recordChoice.locator('button:has-text("🎥")').evaluate(button => button.click());
@@ -801,6 +876,7 @@ await sw.evaluate(settings => chrome.storage.sync.set({ settings }), original);
 
 console.log('— Profile export & import —');
 await options.bringToFront();
+await setField('Customer no. for this project', 'EXPORT-42');
 const beforeExport = idsOf(await completedDownloads());
 await options.locator('button:has-text("Export")').first().click();
 const exportedItems = await waitNewDownloads(beforeExport, 1);
@@ -811,12 +887,15 @@ let exportedProfile = null;
 if (exportedFile && existsSync(exportedFile.filename)) {
   const file = JSON.parse(readFileSync(exportedFile.filename, 'utf8'));
   exportedProfile = file.profile;
+  check('Export includes a draft customer number without saving the draft',
+    exportedProfile.customerNo === 'EXPORT-42' && !(await currentSettings()).profiles[0].customerNo);
+  await setField('Customer no. for this project', '');
   check(
-    'Exported file carries the project settings but no personal data',
+    'Export omits general reporter details',
     file.kind === 'usrhelper-profile' &&
       file.profile?.emailTo?.includes('qa@example.com') &&
       file.profile?.subfolder === 'UsrHelper/e2e' &&
-      !JSON.stringify(file).includes('Kowalski') &&
+      !JSON.stringify(file).includes('C-102') && !JSON.stringify(file).includes('Kowalski') &&
       !('id' in file.profile),
     `keys: ${Object.keys(file.profile ?? {}).join(', ')}`,
   );
@@ -831,7 +910,9 @@ if (exportedFile && existsSync(exportedFile.filename)) {
   );
 
   const profilesBefore = (await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings)))))?.profiles?.length ?? 0;
-  await options.locator('button:has-text("Add and select this profile")').click();
+  await options.locator('button:has-text("Add this profile")').click();
+  check('Import stays in the draft', (await currentSettings()).profiles.length === profilesBefore);
+  await saveOptions();
   await waitFor(async () => {
     const stored = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings))));
     return stored?.profiles?.length === profilesBefore + 1;
@@ -839,12 +920,12 @@ if (exportedFile && existsSync(exportedFile.filename)) {
   const after = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings))));
   const added = after?.profiles?.[after.profiles.length - 1];
   check(
-    'Confirming adds the profile, selects it, and keeps its settings',
+    'Saving adds the imported profile without changing the default',
     after?.profiles?.length === profilesBefore + 1 &&
-      after.activeProfileId === added?.id &&
+      after.activeProfileId === initialDefault &&
       added?.emailTo?.join() === exportedProfile?.emailTo?.join() &&
-      added?.subfolder === exportedProfile?.subfolder,
-    `${after?.profiles?.length} profiles, active="${added?.name}"`,
+      added?.subfolder === exportedProfile?.subfolder && added?.customerNo === 'EXPORT-42',
+    `${after?.profiles?.length} profiles, imported="${added?.name}"`,
   );
 }
 
