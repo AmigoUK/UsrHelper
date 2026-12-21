@@ -352,6 +352,22 @@ try {
     assert.deepEqual(await archive.file(previewJSON.files[i]).async('nodebuffer'), Buffer.from(bytes));
   }
   console.log('PASS retried ZIP matches reviewed PNGs and JSON with one history entry');
+  const local = await context.newPage();
+  await local.goto(ext('reader.html'));
+  const outgoing = [];
+  local.on('request', r => outgoing.push(r.url()));
+  const bytes = Buffer.from(await reopened.evaluate(() => window.packageBytes));
+  const loadZip = buffer => local.locator('input').setInputFiles({ name: 'pair.zip', mimeType: 'application/zip', buffer });
+  await loadZip(bytes);
+  await local.waitForFunction(() => document.images.length === 2 && [...document.images].every(i => i.naturalWidth > 0));
+  assert.match(await local.locator('pre').innerText(), /After/);
+  await local.getByText('Close report').click();
+  await loadZip(bytes.subarray(0, 65));
+  await local.getByText(/Invalid, unsupported/).waitFor();
+  assert.equal(await local.locator('img').count(), 0);
+  assert.deepEqual(outgoing.filter(x => /^https?:/.test(x)), []);
+  await local.close();
+  console.log('PASS local archive opens two reviewed PNGs and rejects damaged input');
   assert(!(await archive.file('report.md').async('string')).includes('QA-NEW'));
   await reopened.evaluate(() => {
     const search = chrome.downloads.search.bind(chrome.downloads);
