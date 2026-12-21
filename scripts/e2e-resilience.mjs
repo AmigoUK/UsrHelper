@@ -2,6 +2,7 @@
 // Regression checks for settings, history, privacy and recording finalization.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -295,6 +296,8 @@ try {
   });
   await cancelled.goto(ext('recorder.html'));
   await cancelled.getByText('Microphone access denied', { exact: false }).waitFor();
+  check('A1', 'Denial explicitly indicates video only without a misleading meter',
+    await cancelled.getByText('Video only.', { exact: false }).isVisible() && !await cancelled.getByRole('meter').count());
   check('M1', 'Mic denial leaves screen recording available',
     await cancelled.getByText('Start recording', { exact: false }).isEnabled());
   await cancelled.getByText('Start recording', { exact: false }).click();
@@ -304,6 +307,42 @@ try {
   check('M2', 'Cancelling the picker permits retry without an active session', await sw.evaluate(async () =>
     !(await chrome.storage.session.get('recordingState')).recordingState && !await chrome.action.getBadgeText({})));
   await cancelled.close();
+
+  const device = await context.newPage();
+  await device.addInitScript(() => {
+    const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async opts => {
+      const stream = await gum(opts);
+      if (opts.audio) window.track = stream.getAudioTracks()[0];
+      return stream;
+    };
+  });
+  await device.goto(ext('recorder.html'));
+  await device.getByRole('meter').waitFor();
+  await device.evaluate(() => {
+    Object.defineProperty(window.track, 'muted', { value: true, configurable: true });
+    window.track.dispatchEvent(new Event('mute'));
+  });
+  await device.getByText('Microphone muted.', { exact: false }).waitFor();
+  check('A2', 'Muted input hides the meter', !await device.getByRole('meter').count());
+  await device.evaluate(() => {
+    delete window.track.muted;
+    window.track.dispatchEvent(new Event('unmute'));
+  });
+  await device.getByRole('meter').waitFor();
+  check('A3', 'Restored input returns to microphone only', await device.getByText('Audio from microphone only').isVisible());
+  await device.getByText('Start recording', { exact: false }).click();
+  await device.locator('button:has-text("Pause")').waitFor();
+  await device.evaluate(() => {
+    window.track.stop();
+    window.track.dispatchEvent(new Event('ended'));
+  });
+  await device.getByText('Microphone disconnected', { exact: false }).waitFor();
+  await waitUntil(() => sw.evaluate(async () =>
+    (await chrome.storage.session.get('recordingState')).recordingState?.mic === 'lost'), 'microphone disconnect');
+  check('A4', 'Losing the microphone keeps screen recording active and removes the meter',
+    await device.locator('button:has-text("Pause")').isVisible() && !await device.getByRole('meter').count());
+  await device.close();
 
   const recorder = await context.newPage();
   await recorder.goto(ext('recorder.html'));
@@ -453,6 +492,44 @@ try {
   const afterCleanup = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
   check('D11', 'Shorter interval deletes the expired original without altering report history',
     beforeCleanup.length > 0 && JSON.stringify(beforeCleanup) === JSON.stringify(afterCleanup));
+  const silent = await context.newPage();
+  await silent.addInitScript(() => {
+    const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = opts => new Promise(resolve => {
+      window.grant = async () => {
+        const stream = await gum(opts);
+        window.lateTrack = stream.getAudioTracks()[0];
+        resolve(stream);
+      };
+    });
+    const share = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getDisplayMedia = opts => {
+      window.displayAudio = opts.audio;
+      return share(opts);
+    };
+  });
+  await silent.goto(ext('recorder.html'));
+  const start = silent.getByText('Start recording', { exact: false });
+  await silent.getByText('Checking microphone access', { exact: false }).waitFor();
+  check('A5', 'Pending access requires a decision before starting', await start.isDisabled());
+  await silent.getByText('Continue without microphone').click();
+  await silent.evaluate(() => window.grant());
+  await silent.waitForFunction(() => window.lateTrack.readyState === 'ended');
+  check('A6', 'Late permission releases the track after skipping the mic',
+    await silent.getByText('Video only. Microphone skipped.').isVisible() && !await silent.getByRole('meter').count());
+  await start.click();
+  await silent.locator('button:has-text("Pause")').waitFor();
+  check('A7', 'Silent recording requests no display audio and stays labelled',
+    await silent.evaluate(() => window.displayAudio === false) &&
+    await silent.getByText('Video only. Microphone skipped.').isVisible());
+  await silent.waitForTimeout(1200);
+  await silent.locator('button:has-text("Stop")').click();
+  await silent.getByText('Recording saved', { exact: false }).waitFor();
+  const videoId = (await pending(silent))[0].clips[0].downloadId;
+  const path = await silent.evaluate(async id => (await chrome.downloads.search({ id }))[0].filename, videoId);
+  const types = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type',
+    '-of', 'csv=p=0', path], { encoding: 'utf8' }).trim();
+  check('A8', 'Video-only WebM has no audio track', types === 'video', types);
   console.log(`${total - failed}/${total} checks passed`);
   if (failed) process.exitCode = 1;
 } finally {

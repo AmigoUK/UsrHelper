@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.20.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.21.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -146,7 +146,7 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 
 ![Panel before recording — mic level meter and camera bubble toggle](images/recorder-setup.png)
 
-1. **Check the microphone** — the green bar moves when you speak. No movement = no audio on the recording.
+1. **Check the microphone.** Speak and watch the green bar. Only the microphone supplies audio. Tab and system sound can reach it through speakers, so use headphones if needed. While access is pending, choose **Continue without microphone** to record video only.
 2. Optionally enable the **camera bubble** (your face in a circle, Loom-style). Chrome asks for camera access once.
 3. Click **Start recording** and pick what to share in Chrome's dialog: **tab / window / entire screen**.
 4. A **3-2-1** countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.
@@ -204,7 +204,7 @@ The timestamp lives in three places: the file name, visibly on the image/recordi
 
 **The capture buttons are greyed out.** You are on a browser-internal page (`chrome://…`) or the Chrome Web Store — these cannot be captured. Switch to a regular page.
 
-**The recording has no audio.** Chrome blocked the microphone for the extension. Click the lock/permissions icon in the recorder tab's address bar and allow the microphone, or check your system microphone. The panel warns before starting when no mic is available.
+**The recording has no audio.** Check the microphone status in the recorder or popup. Allow microphone access in Chrome and check your input device and mute switch. If the microphone disconnects, video continues without narration. Start a new recording after reconnecting. Sharing a tab does not capture its audio directly.
 
 **The recording stopped by itself.** You hit the maximum length (default 30 min). All clips up to that point are saved. Change the limit in the profile settings.
 

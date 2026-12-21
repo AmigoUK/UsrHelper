@@ -131,6 +131,7 @@ export function PopupApp() {
               </span>
               <strong>{formatElapsed(elapsedAt(rec, Date.now()))}</strong>
             </div>
+            {rec.mic && <div class="hint" role="status">{t(`recorder.mic.${rec.mic}`)}</div>}
             <div class="row" style="margin-top: 6px;">
               <button onClick={() => command(rec.phase === 'paused' ? 'resume' : 'pause')}>
                 {rec.phase === 'paused' ? t('popup.record.resume') : t('popup.record.pause')}

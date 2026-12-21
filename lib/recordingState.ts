@@ -1,7 +1,16 @@
 export type RecordingPhase = 'countdown' | 'recording' | 'paused';
 
+export type MicStatus = 'pending' | 'ready' | 'muted' | 'lost' | 'denied' | 'none' | 'unavailable' | 'skipped';
+
+export function micFailure(name: string): MicStatus {
+  if (name === 'NotFoundError') return 'none';
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'denied';
+  return 'unavailable';
+}
+
 /** Shared recording state; `elapsedMs` is the total at `updatedAt` (epoch ms). */
 export interface RecordingState {
+  mic: MicStatus;
   phase: RecordingPhase;
   elapsedMs: number;
   updatedAt: number;

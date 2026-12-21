@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.20.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.21.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -146,7 +146,7 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 
 ![Panel przed nagraniem — wskaźnik mikrofonu i dymek kamerki](images/recorder-setup.png)
 
-1. **Sprawdź mikrofon** — zielony pasek porusza się, gdy mówisz. Brak paska = brak dźwięku na nagraniu.
+1. **Sprawdź mikrofon.** Powiedz kilka słów i obserwuj zielony pasek. Dźwięk pochodzi wyłącznie z mikrofonu. Może on wychwycić z głośników dźwięk karty lub systemu. Aby tego uniknąć, użyj słuchawek. Gdy Chrome czeka na zgodę, możesz wybrać **Kontynuuj bez mikrofonu** i nagrać sam obraz.
 2. Opcjonalnie włącz **dymek z kamerką** (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.
 3. Kliknij **Rozpocznij nagrywanie** i w oknie Chrome wybierz, co udostępniasz: **karta / okno / cały ekran**.
 4. **Odliczanie 3-2-1** widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
@@ -204,7 +204,7 @@ Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu 
 
 **Przyciski zrzutów są wyszarzone.** Jesteś na stronie wewnętrznej przeglądarki (`chrome://…`) lub w Chrome Web Store — tych stron nie można przechwytywać. Przejdź na zwykłą stronę.
 
-**Nagranie nie ma dźwięku.** Chrome zablokował mikrofon dla wtyczki. Kliknij ikonę kłódki/suwaków przy pasku adresu panelu nagrywania i zezwól na mikrofon, albo sprawdź mikrofon systemowy. Panel ostrzega przed startem, gdy mikrofonu brak.
+**Nagranie nie ma dźwięku.** Sprawdź stan mikrofonu w panelu nagrywania lub oknie rozszerzenia. Zezwól na dostęp do mikrofonu w Chrome i sprawdź, czy urządzenie nie jest wyciszone. Po odłączeniu mikrofonu nagrywanie obrazu trwa dalej. Po ponownym podłączeniu rozpocznij nowe nagranie. Udostępnienie karty nie włącza nagrywania jej dźwięku.
 
 **Nagranie zatrzymało się samo.** Osiągnąłeś maksymalny czas (domyślnie 30 min). Wszystkie klipy do tego momentu są zapisane. Limit zmienisz w ustawieniach profilu.
 

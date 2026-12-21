@@ -35,9 +35,8 @@ await new Promise((r) => server.listen(PORT, r));
 
 // A fake camera, but NOT --use-fake-ui-for-media-stream: with that flag Chrome
 // stops honouring --auto-select-tab-capture-source-by-title. Without the fake
-// UI, the camera would wait on a permission prompt, so the camera grant for the
-// extension origin is written into the profile before the real launch (the same
-// grant a tester gives once when ticking "Camera bubble").
+// UI, grant access to both fake devices in this disposable profile so the
+// unattended test never waits for a microphone or camera decision.
 const PROFILE = join(WORK, 'profile');
 const launch = () =>
   chromium.launchPersistentContext(PROFILE, {
@@ -63,7 +62,9 @@ const prefs = JSON.parse(readFileSync(prefsFile, 'utf8'));
 prefs.profile ??= {};
 prefs.profile.content_settings ??= {};
 prefs.profile.content_settings.exceptions ??= {};
-prefs.profile.content_settings.exceptions.media_stream_camera = { [`chrome-extension://${EXT_ID}/,*`]: { setting: 1 } };
+const allow = { [`chrome-extension://${EXT_ID}/,*`]: { setting: 1 } };
+prefs.profile.content_settings.exceptions.media_stream_camera = allow;
+prefs.profile.content_settings.exceptions.media_stream_mic = allow;
 writeFileSync(prefsFile, JSON.stringify(prefs));
 context = await launch();
 const sw = await workerOf(context);

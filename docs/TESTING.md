@@ -23,7 +23,10 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Screencast
 
-- [ ] Mic level meter moves when speaking; camera bubble toggle works.
+- [ ] Speak into the microphone and check the meter. Check the microphone-only label in the recorder and popup. Test the camera toggle separately.
+- [ ] Deny access or choose **Continue without microphone** while waiting. Expect video only. With permission granted, check for one audio track.
+- [ ] Disconnect the microphone while recording. Check that the warning appears, the meter disappears and the video continues. Test a device that reports mute events to Chrome. Some hardware switches just silence the signal.
+- [ ] With headphones, play tab audio and record narration. Check that only the microphone is captured. Repeat with speakers to check for sound reaching the mic.
 - [ ] Start → Chrome source picker (tab/window/screen) → 3-2-1 countdown → recording.
 - [ ] Click ripples + key captions (e.g. Ctrl+S, Right click) visible on pages while recording; plain typing NOT captioned.
 - [ ] Timestamp burned into the recording corner (when enabled).
@@ -42,7 +45,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Automated
 
-Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
+Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprobe) and ImageMagick. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
 
 ```bash
 npm run test:release
@@ -67,7 +70,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.20.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.21.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

@@ -627,7 +627,9 @@ await recorder.goto(extUrl('recorder.html'));
 await recorder.waitForSelector('h1');
 await recorder.waitForTimeout(1000);
 const setupCard = await recorder.textContent('.card');
-const micOk = (await recorder.locator('.card div[style*="height: 12px"]').count()) > 0;
+const micOk = await recorder.getByRole('meter', { name: 'Microphone level' }).isVisible();
+check('Recorder explains microphone-only input before sharing',
+  setupCard.includes('Audio from microphone only') && setupCard.includes('Tab and system audio are not captured directly'));
 check('Mic detected with level meter (fake device)', micOk, micOk ? '' : `card says: ${setupCard.trim().slice(0, 100)}`);
 
 // Live camera bubble: it follows the tab the tester looks at (screen capture).
@@ -667,6 +669,8 @@ const recPopup = await context.newPage();
 await recPopup.goto(extUrl('popup.html'));
 await recPopup.waitForTimeout(800);
 const popupRecText = await recPopup.textContent('body');
+check('Popup and recorder identify the microphone during capture',
+  popupRecText.includes('Audio from microphone only') && await recorder.getByText('Audio from microphone only').isVisible());
 check('Popup shows "Recording in progress…" with a Stop recording button', popupRecText.includes('Recording in progress…') && (await recPopup.locator('button:has-text("Stop recording")').count()) > 0);
 check('Popup hides "Record screencast" while recording', (await recPopup.locator('button:has-text("Record screencast")').count()) === 0);
 await recPopup.close();
@@ -742,6 +746,9 @@ check('Badge cleared and recordingState removed after stop', badgeAfter === '' &
 const recFiles = await waitNewDownloads(beforeRec, 2, 20000);
 const clips = recFiles.filter((d) => d.mime === 'video/webm' || d.filename.endsWith('.webm'));
 check('Recording split into ≥2 standalone clips (1-min boundary)', clips.length >= 2, `${clips.length} webm downloads`);
+check('Each narrated clip has exactly one audio track', clips.length >= 2 && clips.every(clip =>
+  execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_type',
+    '-of', 'csv=p=0', clip.filename], { encoding: 'utf8' }).trim() === 'audio'));
 const clipSizes = clips.map((c) => (existsSync(c.filename) ? statSync(c.filename).size : 0));
 check('Clip files non-empty on disk', clips.length >= 2 && clipSizes.every((s) => s > 10000), clipSizes.map((s) => `${Math.round(s / 1024)} kB`).join(', '));
 

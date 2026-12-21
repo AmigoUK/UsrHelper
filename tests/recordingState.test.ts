@@ -4,6 +4,7 @@ import {
   BADGE_GREY,
   BADGE_RED,
   badgeFor,
+  micFailure,
   elapsedAt,
   formatElapsed,
   type RecordingPhase,
@@ -15,9 +16,19 @@ const rec = (phase: RecordingPhase, elapsedMs = 0, updatedAt = 1000): RecordingS
   elapsedMs,
   updatedAt,
   recorderTabId: 7,
+  mic: 'ready',
 });
 
 describe('recordingState', () => {
+  it.each([
+    ['NotFoundError', 'none'],
+    ['NotAllowedError', 'denied'],
+    ['SecurityError', 'denied'],
+    ['NotReadableError', 'unavailable'],
+    ['AbortError', 'unavailable'],
+  ])('describes microphone failure %s', (name, status) => {
+    expect(micFailure(name)).toBe(status);
+  });
   it('blinks red/dim while recording', () => {
     expect(badgeFor(rec('recording'), true)).toEqual({ text: 'REC', color: BADGE_RED });
     expect(badgeFor(rec('recording'), false)).toEqual({ text: 'REC', color: BADGE_DIM });
