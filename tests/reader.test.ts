@@ -24,3 +24,12 @@ it.each(['0.0.1', '0.41.0', '1.0.0', '99.0.0'])('reads compatible data from %s',
     expect(r.extensionVersion).toBe(extensionVersion);
   }
 });
+
+import { checkedJSON } from '../lib/exportCheck';
+it('checks pretty-printed bytes including UTF-8 and filenames before save', () => {
+  const meta = readReport(JSON.stringify({ ...sample, description: 'ą' }));
+  meta.description += 'a'.repeat(MAX_REPORT_BYTES - new Blob([checkedJSON(meta)]).size);
+  expect(readReport(checkedJSON(meta))).toEqual(meta);
+  meta.files[0] = 'x' + meta.files[0];
+  expect(() => checkedJSON(meta)).toThrow('2097153');
+});

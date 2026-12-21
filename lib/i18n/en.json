@@ -1,4 +1,9 @@
 {
+  "limit.json": "Report JSON is {bytes} bytes. Limit {max}. Shorten the description or exclude unnecessary fields.",
+  "limit.text": "Save reviewed data as plain text instead? This will not finish the report.",
+  "limit.fields": "Unsupported report fields or filenames. Check the report before trying again.",
+  "limit.png": "Image {n} ({w} × {h}) exceeds the ZIP reader limit of 24 million pixels or 16384 per side. Crop or save separate files.",
+  "limit.media": "PNG files total {bytes} bytes, above 32 MiB. Save separate files.",
   "clip.invalid": "Cannot play this file. Choose a local WebM clip.",
   "clip.renamed": "The name differs. Use this file for the expected clip?",
   "clip.wrong": "This file belongs to another clip. Check the number.",

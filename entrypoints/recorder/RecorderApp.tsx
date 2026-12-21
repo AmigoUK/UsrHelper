@@ -1,3 +1,4 @@
+import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
 import { exportDescription } from '@/lib/reportTemplate';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
@@ -651,6 +652,7 @@ export function RecorderApp() {
       let report = lastReport.current;
       if (!report || report.key !== savedRevision || !await available(report.file)) {
         const meta = reviewed(metadata ?? await buildMetadata(filePaths), omit);
+        checkedJSON(meta);
         const file = await saveJson(meta, profile.subfolder, companionFilename(baseNameRef.current));
         report = lastReport.current = { key: savedRevision, id: newId(), file, meta };
       }
@@ -696,7 +698,10 @@ export function RecorderApp() {
       }
     } catch (err) {
       console.error(err);
-      setErrorKey(stage);
+      if (err instanceof ReportLimit) {
+        setErrorKey(err.message);
+        await explainLimit(err, profile.subfolder, baseNameRef.current).catch(() => setErrorKey(stage));
+      } else setErrorKey(stage);
     } finally {
       savingRef.current = false;
       setSavingReport(false);

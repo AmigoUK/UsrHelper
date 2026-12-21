@@ -1,3 +1,4 @@
+import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
 import { exportDescription } from '@/lib/reportTemplate';
 import { ImagePair } from '@/components/ImagePair';
 import { packageReport, type ReportPackage } from '@/lib/package';
@@ -927,6 +928,7 @@ export function EditorApp() {
         job.image ??= await saveBlob(job.archive.blob, profile.subfolder, base + '.zip');
         files = [job.image];
       } else {
+        checkedJSON(meta);
         const image = job.image ??= await saveBlob(blob, profile.subfolder,
           screenshotFilename(prepared.second ? base + '_1' : base));
         const media = [image];
@@ -936,6 +938,7 @@ export function EditorApp() {
         }
         stage = 'export.json';
         if (!job.complete && job.json && !await available(job.json)) job.json = undefined;
+        checkedJSON({ ...meta, files: media.map(f => f.path) });
         const json = job.json ??= await saveJson({ ...meta, files: media.map(f => f.path) }, profile.subfolder, companionFilename(base));
         files = [...media, json];
       }
@@ -999,7 +1002,10 @@ export function EditorApp() {
       }
     } catch (err) {
       console.error(err);
-      if (handoff === 'preview') setPreviewError(true);
+      if (err instanceof ReportLimit) {
+        setSaveError(err.message);
+        await explainLimit(err, profile.subfolder, 'report').catch(() => setSaveError('export.json'));
+      } else if (handoff === 'preview') setPreviewError(true);
       else setSaveError(stage);
     } finally {
       setBusy(false);
@@ -1398,13 +1404,13 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
   const [zoom, setZoom] = useState(false);
   const [archive, setArchive] = useState<ReportPackage>();
   const [packing, setPacking] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState('');
   async function prepareZip() {
     setPacking(true);
-    setFailed(false);
+    setFailed('');
     try {
       setArchive(await packageReport(reviewed(data.meta, omit), data.blob, data.second, t));
-    } catch { setFailed(true); }
+    } catch (error) { setFailed(error instanceof ReportLimit ? error.message : t('archive.failed')); }
     finally { setPacking(false); }
   }
   const dialog = useRef<HTMLDialogElement>(null);
@@ -1424,7 +1430,7 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
       <p>{t('editor.previewHint')}</p>
       {archive ? <p role="status">{archive.names.join(' · ')} · {archive.blob.size.toLocaleString()} B</p>
         : <fieldset disabled={packing}><Review meta={data.meta} omit={omit} change={change} /></fieldset>}
-      {failed && <p role="alert">{t('archive.failed')}</p>}
+      {failed && <p role="alert">{failed}</p>}
       <div class="preview-content">
         <div class="preview-scroll">
           {data.second ? urls.length === 2 && <ImagePair urls={urls}

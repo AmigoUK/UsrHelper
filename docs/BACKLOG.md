@@ -7,11 +7,19 @@ sessions.
 
 ## Release queue
 
-All nine releases through v0.45.0 have shipped.
+Approved releases in order.
+
+- v0.45.2 Recognize an incomplete full-page capture and capture the missing area
+- v0.46.0 Check attachment sizes before opening email or copying a ticket
+- v0.47.0 Play any listed clip, including recordings without markers
+- v0.48.0 Turn a paused frame into an editable screenshot
+- v0.49.0 Finish a report for clips saved before interruption
+- v0.50.0 Print a reviewed report or save it as PDF from Chrome
 
 ## Under review
 
-- [User research for the current cycle](ROADMAP.md).
+- [Validation for the approved roadmap](ROADMAP.md).
+- [Validation for v0.40.1 through v0.45.0](ROADMAP-v0.40-v0.45.md).
 - [Pilot validation for v0.35.1 through v0.40.0](ROADMAP-v0.35-v0.40.md).
 - [Previous roadmap validation](ROADMAP-v0.30-v0.35.md) with reporters and recipients.
 
@@ -19,6 +27,7 @@ All nine releases through v0.45.0 have shipped.
 
 ## Shipped
 
+- **Check report compatibility before downloading** in v0.45.1.
 - **Jump to recording markers in a local WebM** in v0.45.0.
 - **Fill in a guided bug report** in v0.44.0.
 - **Compare two rendered screenshots** in v0.43.0.

@@ -70,7 +70,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - Open an existing v0.40 draft, review the customer and verify re-enabled answers. Exercise preview overrides on two projects. Reopen the ZIP and compare files and captions against Preview.
 - Switch a guided report back to free text. Confirm no empty labels in saved fields. Intercept a long mail link and check the final filenames.
 - Record through a clip split with markers on both sides of a pause. Load the JSON and associate each local clip. Check rejection of a known wrong filename, explicit confirmation of a renamed file, no autoplay and offsets within one second.
-- Review the [coverage table](ROADMAP.md#test-coverage-to-add-alongside-the-releases). Missing summaries or failed suites mean an incomplete release run.
+- Review the [coverage table](ROADMAP-v0.40-v0.45.md#test-coverage-to-add-alongside-the-releases). Missing summaries or failed suites mean an incomplete release run.
 
 ## Release verification for 0.45.0
 
@@ -110,7 +110,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.45.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.45.1-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

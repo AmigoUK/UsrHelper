@@ -1,123 +1,91 @@
-# UsrHelper roadmap after v0.40.0
+# UsrHelper roadmap after v0.45.0
 
-21 December 2026 · **Shipped through [v0.45.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0)** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.40.0) · [Previous roadmap](ROADMAP-v0.35-v0.40.md) · [Backlog](BACKLOG.md)
+21 December 2026 · **Approved · shipped through v0.45.1** · [Baseline build](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0) · [Previous roadmap](ROADMAP-v0.40-v0.45.md) · [Backlog](BACKLOG.md)
 
-**Start by protecting saved answers when project settings change.** Then make the reader compatible with the next release and fix two ways a ZIP handoff can go wrong. The first feature should let the recipient open the package the sender already produces.
+**Fix reports that cannot be reopened and captures that omit the bottom of a page first.** Then help people share evidence within an attachment limit, work with existing recordings and send a readable report to someone without the extension.
 
-## Release sequence
-
-| Version | User outcome | Evidence | Effort |
+| Release | What the user can do | Evidence | Effort |
 |---|---|---|---|
-| 0.40.1 | Review a changed project before a draft loses answers or changes customer | Reproduced in Chromium | M |
-| 0.40.2 | Read compatible reports across extension updates | Reproduced with a changed version string | S |
-| 0.40.3 | Keep the right attachment names in long emails | Reproduced with ZIP and loose files | M |
-| 0.40.4 | Save another ZIP without silently switching formats | Reproduced in Chromium | S |
-| 0.41.0 | Open a screenshot ZIP locally, with images and report together | Existing producer, missing reader workflow | L |
-| 0.42.0 | Remember privacy choices by project | Repeated manual exclusions today | M |
-| 0.43.0 | Compare two final screenshots side by side or with a slider | Paired reports already contain ordered images | M |
-| 0.44.0 | Complete a guided bug report without leaving empty headings | Existing text preset and project fields | M |
-| 0.45.0 | Jump from a marker to a local video clip when supported | Recorded WebM needs a playback feasibility check | L |
+| 0.45.1 | Know before saving whether the reader can open the report | Reproduced with ZIP and JSON | M |
+| 0.45.2 | Recognize an incomplete full-page capture and capture the missing area | Reproduced on a long page | M |
+| 0.46.0 | Check attachment sizes before opening email or copying a ticket | Different limits across destinations | M |
+| 0.47.0 | Play any listed clip, including recordings without markers | Reproduced with two JSON fixtures | S |
+| 0.48.0 | Turn a paused frame into an editable screenshot | Existing player and editor, external precedent | M |
+| 0.49.0 | Finish a report for clips saved before interruption | Documented recovery gap | L |
+| 0.50.0 | Print a reviewed report or save it as PDF from Chrome | Recipient workflow to validate | L |
 
-S covers a narrow behavior, M spans workflows, L involves a new file or media boundary. All include both languages, documentation and tests. Version numbers indicate order. The owner approved all nine releases.
+S changes one screen, M crosses components, L needs additional recovery or privacy testing. Release numbers express order. The two fixes take priority regardless of voting. The owner approved the full release sequence.
 
-## What the evidence supports
+## Evidence and limits
 
-- The [public store listing](https://chromewebstore.google.com/detail/usrhelper/hmmlhdogplekofonkkmhacfolcfgejic?hl=en) served v0.10.0, 15 users and three ratings during this check. GitHub has v0.40.0. Verify the deployed version in the publisher dashboard before attributing feedback to recent builds.
-- The [project page](https://attv.uk/projects/usrhelper.html) and [vote totals](https://attv.uk/vote-api.php) show fonts (3), line styles (1) and alignment (1). All shipped. The [GitHub issue search](https://github.com/AmigoUK/UsrHelper/issues?q=is%3Aissue) returned zero results. There is no direct vote ranking for this proposal. External examples below inform design only.
-- The checks below used the unpacked v0.40.0 Chrome release ZIP, Playwright Chromium, isolated profiles and synthetic data. Mail creation was intercepted in the editor before opening an external client. No messages were sent. These are observations from one environment. Usage frequency remains unknown.
+The [project vote](https://attv.uk/projects/usrhelper.html) showed fonts (3), line styles (1) and alignment (1). Those topics overlap shipped work in [the backlog](BACKLOG.md). The [public listing](https://chromewebstore.google.com/detail/usrhelper/hmmlhdogplekofonkkmhacfolcfgejic) served 0.10.0 with 15 users and three ratings. [GitHub Issues](https://github.com/AmigoUK/UsrHelper/issues?q=is%3Aissue) returned no issues in the search. These snapshots cannot establish demand among 0.45.0 users. No private feedback, interviews or product telemetry were used.
 
-## Maintenance and regression cases
+### Reproduction notes
 
-### 0.40.1 · Preserve drafts across project changes
+I loaded the unpacked 0.45.0 release ZIP in headed Chromium on Linux under Xvfb with disposable profiles. Fixtures used local synthetic data. For the first three rows use a 1,400 CSS pixel high viewport at device scale 1, a margin-free gradient page and full-page capture. Choose Preview export, Prepare ZIP and Save ZIP, then reopen the unchanged download. Byte counts may vary by browser.
 
-**Observed.** Enable Affected build, enter `Build-41` and save a draft. Change the same project's customer number to `QA-NEW` and disable Affected build without changing recipients. Reload the editor. Preview showed the new customer and omitted the answer without review. Edit the description, save the draft, re-enable the field and reload. The answer was empty.
-
-**Change.** Extend [draft review](../entrypoints/editor/EditorApp.tsx) beyond the project ID and To/CC fingerprint. Detect changes to the effective customer number, including the general fallback, and enabled fields. Keep disabled answers local until the user explicitly discards them. Show the current project and customer before export. Do not transfer old answers to a different project or add customer data to history.
-
-**Accept when** cancelling leaves the saved revision intact, restoring a field recovers its answer, and disabled values stay out of JSON, ZIP, Markdown and email. Cover older drafts, customer-only changes, a deleted project and two concurrent editors. Retain the existing revision check in [captureStore](../lib/captureStore.ts).
-
-### 0.40.2 · Separate report compatibility from app versions
-
-**Observed.** The [reader](../lib/reader.ts) accepted a reviewed JSON with extensionVersion 0.40.0 and 0.40.1. Changing only that value to 0.41.0 triggered the invalid-file message. Without a change, the next minor release would reject its own reports.
-
-**Change.** Treat extensionVersion as provenance. Validate the supported data shape independently. Recognize legacy unversioned reports and reserve an explicit schema version for future format changes. Keep the current wire format while it remains compatible. Avoid adding a new key to every export immediately because installed v0.40 readers reject unknown keys. Explain unsupported schemas separately from damaged files.
-
-**Accept when** fixtures from older builds, the current build and a simulated later compatible build open. Reject unsupported schemas, malformed nested data, profiles and oversized input. Round-trip screenshot, pair, video and excluded metadata through the real reader on every version bump. This cannot retroactively update already installed readers.
-
-### 0.40.3 · Keep essential information in long emails
-
-**Observed.** Use `Łódź test ` repeated 350 times and build `QA-187`. Save a ZIP, then choose Email report. The intercepted body omitted the build and the ZIP name and referred to an attached JSON. History held only the ZIP. Save + Email with separate files also lost the PNG name. The [mail builder](../lib/mailto.ts) shortens the entire body from the end.
-
-**Change.** Reserve space for the actual attachment reminder, project context and a short build value before shortening prose. Point to the report inside the ZIP when applicable. Use completed download names. If the encoded header or attachment list alone exceeds the budget, offer a manual copy fallback with a clear warning. Preserve the recipient check and exclusions.
-
-**Accept when** accented text, emoji, long titles, CC, colliding filenames, a pair and multiple WebM clips produce an accurate attachment list or explicit fallback. Check the encoded length and decoded body without sending email. Verify the summary path in history separately.
-
-### 0.40.4 · Make the next export format explicit
-
-**Observed.** In Preview export choose Prepare ZIP and Save ZIP. Without editing, click Save new copy. The first history row contained a ZIP. The next contained PNG and JSON instead.
-
-**Change.** Offer Save another ZIP after a ZIP save, with a separate action for loose files. Recheck the reviewed content and size when edited. Keep Copy report and Email report download-free for unchanged exports. Use the existing [package builder](../lib/package.ts).
-
-**Accept when** two deliberate ZIP saves produce two archives and two history rows. A failed retry creates one completed archive. Switching to loose files requires an explicit action. Repeat with exclusions, one missing download and a reversed pair.
-
-## Feature proposals
-
-### 0.41.0 · Open a report ZIP offline
-
-[Playwright Trace Viewer](https://playwright.dev/docs/trace-viewer) demonstrates opening a local archive for inspection. UsrHelper currently requires extracting the package and locating its media separately.
-
-Extend the [reader](../entrypoints/reader/main.tsx) with explicit selection of a single UsrHelper screenshot ZIP. Display the reviewed JSON as readable fields with ordered PNGs, captions and notes. Derive the view from the validated JSON. Never render embedded Markdown as HTML, open links, write to disk, or import settings. Keep standalone JSON support.
-
-**Release gate.** Accept the current producer's exact relative names and matching image count. Bound archive bytes, expanded data and decoded image dimensions before display. Start with the stored ZIP format UsrHelper writes. Reject duplicate or unexpected entries, invalid paths, damaged data, unsupported compression and mismatched media. Verify one and two images, no network requests, no history changes and cleanup on close or replacement. Keep extraction instructions for other archives.
-
-### 0.42.0 · Project privacy defaults
-
-[Marker.io](https://help.marker.io/en/articles/9657817-sensitive-data-masking) illustrates project-specific controls for sensitive content. UsrHelper can start with its existing [review exclusions](../components/Review.tsx) and URL detail removal. Pixel masking stays a separate manual step.
-
-Let users save optional defaults for reporter, title and URL, URL details, click path and console errors. Apply them before the first preview and direct save, including recording fields where relevant. Show active exclusions and allow a one-report override. Preserve existing behavior on upgrade. Keep preferences out of shared profile files in the first iteration. Respect the [Chrome sync item limit](https://developer.chrome.com/docs/extensions/reference/api/storage).
-
-**Accept when** changing projects cannot silently relax exclusions on a draft. Test JSON, ZIP, Markdown, email and history with two clients. Explain that excluding metadata does not hide visible pixels, audio or manually typed text.
-
-### 0.43.0 · Compare reviewed images
-
-[GitHub's image comparison modes](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files) provide a familiar model. Add side-by-side viewing and a keyboard-operable reveal slider in Preview and the ZIP reader. Use only the two rendered images. Keep ordered captions visible. Default to side-by-side when dimensions differ and avoid stretching either image.
-
-**Accept when** a reviewer can identify a changed label after reversing a pair. Check high DPI, cropping, narrow windows, keyboard focus and two different masked originals. Moving the divider must leave saved bytes, undo and dirty state unchanged. Defer automatic pixel scoring until there is evidence users need it.
-
-### 0.44.0 · Guided reports with a completeness check
-
-[GitHub issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms) show how separate prompts can guide reporters. UsrHelper already offers a Steps / Expected / Actual text preset. Test whether separate inputs and an optional missing-section reminder improve that workflow.
-
-Start with the built-in preset only. Preserve free text and custom templates. Allow incomplete reports and generate a readable description containing filled sections only. Keep the existing JSON description field. Never infer missing answers or record page input.
-
-**Accept when** old drafts and custom text survive unchanged, switching modes cannot discard edits, and empty headings stay out of exports. Compare report completion time and clarification requests against the existing preset before changing any default.
-
-### 0.45.0 · Play a recording at a marker
-
-The [Chromium recording notes](https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/modules/mediarecorder/README.md) describe duration and seeking limitations. In a synthetic v0.40 recording a marker identified clip 1 at 1,774 ms. ffprobe reported the WebM size but no container duration. That alone does not prove seeking fails.
-
-**Feasibility first.** Test actual [seekable ranges](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seekable) on local files produced by [the recorder](../lib/recording.ts). Let the reader associate a manually selected WebM with a clip. Show the expected filename and time before playback. Never search Downloads or autoplay audio. If seeking fails, retain the filename, copyable offset and ordinary playback. Keep video outside screenshot ZIPs.
-
-**Accept when** markers around pause, resume and clip boundaries reach the intended clip within one second on supported files. Test renamed, missing and wrong clips, microphone-only and mixed audio. Release direct jumping only if it works reliably. Otherwise keep the fallback and investigate separately.
-
-## Test coverage to add alongside the releases
-
-A review of the checked-in suites found gaps in [the release command](../package.json). Shortcut activation and high-DPI redaction passed separate checks during the previous cycle. Add repeatable coverage so future releases exercise those paths too.
-
-| By version | Check to add | Evidence of success |
+| Input | Observed | Interpretation |
 |---|---|---|
-| 0.40.1 | Run a profile change during draft editing and a sync update during Settings save. Include an upgrade from 0.40.0 alongside the legacy fixture. | A stale tab cannot silently replace the saved customer or erase a disabled answer. |
-| 0.40.2 | Exercise the file picker with an exported project and an oversized JSON. Observe outgoing requests and compare history before and after. | No request leaves the reader, no history entry changes and invalid input clears the prior report. |
-| 0.40.4 | Enable exclusions in the [archive scenario](../scripts/e2e-reports.mjs), force a download name collision and simulate packaging failure. | Both text files omit excluded data. History and email use the final ZIP name. Loose files remain available after failure. |
-| 0.41.0 | Exercise assigned Chrome shortcuts with keyboard input, region cancellation, a restricted page and a tab switch. | Check the selected project and failure notice. No editor opens for the wrong document. |
-| 0.43.0 | Repeat the [two-secret comparison](../scripts/e2e-sharing.mjs) with device scale factor 2, editor zoom at 200% and a scrolled canvas. | Both masked PNGs and thumbnails match. Adjacent content survives. |
-| 0.45.0 | Turn the [background throttling diagnostic](../scripts/repro-throttle.mjs) into an assertion with normal Chrome throttling enabled. | Decoded frames advance while the recorder is hidden. A frozen recording fails the run. |
+| 1,600 × 15,000 page | 5,371,077-byte ZIP opened with one image | Control at exactly 24 million pixels |
+| 1,600 × 15,500 page | 5,494,247-byte ZIP saved, rejected on open | 24.8 million pixels exceeds the [image check](../lib/imageImport.ts) even though the file is well below 40 MiB |
+| 1,200 × 18,000 page with a red footer starting at 17,700 | ZIP opened with a 1,200 × 16,000 PNG. The footer was missing | The [stitch plan](../lib/stitch.ts) caps height before device scaling |
+| Imported JPEG, free text of 100 copies of ą plus a newline repeated for 10,500 lines, loose Save | The downloaded JSON was 2,121,403 bytes. Passing its contents to the reader failed | A synthetic boundary test. [Loose save](../lib/save.ts) can exceed the [reader limit](../lib/reader.ts) of 2,097,152 bytes |
+| Minimal screencast JSON listing clip.webm, then same data with a marker at 500 ms | One file picker, then two | The [reader](../entrypoints/reader/main.tsx) only mounts the player when markers exist |
 
-For the next maintenance release, also add guaranteed cleanup to [the main suite](../scripts/e2e.mjs) and [tab capture](../scripts/e2e-tabcapture.mjs). Close browsers and servers and remove disposable profiles even on exceptions. Treat missing summaries as incomplete runs. Record manual checks separately with the build, Chrome version, device and outcome. Before a store update, compare the [listing assets](SUBMISSION.md) with the submitted build.
+These checks demonstrate behavior, not its frequency. Keep the input limits for untrusted files. Raising the archive size ceiling would leave the pixel problem in place.
 
-## How to validate priorities
+## Proposed releases and acceptance tests
 
-1. Propose a fresh public vote on opening ZIPs, project privacy defaults and screenshot comparison. Keep prior votes separate. The live page was not changed.
-2. Ask five reporters, including two switching clients, and two recipients to use synthetic reports. Alternate the current and proposed workflow order. Record task time, wrong attachments, wrong projects, missing fields, clarification requests and whether the task occurred in the last month.
-3. Proposed decision rule for features: prioritize workflows needed by at least three reporters or both recipients. Target four of five reporters completing reporter tasks unaided, both recipients finding the right evidence and zero unintended disclosures. A small pilot guides sequencing and cannot estimate demand across all users.
-4. Keep cloud uploads, accounts, background session replay, automatic OCR and new Chrome permissions outside this cycle. Before each release run the [release checks](TESTING.md#automated), update guides and bilingual store notes, review data flows and verify the packaged ZIP. Physical audio devices and real ticket pasting still need hands-on checks.
+### 0.45.1 · Keep exports compatible with the reader
+
+Share the reader’s dimensions, byte and schema checks with [ZIP preparation](../lib/package.ts) and loose screenshot and recording exports. Validate the final serialized UTF-8 data including filenames. Identify the affected image or field and give actual and allowed sizes. Offer cropping or separate PNGs for oversized images. Allow a user to preserve oversized text separately with a clear compatibility warning. Preserve the draft and any completed clips. Never silently truncate or resize.
+
+**Pass when** the two failing fixtures above get an actionable warning before an incompatible download. At the limit and just below, open exported reports and compare pixels, filenames and exclusions. Test one pixel or byte over, two images, high DPI, non-ASCII names and retries after editing. Avoid duplicate files and false success in history.
+
+### 0.45.2 · Explain partial full-page captures
+
+When the requested height exceeds the capture plan, show captured and requested heights in the editor and preview. Offer a region capture of the missing content or explicit acceptance of a partial image. Carry the warning through draft restore and into the shared description without overwriting user text. Keep the existing resource bounds.
+
+**Pass when** 15,999 and 16,000 CSS pixel pages include their final row, 16,001 and 18,000 show a warning, and a reporter can capture the red footer separately. Repeat at scale 2 with a narrow page. Verify scroll restoration, sticky headers and cancellation on navigation. Distinguish a planned cutoff from a failed capture.
+
+### 0.46.0 · Check attachment sizes before sharing
+
+[Personal Gmail](https://support.google.com/mail/answer/6584?hl=en) applies a 25 MB aggregate limit. [GitHub](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files) differentiates images, videos, plans and other files. [Jira Cloud](https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/) lets administrators change the limit. Use optional per-file and total limits entered by the user per project. Leave both unset initially. Display bytes and units clearly. Do not infer the destination from an address.
+
+Show each final filename, size and total before handoff. Count a ZIP once. Offer the existing separate-file route if a single ZIP exceeds a per-file threshold. Say when the total still exceeds the limit. Keep manual attachment instructions and let users proceed.
+
+**Pass when** equal-to-limit, one-byte-over, missing file, renamed download, ZIP, multiple WebMs and unknown-size cases produce the correct result. Recheck on repeat email. No automatic uploads, duplicate downloads or claim that a provider will accept the message.
+
+### 0.47.0 · Play clips without markers
+
+Give every screencast a clip selector. Reuse [the local player](../components/ClipPlayer.tsx), including wrong-file rejection and confirmation for renamed files. Markers remain an optional shortcut. Make the expected filename and clip number visible even if seeking fails.
+
+**Pass when** an old marker-free recording, an unmarked middle clip and a marked final clip all play on request. No autoplay, directory scanning or network requests. Changing reports releases the old file. Test missing and corrupt media and keyboard operation.
+
+### 0.48.0 · Annotate a paused video frame
+
+[Snagit documents this workflow](https://www.techsmith.com/blog/wp-content/uploads/2025/01/Snagit-Help-2024-EN.pdf#page=175). A [Google Photos community question](https://support.google.com/photos/thread/419335388/export-frame-from-video?hl=en) illustrates the need to find the action. Neither source measures demand here.
+
+Send the currently displayed frame into the existing image editor on explicit request. Require a decoded, paused frame with no pending seek. Show actual clip time and offer it as an optional caption. Explain that camera overlays and personal information remain visible. Start with a fresh imported image and no inherited recipient or reporter data.
+
+**Pass when** two visually distinct frames around a marker yield the selected pixels, including after manual seeking. Verify mask coverage in PNG, ZIP and thumbnail, cancellation, size rejection and cleanup. No audio, source path, original video or unreviewed metadata travels with the frame.
+
+### 0.49.0 · Create a report from completed clips
+
+[Recovery today](../lib/clipRecovery.ts) keeps up to 20 sessions with clip names, indices and download IDs. Add a report action for one session. Verify available downloads, expose gaps and let the reporter choose the project, review recipients and write a fresh description. Preserve original part numbers visibly and map selected files consistently. Never invent lost timestamps, markers or unsaved answers.
+
+**Pass when** interrupted and out-of-order downloads, a deleted middle part, cleared download history, a removed project and cancellation all leave the originals intact. Require confirmation for partial sets. A failed JSON write remains retryable. A successful retry creates one history entry and no new WebMs. Reopen the result using 0.47.0. Resuming an unfinished stream stays out of scope.
+
+### 0.50.0 · Print a reviewed report
+
+[Scribe](https://scribe.com/tools/how-to-guide-generator) offers portable illustrated guides. [Chrome printing](https://support.google.com/chrome/answer/1069693?hl=en-001) provides a local Save as PDF route. Start with the reader and an explicit print preview of already exported data. Use rendered images in order, caption each, print both sides of a comparison and list recording references as text. JSON-only reports must say when images are absent.
+
+**Pass when** A4 and Letter output preserve Polish characters, long lines, masks, captions and page breaks. Test very tall images across pages. Check extracted text and rendered pages for excluded values. Warn about browser-added headers and footers and review the actual print preview. If safe pagination fails, defer image printing. Never fetch external content or include media paths beyond reviewed names.
+
+## Validation and release policy
+
+- Refresh the public voting options only after owner approval. Ask about actual tasks in the last month, including attachment rejection, a missing clip report and sending evidence to someone without UsrHelper.
+- Recruit five reporters and two recipients. Alternate old and proposed workflows with synthetic data. Count successful unaided completions, time, wrong attachments, lost evidence and privacy mistakes. Proposed target is four of five reporters and both recipients succeeding, with zero unintended disclosures. Record counts and failures separately. No pilot has run.
+- Prioritize a feature if three reporters or both recipients encountered its problem. Reorder the proposals using results. Test whether one annotated frame can replace sharing an entire video before investing in video editing.
+- For each release run [the automated checks](TESTING.md#automated), add the boundary cases above, upgrade from 0.45.0, verify the downloaded package, check permissions and update English and Polish guides and changelog. Check physical audio and real ticket pasting separately. Refresh the [store materials](SUBMISSION.md) against the build to submit.
+- Keep accounts, automatic cloud links, background recording, video transcoding and new browser permissions out of this proposal.

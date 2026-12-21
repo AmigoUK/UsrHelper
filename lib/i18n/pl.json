@@ -1,4 +1,9 @@
 {
+  "limit.json": "Raport JSON ma {bytes} B. Limit wynosi {max} B. Skróć opis lub wyklucz zbędne pola.",
+  "limit.text": "Zapisać sprawdzone dane jako zwykły tekst? Raport pozostanie niedokończony.",
+  "limit.fields": "Nieobsługiwane pola lub nazwy plików. Sprawdź raport przed ponowną próbą.",
+  "limit.png": "Obraz {n} ({w} × {h}) przekracza limit czytnika ZIP wynoszący 24 mln pikseli lub 16384 na bok. Przytnij lub zapisz osobne pliki.",
+  "limit.media": "Pliki PNG mają łącznie {bytes} B, powyżej 32 MiB. Zapisz osobne pliki.",
   "clip.invalid": "Nie można odtworzyć pliku. Wybierz lokalny klip WebM.",
   "clip.renamed": "Nazwa się różni. Użyć tego pliku jako oczekiwanego klipu?",
   "clip.wrong": "Ten plik odpowiada innemu klipowi. Sprawdź numer.",

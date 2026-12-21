@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.45.0
+# Chrome Web Store update · UsrHelper 0.45.1
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.45.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.45.0/usrhelper-0.45.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.45.1-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.45.1/usrhelper-0.45.1-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.1). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,11 +15,13 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.45.0
+WHAT'S NEW IN 0.45.1
 
-Open a recording report and choose a local WebM clip to jump to a marker. Playback stays paused until you start it. When seeking is unavailable the report still shows the expected filename and time.
+Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
 
 RECENT UPDATES
+
+• Open a recording report and choose a local WebM clip to jump to a marker. Playback stays paused until you start it. When seeking is unavailable the report still shows the expected filename and time.
 
 • Use separate fields for steps and results with the built-in bug report template.
 • Compare two screenshots side by side or with a keyboard-accessible slider.
@@ -62,7 +64,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.45.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.45.1/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper

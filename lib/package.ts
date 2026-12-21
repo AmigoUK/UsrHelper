@@ -1,5 +1,7 @@
 import JSZip from 'jszip';
-import { MAX_REPORT_BYTES, readerBody, safeMarkdown } from './reader';
+import { checkedJSON, ReportLimit } from './exportCheck';
+import { validImageSize } from './imageImport';
+import { readerBody, safeMarkdown } from './reader';
 import type { ReportMetadata } from './types';
 
 export const PACKAGE_LIMIT = 32 * 1024 * 1024;
@@ -8,12 +10,18 @@ export const PACKAGE_LIMIT = 32 * 1024 * 1024;
 // Fixed filenames exclude download directories and user-supplied paths.
 export async function packageReport(report: ReportMetadata, png: Blob, second: Blob | undefined,
   t: Parameters<typeof readerBody>[1]) {
-  if (report.kind !== 'screenshot' || png.size + (second?.size ?? 0) > PACKAGE_LIMIT) throw Error('media');
+  if (report.kind !== 'screenshot') throw Error('media');
+  const bytes = png.size + (second?.size ?? 0);
+  if (bytes > PACKAGE_LIMIT) throw new ReportLimit(t('limit.media', { bytes }));
   const images = second ? [png, second] : [png];
   const files = images.map((_, i) => 'image-' + (i + 1) + '.png');
   const meta = { ...report, files };
-  const json = JSON.stringify(meta, null, 2);
-  if (new Blob([json]).size > MAX_REPORT_BYTES) throw Error('metadata');
+  const json = checkedJSON(meta);
+  for (const [i, image] of images.entries()) {
+    const header = new DataView(await image.slice(0, 24).arrayBuffer());
+    const w = header.getUint32(16), h = header.getUint32(20);
+    if (!validImageSize(w, h)) throw new ReportLimit(t('limit.png', { n: i + 1, w, h }));
+  }
   const summary = safeMarkdown(readerBody(meta, t));
   const zip = new JSZip();
   for (const [i, image] of images.entries()) zip.file(files[i], await image.arrayBuffer());
