@@ -25,10 +25,11 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Screencast
 
+- [ ] Select a tab with audio enabled. Try both tab alone and tab with microphone, then decline audio sharing and try a window. Verify that missing tab audio prompts a retry and no unwanted recording is saved.
 - [ ] Speak into the microphone and check the meter. Check the microphone-only label in the recorder and popup. Test the camera toggle separately.
 - [ ] Deny access or choose **Continue without microphone** while waiting. Expect video only. With permission granted, check for one audio track.
 - [ ] Disconnect the microphone while recording. Check that the warning appears, the meter disappears and the video continues. Test a device that reports mute events to Chrome. Some hardware switches just silence the signal.
-- [ ] With headphones, play tab audio and record narration. Check that only the microphone is captured. Repeat with speakers to check for sound reaching the mic.
+- [ ] With tab audio off, play tab sound through headphones and record narration. Check that only the microphone is captured. With tab audio on, check headphones and speakers for echo on each supported platform.
 - [ ] Start → Chrome source picker (tab/window/screen) → 3-2-1 countdown → recording.
 - [ ] Click ripples + key captions (e.g. Ctrl+S, Right click) visible on pages while recording; plain typing NOT captioned.
 - [ ] Timestamp burned into the recording corner (when enabled).
@@ -53,7 +54,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, five Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0.
+This runs TypeScript, Vitest, npm audit, ZIP creation, six Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -65,6 +66,7 @@ xvfb-run -a node scripts/e2e-tabcapture.mjs
 xvfb-run -a node scripts/e2e-annotations.mjs
 xvfb-run -a node scripts/e2e-sharing.mjs
 xvfb-run -a node scripts/e2e-guides.mjs
+xvfb-run -a node scripts/e2e-audio.mjs
 npm run test:resilience
 ```
 
@@ -72,7 +74,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.23.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.24.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

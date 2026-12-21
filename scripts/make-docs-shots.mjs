@@ -201,6 +201,20 @@ await editor.mouse.move(marker.x + 3, marker.y + 2);
 await shot(editor, 'alignment-guides.png');
 await editor.mouse.up();
 await guides.uncheck();
+
+// Show group controls without changing the final sample report.
+await tool('Step marker');
+const third = at(0.125, 0.325);
+await editor.mouse.click(third.x, third.y);
+await tool('Select');
+await editor.mouse.click(third.x, third.y);
+await editor.keyboard.down('Control');
+await editor.mouse.click(marker.x, marker.y);
+await editor.mouse.click(at(0.125, 0.273).x, at(0.125, 0.273).y);
+await editor.keyboard.up('Control');
+await editor.getByRole('button', { name: 'Even column' }).waitFor();
+await shot(editor, 'group-alignment.png');
+await editor.keyboard.press('Control+z');
 await tool('Text');
 await editor.mouse.click(at(0.655, 0.46).x, at(0.655, 0.46).y);
 await editor.waitForSelector('.editor-text-input');
@@ -249,6 +263,7 @@ await recorder.goto(extUrl('recorder.html'));
 await recorder.waitForSelector('h1');
 const cam = recorder.locator('label:has-text("Camera bubble") input');
 await cam.check();
+await recorder.getByLabel('Include shared tab audio').check();
 await recorder.waitForTimeout(1200);
 await shot(recorder, 'recorder-setup.png');
 

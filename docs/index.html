@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.23.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.24.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -190,6 +190,7 @@
 <h3 id="aligning-annotations">Aligning annotations</h3>
 <p>In <strong>Select</strong>, click an annotation, then use <strong>Ctrl+click</strong> or <strong>⌘+click</strong> to add or remove others. Align their left, center or right positions, or their top, middle or bottom positions within the selection. Drag any selected item to move the group. Delete removes the selection and Esc clears it. Each action takes one undo. Redactions and mosaics stay separate.</p>
 <p>Select at least three numbered step markers without other shapes. <strong>Even row</strong> places their centers at equal intervals from left to right. <strong>Even column</strong> works from top to bottom. The line passes through the middle of the selected center positions on the other axis. The outer positions along the chosen axis and the marker numbers are preserved. Undo restores the previous arrangement.</p>
+<p><img src="manual/images/group-alignment.png" alt="Three selected step markers and the alignment controls"></p>
 <p>Choose <strong>Select</strong> and enable <strong>Snap to alignment guides</strong>. Drag a marker, label or shape close to another annotation or the image boundary. Pink lines show matching edges and centers. Hold <strong>Shift</strong> to move freely and release the mouse before releasing Shift to keep that position.</p>
 <p><img src="manual/images/alignment-guides.png" alt="Two step markers aligned while dragging"></p>
 <p>Guides start off on each new screenshot and never appear in the PNG. Redaction rectangles and mosaic strokes always move freely.</p>
@@ -211,10 +212,15 @@
 <p>Click <strong>🎥 Record screencast</strong> in the popup. The recording panel opens:</p>
 <p><img src="manual/images/recorder-setup.png" alt="Panel before recording — mic level meter and camera bubble toggle"></p>
 <ol>
-<li><strong>Check the microphone.</strong> Speak and watch the green bar. Only the microphone supplies audio. Tab and system sound can reach it through speakers, so use headphones if needed. While access is pending, choose <strong>Continue without microphone</strong> to record video only.</li>
-<li>Optionally enable the <strong>camera bubble</strong> (your face in a circle, Loom-style). Chrome asks for camera access once.</li>
-<li>Click <strong>Start recording</strong> and pick what to share in Chrome&#39;s dialog: <strong>tab / window / entire screen</strong>.</li>
-<li>A <strong>3-2-1</strong> countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.</li>
+<li><p><strong>Check the microphone.</strong> Speak and watch the green bar. Turn off <strong>Use microphone</strong> to exclude narration. If access is pending, choose <strong>Continue without microphone</strong>.</p>
+<p>Select <strong>Include shared tab audio</strong> before starting, then choose a Chrome tab and share its audio in the picker. Leave <strong>Use microphone</strong> on for narration or turn it off to record the tab alone. Use headphones to avoid echo. Tab audio starts off in each new recorder. Window and system audio are excluded.</p>
+</li>
+<li><p>Optionally enable the <strong>camera bubble</strong> (your face in a circle, Loom-style). Chrome asks for camera access once.</p>
+</li>
+<li><p>Click <strong>Start recording</strong>. For tab audio, choose a <strong>Chrome tab</strong> and share its audio. Otherwise select a tab, window or entire screen.</p>
+</li>
+<li><p>A <strong>3-2-1</strong> countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.</p>
+</li>
 </ol>
 <p><img src="manual/images/recording-countdown.png" alt="The countdown on the page being recorded, with the live camera bubble"></p>
 <p><strong>The camera bubble</strong> is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. When the recording ends, the bubble disappears and the camera turns off.</p>
@@ -262,7 +268,7 @@
 <p>The timestamp lives in three places: the file name, visibly on the image/recording, and in the <code>.json</code> — easy to correlate with server logs.</p>
 <h2 id="8-troubleshooting-faq">8. Troubleshooting (FAQ)</h2>
 <p><strong>The capture buttons are greyed out.</strong> You are on a browser-internal page (<code>chrome://…</code>) or the Chrome Web Store — these cannot be captured. Switch to a regular page.</p>
-<p><strong>The recording has no audio.</strong> Check the microphone status in the recorder or popup. Allow microphone access in Chrome and check your input device and mute switch. If the microphone disconnects, video continues without narration. Start a new recording after reconnecting. Sharing a tab does not capture its audio directly.</p>
+<p><strong>The recording has no audio.</strong> Check the recorder or popup for source status. Check microphone permission and hardware mute. If tab audio was requested but unavailable, click Retry, pick a Chrome tab and share its audio, or clear the tab audio option. Restart to reconnect a lost source.</p>
 <p><strong>The recording stopped by itself.</strong> You hit the maximum length (default 30 min). All clips up to that point are saved. Change the limit in the profile settings.</p>
 <p><strong>Where are my files?</strong> In <code>Downloads/&lt;subfolder&gt;/</code> (set the subfolder in the profile; default <code>UsrHelper</code>). Fastest route: popup → <strong>Show file</strong>.</p>
 <p><strong>The email opens without the attachment.</strong> That is a <code>mailto:</code> limitation — no mail client lets an extension attach files automatically. The extension shows the exact path; drag the file into the message.</p>
@@ -275,7 +281,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.23.0 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.24.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -414,6 +420,7 @@
 <h3 id="wyrównywanie-adnotacji">Wyrównywanie adnotacji</h3>
 <p>Wybierz <strong>Zaznacz</strong>, kliknij adnotację, a kolejne dodawaj lub usuwaj z zaznaczenia przez <strong>Ctrl+kliknięcie</strong> lub <strong>⌘+kliknięcie</strong>. Wyrównaj krawędzie lub środki w obrębie zaznaczenia. Przeciągnij dowolny zaznaczony obiekt, aby przesunąć całą grupę. Delete usuwa zaznaczone obiekty, a Esc usuwa zaznaczenie. Każdą operację można cofnąć jednym kliknięciem. Zasłony i mozaiki pozostają osobno.</p>
 <p>Zaznacz co najmniej trzy numerowane znaczniki bez innych kształtów. <strong>Równy rząd</strong> rozstawia ich środki w równych odstępach od lewej do prawej, a <strong>Równa kolumna</strong> od góry do dołu. Linia przechodzi w połowie odległości między skrajnymi środkami na drugiej osi. Skrajne pozycje na wybranej osi i numery pozostają bez zmian. Cofnij przywraca poprzedni układ.</p>
+<p><img src="manual/images/group-alignment.png" alt="Trzy zaznaczone znaczniki i przyciski wyrównywania"></p>
 <p>Wybierz <strong>Zaznacz</strong> i włącz <strong>Przyciągaj do prowadnic</strong>. Przesuń znacznik, tekst lub kształt w pobliże innej adnotacji albo krawędzi obrazu. Różowe linie wskazują wyrównane krawędzie i środki. Przytrzymaj <strong>Shift</strong>, aby przesuwać swobodnie. Żeby zachować tę pozycję, puść przycisk myszy przed zwolnieniem klawisza Shift.</p>
 <p><img src="manual/images/alignment-guides.png" alt="Wyrównywanie znaczników kroków podczas przeciągania"></p>
 <p>Na każdym nowym zrzucie przyciąganie jest domyślnie wyłączone. Prowadnice nie trafiają do PNG. Czarne zasłony i mozaikę zawsze przesuwasz swobodnie.</p>
@@ -435,10 +442,15 @@
 <p>Kliknij <strong>🎥 Nagraj screencast</strong> w popupie. Otworzy się panel nagrywania:</p>
 <p><img src="manual/images/recorder-setup.png" alt="Panel przed nagraniem — wskaźnik mikrofonu i dymek kamerki"></p>
 <ol>
-<li><strong>Sprawdź mikrofon.</strong> Powiedz kilka słów i obserwuj zielony pasek. Dźwięk pochodzi wyłącznie z mikrofonu. Może on wychwycić z głośników dźwięk karty lub systemu. Aby tego uniknąć, użyj słuchawek. Gdy Chrome czeka na zgodę, możesz wybrać <strong>Kontynuuj bez mikrofonu</strong> i nagrać sam obraz.</li>
-<li>Opcjonalnie włącz <strong>dymek z kamerką</strong> (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.</li>
-<li>Kliknij <strong>Rozpocznij nagrywanie</strong> i w oknie Chrome wybierz, co udostępniasz: <strong>karta / okno / cały ekran</strong>.</li>
-<li><strong>Odliczanie 3-2-1</strong> widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.</li>
+<li><p><strong>Sprawdź mikrofon.</strong> Powiedz kilka słów i obserwuj zielony pasek. Wyłącz <strong>Użyj mikrofonu</strong>, aby pominąć komentarz. Gdy Chrome czeka na zgodę, możesz wybrać <strong>Kontynuuj bez mikrofonu</strong>.</p>
+<p>Przed rozpoczęciem zaznacz <strong>Nagraj dźwięk udostępnianej karty</strong>. W oknie Chrome wybierz kartę i udostępnij jej dźwięk. Pozostaw <strong>Użyj mikrofonu</strong>, aby dodać komentarz, albo wyłącz tę opcję, aby nagrać samą kartę. Użyj słuchawek, aby uniknąć echa. W nowym rejestratorze nagrywanie dźwięku karty jest domyślnie wyłączone. Dźwięk okien i systemu nie jest nagrywany.</p>
+</li>
+<li><p>Opcjonalnie włącz <strong>dymek z kamerką</strong> (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.</p>
+</li>
+<li><p>Kliknij <strong>Rozpocznij nagrywanie</strong>. Aby nagrać dźwięk karty, wybierz <strong>kartę Chrome</strong> i udostępnij jej dźwięk. W pozostałych przypadkach wybierz kartę, okno lub cały ekran.</p>
+</li>
+<li><p><strong>Odliczanie 3-2-1</strong> widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.</p>
+</li>
 </ol>
 <p><img src="manual/images/recording-countdown.png" alt="Odliczanie na nagrywanej stronie, z działającym na żywo dymkiem kamerki"></p>
 <p><strong>Dymek z kamerką</strong> działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.</p>
@@ -486,7 +498,7 @@
 <p>Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu i w pliku <code>.json</code> — łatwo powiązać zgłoszenie z logami serwera.</p>
 <h2 id="8-rozwiązywanie-problemów-faq">8. Rozwiązywanie problemów (FAQ)</h2>
 <p><strong>Przyciski zrzutów są wyszarzone.</strong> Jesteś na stronie wewnętrznej przeglądarki (<code>chrome://…</code>) lub w Chrome Web Store — tych stron nie można przechwytywać. Przejdź na zwykłą stronę.</p>
-<p><strong>Nagranie nie ma dźwięku.</strong> Sprawdź stan mikrofonu w panelu nagrywania lub oknie rozszerzenia. Zezwól na dostęp do mikrofonu w Chrome i sprawdź, czy urządzenie nie jest wyciszone. Po odłączeniu mikrofonu nagrywanie obrazu trwa dalej. Po ponownym podłączeniu rozpocznij nowe nagranie. Udostępnienie karty nie włącza nagrywania jej dźwięku.</p>
+<p><strong>Nagranie nie ma dźwięku.</strong> Sprawdź stan źródeł w rejestratorze lub oknie rozszerzenia. Sprawdź zgodę na dostęp do mikrofonu i jego wyciszenie. Jeśli brakuje dźwięku karty, ponów próbę i wybierz kartę Chrome z dźwiękiem lub wyłącz tę opcję. Po utracie źródła rozpocznij nowe nagranie.</p>
 <p><strong>Nagranie zatrzymało się samo.</strong> Osiągnąłeś maksymalny czas (domyślnie 30 min). Wszystkie klipy do tego momentu są zapisane. Limit zmienisz w ustawieniach profilu.</p>
 <p><strong>Gdzie są moje pliki?</strong> W folderze <code>Pobrane/&lt;podfolder&gt;/</code> (podfolder ustawiasz w profilu; domyślnie <code>UsrHelper</code>). Najszybciej: popup → <strong>Pokaż plik</strong>.</p>
 <p><strong>Email otwiera się bez załącznika.</strong> To ograniczenie mechanizmu <code>mailto:</code> — żaden program nie pozwala wtyczce samodzielnie dołączyć pliku. Wtyczka pokazuje dokładną ścieżkę; przeciągnij plik do wiadomości.</p>

@@ -137,6 +137,7 @@ A timestamp can be stamped into the corner of the image, so the picture itself s
 RECORDING YOUR SCREEN
 
 • Choose what to record: one tab, a window, or the whole screen.
+• Optionally share the sound of a Chrome tab with or without microphone narration.
 • Speak while you record. A level meter shows that your microphone is actually working before you start.
 • A 3-2-1 countdown gives you a moment to get ready. When you record a tab or a window, the countdown also appears on that page, right where you are looking.
 • You always know when you are being recorded. The extension icon shows a blinking red REC badge for as long as the recording runs, whichever tab you are on.

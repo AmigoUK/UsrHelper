@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.23.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.24.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -116,6 +116,8 @@ In **Select**, click an annotation, then use **Ctrl+click** or **⌘+click** to 
 
 Select at least three numbered step markers without other shapes. **Even row** places their centers at equal intervals from left to right. **Even column** works from top to bottom. The line passes through the middle of the selected center positions on the other axis. The outer positions along the chosen axis and the marker numbers are preserved. Undo restores the previous arrangement.
 
+![Three selected step markers and the alignment controls](images/group-alignment.png)
+
 Choose **Select** and enable **Snap to alignment guides**. Drag a marker, label or shape close to another annotation or the image boundary. Pink lines show matching edges and centers. Hold **Shift** to move freely and release the mouse before releasing Shift to keep that position.
 
 ![Two step markers aligned while dragging](images/alignment-guides.png)
@@ -150,9 +152,11 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 
 ![Panel before recording — mic level meter and camera bubble toggle](images/recorder-setup.png)
 
-1. **Check the microphone.** Speak and watch the green bar. Only the microphone supplies audio. Tab and system sound can reach it through speakers, so use headphones if needed. While access is pending, choose **Continue without microphone** to record video only.
+1. **Check the microphone.** Speak and watch the green bar. Turn off **Use microphone** to exclude narration. If access is pending, choose **Continue without microphone**.
+
+   Select **Include shared tab audio** before starting, then choose a Chrome tab and share its audio in the picker. Leave **Use microphone** on for narration or turn it off to record the tab alone. Use headphones to avoid echo. Tab audio starts off in each new recorder. Window and system audio are excluded.
 2. Optionally enable the **camera bubble** (your face in a circle, Loom-style). Chrome asks for camera access once.
-3. Click **Start recording** and pick what to share in Chrome's dialog: **tab / window / entire screen**.
+3. Click **Start recording**. For tab audio, choose a **Chrome tab** and share its audio. Otherwise select a tab, window or entire screen.
 4. A **3-2-1** countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.
 
 ![The countdown on the page being recorded, with the live camera bubble](images/recording-countdown.png)
@@ -208,7 +212,7 @@ The timestamp lives in three places: the file name, visibly on the image/recordi
 
 **The capture buttons are greyed out.** You are on a browser-internal page (`chrome://…`) or the Chrome Web Store — these cannot be captured. Switch to a regular page.
 
-**The recording has no audio.** Check the microphone status in the recorder or popup. Allow microphone access in Chrome and check your input device and mute switch. If the microphone disconnects, video continues without narration. Start a new recording after reconnecting. Sharing a tab does not capture its audio directly.
+**The recording has no audio.** Check the recorder or popup for source status. Check microphone permission and hardware mute. If tab audio was requested but unavailable, click Retry, pick a Chrome tab and share its audio, or clear the tab audio option. Restart to reconnect a lost source.
 
 **The recording stopped by itself.** You hit the maximum length (default 30 min). All clips up to that point are saved. Change the limit in the profile settings.
 

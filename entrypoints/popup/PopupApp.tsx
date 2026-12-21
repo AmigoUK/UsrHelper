@@ -3,6 +3,7 @@ import { AppVersion } from '@/components/AppVersion';
 import { useT } from '@/lib/i18n';
 import type { CaptureMode } from '@/lib/messages';
 import { isRestrictedUrl, sendToBackground } from '@/lib/messages';
+import { audioLabel } from '@/lib/tabAudio';
 import type { RecordingState } from '@/lib/recordingState';
 import { RECORDING_STATE_KEY, elapsedAt, formatElapsed } from '@/lib/recordingState';
 import { profileForUrl } from '@/lib/profiles';
@@ -131,7 +132,7 @@ export function PopupApp() {
               </span>
               <strong>{formatElapsed(elapsedAt(rec, Date.now()))}</strong>
             </div>
-            {rec.mic && <div class="hint" role="status">{t(`recorder.mic.${rec.mic}`)}</div>}
+            {rec.mic && <div class="hint" role="status">{t(audioLabel(rec.mic, rec.tabAudio ?? 'off'))}</div>}
             <div class="row" style="margin-top: 6px;">
               <button onClick={() => command(rec.phase === 'paused' ? 'resume' : 'pause')}>
                 {rec.phase === 'paused' ? t('popup.record.resume') : t('popup.record.pause')}

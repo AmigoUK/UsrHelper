@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.24.0] — 2026-12-21
+
+### Added
+- **Record shared tab audio.** Select **Include shared tab audio** before starting, then choose a Chrome tab and share its audio in the picker. Leave **Use microphone** on for narration or turn it off to record the tab alone. Use headphones to avoid echo. Tab audio starts off in each new recorder. Window and system audio are excluded.
+
 ## [0.23.0] — 2026-12-21
 
 ### Added
@@ -312,7 +317,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.20.0...v0.21.0

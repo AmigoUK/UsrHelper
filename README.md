@@ -35,7 +35,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ### Screencasts
 - Source picker on start (tab / window / entire screen) with microphone narration.
-- **Microphone only.** The recorder and popup show the input status. Screen sharing excludes tab and system audio. The microphone can still pick up speakers.
+- **Optional tab audio.** Select **Include shared tab audio** before starting, then choose a Chrome tab and share its audio in the picker. Leave **Use microphone** on for narration or turn it off to record the tab alone. Use headphones to avoid echo. Tab audio starts off in each new recorder. Window and system audio are excluded.
 - Mic level indicator, 3-2-1 countdown (also shown on the recorded tab or window), pause/resume, elapsed-time counter.
 - Blinking red **REC** badge on the toolbar icon while recording; pause, resume and stop also from the popup.
 - Optional **live camera bubble** on the recorded page: drag it anywhere, before or during the recording, or pick a corner in Settings; it remembers its place and is removed, with the camera off, when the recording ends. On pages that cannot show it (sites such as Facebook that forbid cameras in embedded frames, browser pages, the recorder panel), the camera is burned into the video at the same place instead.

@@ -10,6 +10,7 @@ import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import type { CaptureSurface } from '@/lib/captureTarget';
 import { forgetRecording, markRecorderOpen, rememberClip } from '@/lib/clipRecovery';
+import { audioLabel, displayOptions, recordingAudio, tabTrack, type TabAudio } from '@/lib/tabAudio';
 import { ClipWrites } from '@/lib/clipWrites';
 import { ClipRecorder, composeStreams, type ComposedStream } from '@/lib/recording';
 import {
@@ -42,8 +43,12 @@ export function RecorderApp() {
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
   const [mic, setMic] = useState<MicStatus>('pending');
   const micRef = useRef<MicStatus>('pending');
+  const micRequest = useRef(0);
   const micStream = useRef<MediaStream | null>(null);
   const [micLevel, setMicLevel] = useState(0);
+  const [shareAudio, setShareAudio] = useState(false);
+  const [tabAudio, setTabAudio] = useState<TabAudio>('off');
+  const tabAudioRef = useRef<TabAudio>('off');
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraDenied, setCameraDenied] = useState(false);
   /** The camera is burned into the video because no page shows the live bubble right now. */
@@ -67,7 +72,7 @@ export function RecorderApp() {
   }, []);
 
   const recorderRef = useRef<ClipRecorder | null>(null);
-  const streamsRef = useRef<{ display?: MediaStream; compositorStop?: () => void }>({});
+  const streamsRef = useRef<{ display?: MediaStream; audioStop?: () => void; compositorStop?: () => void }>({});
   const recoveryId = useRef('');
   const writesRef = useRef<ClipWrites | null>(null);
   const [failedClips, setFailedClips] = useState<number[]>([]);
@@ -116,7 +121,7 @@ export function RecorderApp() {
   function publishState(next: RecordingPhase, elapsedMs: number) {
     const tabId = tabIdRef.current;
     if (tabId === null) return;
-    const state: RecordingState = { mic: micRef.current, phase: next, elapsedMs, updatedAt: Date.now(), recorderTabId: tabId };
+    const state: RecordingState = { mic: micRef.current, tabAudio: tabAudioRef.current, phase: next, elapsedMs, updatedAt: Date.now(), recorderTabId: tabId };
     stateRef.current = state;
     void chrome.storage.session.set({ [RECORDING_STATE_KEY]: state }).catch(() => {});
     applyBadge();
@@ -210,6 +215,16 @@ export function RecorderApp() {
     return () => cleanupStreams();
   }, []);
 
+  function updateTabAudio(status: TabAudio) {
+    tabAudioRef.current = status;
+    setTabAudio(status);
+    const current = stateRef.current;
+    if (current && current.tabAudio !== status) {
+      stateRef.current = { ...current, tabAudio: status };
+      void chrome.storage.session.set({ [RECORDING_STATE_KEY]: stateRef.current }).catch(() => {});
+    }
+  }
+
   function updateMic(status: MicStatus) {
     micRef.current = status;
     setMic(status);
@@ -223,17 +238,18 @@ export function RecorderApp() {
   }
 
   async function initMicrophone() {
+    const request = ++micRequest.current;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
-      if (micRef.current === 'pending') updateMic(micFailure((err as DOMException)?.name));
+      if (request === micRequest.current && micRef.current === 'pending') updateMic(micFailure((err as DOMException)?.name));
       return;
     }
     const track = stream.getAudioTracks()[0];
-    if (micRef.current !== 'pending' || !track || track.readyState === 'ended') {
+    if (request !== micRequest.current || micRef.current !== 'pending' || !track || track.readyState === 'ended') {
       stream.getTracks().forEach(t => t.stop());
-      if (micRef.current === 'pending') updateMic('none');
+      if (request === micRequest.current && micRef.current === 'pending') updateMic('none');
       return;
     }
     micStream.current = stream;
@@ -276,7 +292,7 @@ export function RecorderApp() {
     source.connect(analyser);
     const data = new Uint8Array(analyser.frequencyBinCount);
     const loop = () => {
-      if (!audioCtxRef.current) return;
+      if (audioCtxRef.current !== ctx) return;
       analyser.getByteTimeDomainData(data);
       let peak = 0;
       for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
@@ -361,6 +377,7 @@ export function RecorderApp() {
 
   function cleanupStreams() {
     releaseBurnedCamera();
+    streamsRef.current.audioStop?.();
     streamsRef.current.compositorStop?.();
     streamsRef.current.display?.getTracks().forEach((t) => t.stop());
     if (micRef.current === 'pending') micRef.current = 'skipped';
@@ -372,16 +389,30 @@ export function RecorderApp() {
     if (!settings || !profile || micRef.current === 'pending') return;
     let display: MediaStream;
     try {
-      display = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 30 },
-        audio: false,
-      });
+      display = await navigator.mediaDevices.getDisplayMedia(displayOptions(shareAudio));
     } catch {
       setErrorKey('recorder.screenDenied');
-      setPhase('error');
+      enterPhase('error');
+      return;
+    }
+    const tab = tabTrack(display, shareAudio);
+    if (shareAudio && !tab) {
+      display.getTracks().forEach(track => track.stop());
+      setErrorKey('recorder.tab.missing');
+      enterPhase('error');
       return;
     }
     streamsRef.current.display = display;
+    if (tab) {
+      const sync = () => {
+        if (streamsRef.current.display !== display) return;
+        updateTabAudio(tab.readyState === 'ended' ? 'ended' : tab.muted ? 'muted' : 'live');
+      };
+      tab.addEventListener('ended', sync);
+      tab.addEventListener('mute', sync);
+      tab.addEventListener('unmute', sync);
+      sync();
+    }
     const displayTrack = display.getVideoTracks()[0];
     const surface = (displayTrack.getSettings().displaySurface ?? 'monitor') as CaptureSurface;
     countdownAbortedRef.current = false;
@@ -420,7 +451,19 @@ export function RecorderApp() {
         new Promise<void>((r) => setTimeout(r, 100)),
       ]);
     }
-    const audioTracks = micStream.current?.getAudioTracks().filter(track => track.readyState === 'live') ?? [];
+    const input = micStream.current?.getAudioTracks().find(track => track.readyState === 'live');
+    let audioTracks: MediaStreamTrack[];
+    try {
+      if (tab?.readyState === 'ended') throw new Error('Tab track ended');
+      const audio = await recordingAudio(input, tab);
+      streamsRef.current.audioStop = audio.stop;
+      audioTracks = audio.tracks;
+    } catch {
+      await abortCountdown();
+      setErrorKey('recorder.tab.failed');
+      enterPhase('error');
+      return;
+    }
     let recordedStream: MediaStream;
     // With the camera on, the compositor runs even without the timestamp: it burns the
     // camera in whenever no page can show the live bubble (e.g. Facebook forbids it).
@@ -498,11 +541,13 @@ export function RecorderApp() {
   async function abortCountdown() {
     clearRecordingState();
     releaseBurnedCamera();
+    streamsRef.current.audioStop?.();
     streamsRef.current.compositorStop?.();
     void chrome.runtime.sendMessage({ type: 'recording:setOverlays', enabled: false }).catch(() => {});
     await sendToBackground({ type: 'recording:end' }).catch(() => {});
     streamsRef.current.display?.getTracks().forEach((tr) => tr.stop());
     streamsRef.current = {};
+    updateTabAudio('off');
     enterPhase('setup');
     void focusSelf();
   }
@@ -596,8 +641,8 @@ export function RecorderApp() {
 
   const audioPanel = (
     <div style="margin-bottom: 12px;">
-      <div role="status" style={mic === 'ready' || mic === 'pending' ? '' : 'color: var(--danger);'}>
-        {t(`recorder.mic.${mic}`)}
+      <div role="status" style={tabAudio === 'ended' || tabAudio === 'muted' || mic === 'lost' ? 'color: var(--danger);' : ''}>
+        {t(audioLabel(mic, phase === 'setup' && shareAudio ? 'live' : tabAudio))}
       </div>
       {mic === 'ready' && audioCtxRef.current && (
         <div role="meter" aria-label={t('recorder.mic.label')} aria-valuemin={0} aria-valuemax={100}
@@ -605,7 +650,9 @@ export function RecorderApp() {
           <div style={`height: 100%; width: ${micLevel}%; background: var(--ok); transition: width 0.1s;`} />
         </div>
       )}
-      <div class="hint" style="margin-top: 6px;">{t('recorder.mic.scope')}</div>
+      {phase === 'setup' && (
+        <div class="hint" style="margin-top: 6px;">{t(shareAudio ? 'recorder.tab.scope' : 'recorder.mic.scope')}</div>
+      )}
       {mic === 'pending' && <button style="margin-top: 6px;" onClick={() => updateMic('skipped')}>
         {t('recorder.mic.skip')}
       </button>}
@@ -621,6 +668,24 @@ export function RecorderApp() {
 
       {phase === 'setup' && (
         <div class="card">
+          <label class="toggle">
+            <input type="checkbox" checked={shareAudio} onChange={e => setShareAudio(e.currentTarget.checked)} />
+            {t('recorder.tab.label')}
+          </label>
+          {mic !== 'pending' && (
+            <label class="toggle">
+              <input type="checkbox" checked={mic === 'ready' || mic === 'muted'} onChange={e => {
+                if (e.currentTarget.checked) {
+                  updateMic('pending');
+                  void initMicrophone();
+                } else {
+                  releaseMicrophone();
+                  updateMic('skipped');
+                }
+              }} />
+              {t('recorder.tab.narration')}
+            </label>
+          )}
           {audioPanel}
           <label class="toggle" style="margin-top: 14px;">
             <input type="checkbox" checked={cameraOn} onChange={(e) => setCameraOn(e.currentTarget.checked)} />
@@ -732,7 +797,7 @@ export function RecorderApp() {
       {phase === 'error' && errorKey && (
         <div class="card" style="border-color: var(--danger);">
           <div>{t(errorKey)}</div>
-          <button style="margin-top: 10px;" onClick={() => { setErrorKey(null); setPhase('setup'); }}>
+          <button style="margin-top: 10px;" onClick={() => { setErrorKey(null); enterPhase('setup'); }}>
             {t('editor.retry')}
           </button>
         </div>

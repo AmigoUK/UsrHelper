@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.23.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.24.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -116,6 +116,8 @@ Wybierz **Zaznacz**, kliknij adnotację, a kolejne dodawaj lub usuwaj z zaznacze
 
 Zaznacz co najmniej trzy numerowane znaczniki bez innych kształtów. **Równy rząd** rozstawia ich środki w równych odstępach od lewej do prawej, a **Równa kolumna** od góry do dołu. Linia przechodzi w połowie odległości między skrajnymi środkami na drugiej osi. Skrajne pozycje na wybranej osi i numery pozostają bez zmian. Cofnij przywraca poprzedni układ.
 
+![Trzy zaznaczone znaczniki i przyciski wyrównywania](images/group-alignment.png)
+
 Wybierz **Zaznacz** i włącz **Przyciągaj do prowadnic**. Przesuń znacznik, tekst lub kształt w pobliże innej adnotacji albo krawędzi obrazu. Różowe linie wskazują wyrównane krawędzie i środki. Przytrzymaj **Shift**, aby przesuwać swobodnie. Żeby zachować tę pozycję, puść przycisk myszy przed zwolnieniem klawisza Shift.
 
 ![Wyrównywanie znaczników kroków podczas przeciągania](images/alignment-guides.png)
@@ -150,9 +152,11 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 
 ![Panel przed nagraniem — wskaźnik mikrofonu i dymek kamerki](images/recorder-setup.png)
 
-1. **Sprawdź mikrofon.** Powiedz kilka słów i obserwuj zielony pasek. Dźwięk pochodzi wyłącznie z mikrofonu. Może on wychwycić z głośników dźwięk karty lub systemu. Aby tego uniknąć, użyj słuchawek. Gdy Chrome czeka na zgodę, możesz wybrać **Kontynuuj bez mikrofonu** i nagrać sam obraz.
+1. **Sprawdź mikrofon.** Powiedz kilka słów i obserwuj zielony pasek. Wyłącz **Użyj mikrofonu**, aby pominąć komentarz. Gdy Chrome czeka na zgodę, możesz wybrać **Kontynuuj bez mikrofonu**.
+
+   Przed rozpoczęciem zaznacz **Nagraj dźwięk udostępnianej karty**. W oknie Chrome wybierz kartę i udostępnij jej dźwięk. Pozostaw **Użyj mikrofonu**, aby dodać komentarz, albo wyłącz tę opcję, aby nagrać samą kartę. Użyj słuchawek, aby uniknąć echa. W nowym rejestratorze nagrywanie dźwięku karty jest domyślnie wyłączone. Dźwięk okien i systemu nie jest nagrywany.
 2. Opcjonalnie włącz **dymek z kamerką** (Twój obraz w kółku, styl Loom). Chrome raz zapyta o dostęp do kamery.
-3. Kliknij **Rozpocznij nagrywanie** i w oknie Chrome wybierz, co udostępniasz: **karta / okno / cały ekran**.
+3. Kliknij **Rozpocznij nagrywanie**. Aby nagrać dźwięk karty, wybierz **kartę Chrome** i udostępnij jej dźwięk. W pozostałych przypadkach wybierz kartę, okno lub cały ekran.
 4. **Odliczanie 3-2-1** widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.
 
 ![Odliczanie na nagrywanej stronie, z działającym na żywo dymkiem kamerki](images/recording-countdown.png)
@@ -208,7 +212,7 @@ Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu 
 
 **Przyciski zrzutów są wyszarzone.** Jesteś na stronie wewnętrznej przeglądarki (`chrome://…`) lub w Chrome Web Store — tych stron nie można przechwytywać. Przejdź na zwykłą stronę.
 
-**Nagranie nie ma dźwięku.** Sprawdź stan mikrofonu w panelu nagrywania lub oknie rozszerzenia. Zezwól na dostęp do mikrofonu w Chrome i sprawdź, czy urządzenie nie jest wyciszone. Po odłączeniu mikrofonu nagrywanie obrazu trwa dalej. Po ponownym podłączeniu rozpocznij nowe nagranie. Udostępnienie karty nie włącza nagrywania jej dźwięku.
+**Nagranie nie ma dźwięku.** Sprawdź stan źródeł w rejestratorze lub oknie rozszerzenia. Sprawdź zgodę na dostęp do mikrofonu i jego wyciszenie. Jeśli brakuje dźwięku karty, ponów próbę i wybierz kartę Chrome z dźwiękiem lub wyłącz tę opcję. Po utracie źródła rozpocznij nowe nagranie.
 
 **Nagranie zatrzymało się samo.** Osiągnąłeś maksymalny czas (domyślnie 30 min). Wszystkie klipy do tego momentu są zapisane. Limit zmienisz w ustawieniach profilu.
 
