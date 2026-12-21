@@ -131,6 +131,27 @@ try {
   assert(!report.environment && !report.capturedAt && !report.pageUrl && !report.pageTitle);
   assert(!raw.includes('private-client-name') && !raw.includes('qa.invalid'));
   console.log('PASS reject corrupt image, import JPEG without tab, device or source name');
+  await imported.keyboard.press('Escape');
+  await imported.locator('input[type=file]').setInputFiles({
+    name: 'second.png', mimeType: 'image/png', buffer: await site.screenshot({ clip: { x: 0, y: 0, width: 300, height: 200 } }),
+  });
+  await imported.getByLabel('Caption 1').fill('Before');
+  await imported.getByLabel('Caption 2').fill('After');
+  await imported.getByText('Reverse order').click();
+  await imported.getByText('Preview export', { exact: true }).click();
+  const pair = JSON.parse(await imported.locator('dialog pre').innerText());
+  assert.deepEqual(pair.images.map(i => i.caption), ['After', 'Before']);
+  assert.equal(await imported.locator('dialog img').count(), 2);
+  await imported.keyboard.press('Escape');
+  await imported.getByText('Edit image 2').click();
+  imported.once('dialog', d => d.accept());
+  await imported.getByText('Remove active image').click();
+  await imported.getByText('Preview export', { exact: true }).click();
+  await imported.locator('dialog img').first().waitFor();
+  assert.equal(await imported.locator('dialog img').count(), 1);
+  assert(!(await imported.locator('dialog pre').innerText()).includes('Before'));
+  assert.equal(await imported.locator('canvas').evaluate(c => c.width), 300);
+  console.log('PASS ordered pair, captions and removal of original');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });

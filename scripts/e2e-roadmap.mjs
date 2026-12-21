@@ -1,9 +1,11 @@
 // Real extension pages, disposable profile and locally fulfilled synthetic sites.
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 
 const ext = resolve(process.env.USRHELPER_EXT || '.output/chrome-mv3');
+assert(!JSON.parse(readFileSync(resolve(ext, "manifest.json"), "utf8")).chrome_url_overrides, "Keep native browser pages");
 const context = await chromium.launchPersistentContext('', {
   headless: false, viewport: { width: 1000, height: 600 },
   args: [`--load-extension=${ext}`, `--disable-extensions-except=${ext}`, '--disable-gpu',
@@ -140,7 +142,7 @@ try {
     createdAt: new Date(2026, 10, 20 - i, 12).toISOString(), pageTitle: 'Issue ' + i,
     pageUrl: '', description: 'Example', files: ['clip.webm'], downloadIds: [999999],
   })) }));
-  const history = await extensionPage('history');
+  const history = await extensionPage('reports');
   const count = n => history.waitForFunction(n => document.querySelectorAll('.card').length === n, n);
   await count(20);
   await history.getByLabel('All projects').selectOption('unknown');

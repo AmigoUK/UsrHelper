@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.34.0] — 2026-12-21
+
+### Fixed
+- Rename the extension history page to keep Chrome’s own history page available.
+
+### Added
+- **Pair before and after screenshots.** Add a second local image in the editor. Select each image to annotate and redact it separately. Add captions, reverse the order or remove the active image. Review both in Preview export. The pair shares one project and one JSON report.
+
 ## [0.33.0] — 2026-12-21
 
 ### Added
@@ -387,7 +395,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.3...v0.31.0

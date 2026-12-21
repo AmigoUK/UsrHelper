@@ -13,6 +13,7 @@ const DB_VERSION = 1;
 
 export interface CaptureRecord {
   draft?: {
+    pair?: { blob: Blob; layers: import('./annotations/model').Annotation[]; captions: string[]; reversed: boolean };
     layers: import('./annotations/model').Annotation[];
     description: string;
     omit: import('./reportContext').Exclusions;
@@ -142,7 +143,7 @@ export async function listDrafts(remove?: string) {
         const open = active.has(id);
         if (draft) {
           if (!open && (id === remove || draft.until <= Date.now())) cursor.delete();
-          else drafts.push({ id, until: draft.until, bytes: blob.size, open });
+          else drafts.push({ id, until: draft.until, bytes: blob.size + (draft.pair?.blob.size ?? 0), open });
         }
         cursor.continue();
       };

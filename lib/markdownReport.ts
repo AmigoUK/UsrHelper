@@ -18,6 +18,7 @@ export function buildMarkdownReport(meta: ReportMetadata, t: Translate): string 
   if (meta.description.trim()) parts.push(meta.description.trim());
   parts.push(table(meta, t));
 
+  meta.images?.forEach((item, i) => parts.push((i + 1) + '. ' + meta.files[i] + ' — ' + item.caption));
   if (meta.moments?.length) {
     parts.push('### ' + t('mark.list') + '\n' + momentLines(meta, t('mark.missing')).map(s => '- ' + s).join('\n'));
   }

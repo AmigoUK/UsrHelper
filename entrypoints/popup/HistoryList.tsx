@@ -82,7 +82,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
       <h2 style="margin: 0 0 6px;">{t('popup.history.title')}</h2>
       {history.length === 0 && <div class="hint">{t('popup.history.empty')}</div>}
       {!full && !!history.length && <button onClick={() => void chrome.tabs.create({
-        url: chrome.runtime.getURL('/history.html'),
+        url: chrome.runtime.getURL('/reports.html'),
       })}>{t('history.all')}</button>}
       {full && <div class="row" style="flex-wrap:wrap;margin-bottom:12px">
         <input type="search" placeholder={t('history.search')} aria-label={t('history.search')} value={query}

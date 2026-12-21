@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.33.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.34.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -100,6 +100,8 @@ Each capture opens the **annotation editor** in a new tab.
 > Note: browser-internal pages (`chrome://…`, Chrome Web Store) cannot be captured — the buttons will be greyed out there.
 
 ## 4. Annotation editor
+
+Add a second local image in the editor. Select each image to annotate and redact it separately. Add captions, reverse the order or remove the active image. Review both in Preview export. The pair shares one project and one JSON report.
 
 In Local drafts select 24 hours or seven days and choose Save draft. Resume or delete in the popup. Editable drafts keep original pixels under masks on this device. Opening the popup removes expired drafts except open editors. Export removes the draft.
 

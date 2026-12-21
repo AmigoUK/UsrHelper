@@ -1,3 +1,4 @@
+import { cleanImage } from '@/lib/imageImport';
 import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
 import { reviewed, type Exclusions } from '@/lib/reportContext';
@@ -56,7 +57,31 @@ const TOOL_ICONS: Record<Tool, string> = {
   crop: '⧉',
 };
 
+interface Sheet {
+  bases: HTMLCanvasElement[];
+  index: number;
+  layers: Annotation[];
+  undo: HistorySnapshot[];
+  redo: HistorySnapshot[];
+}
+
+async function loadSheet(blob: Blob, layers: Annotation[] = []): Promise<Sheet> {
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return { bases: [canvas], index: 0, layers, undo: [], redo: [] };
+}
+
+function sheetBlob(sheet: Sheet) {
+  return new Promise<Blob>((resolve, reject) => sheet.bases[sheet.index].toBlob(
+    b => b ? resolve(b) : reject(new Error('PNG')), 'image/png'));
+}
+
 interface ScreenshotExport {
+  second?: Blob;
   base: string;
   blob: Blob;
   thumbnail: string;
@@ -92,7 +117,7 @@ export function EditorApp() {
   const [discardError, setDiscardError] = useState(false);
   const [saveError, setSaveError] = useState('');
   const pending = useRef<{
-    key: string; prepared: ScreenshotExport; image?: SavedFile; json?: SavedFile; id: string;
+    key: string; prepared: ScreenshotExport; image?: SavedFile; second?: SavedFile; json?: SavedFile; id: string;
   } | null>(null);
   const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -134,10 +159,54 @@ export function EditorApp() {
   // reach commitText(); `textInput` state clears too late to stop the second
   // one. This ref is cleared synchronously and is the single commit gate.
   const textAnchor = useRef<(Point & { mode: 'text' | 'note'; editId?: string }) | null>(null);
-  const revision = () => JSON.stringify([description, baseIndex.current, annotations.current,
+  const [other, setOther] = useState<Sheet>();
+  const [editingSecond, setEditingSecond] = useState(false);
+  const [reversed, setReversed] = useState(false);
+  const [captions, setCaptions] = useState(['', '']);
+  const [imageError, setImageError] = useState(false);
+  const current = (): Sheet => ({ bases: bases.current, index: baseIndex.current,
+    layers: annotations.current, undo: undoStack.current, redo: redoStack.current });
+  const first = () => editingSecond ? other! : current();
+  const second = () => editingSecond ? current() : other;
+  function activate(sheet: Sheet) {
+    bases.current = sheet.bases;
+    annotations.current = sheet.layers;
+    baseIndex.current = sheet.index;
+    undoStack.current = sheet.undo;
+    redoStack.current = sheet.redo;
+    setSelected([]);
+    setTool('select');
+  }
+  async function addImage(file: File) {
+    setBusy(true);
+    setImageError(false);
+    try {
+      const sheet = await loadSheet(await cleanImage(file));
+      setOther(current());
+      setEditingSecond(true);
+      activate(sheet);
+      invalidateExport();
+    } catch { setImageError(true); }
+    finally { setBusy(false); }
+  }
+  function removeImage() {
+    if (!other || !record || !confirm(t('pair.confirm'))) return;
+    if (!editingSecond) {
+      activate(other);
+      setRecord({ ...record, mode: 'import', pageTitle: '', pageUrl: '', clickPath: [], consoleErrors: [],
+        devicePixelRatio: 1, regionOrigin: undefined });
+    }
+    setOther(undefined);
+    setEditingSecond(false);
+    setReversed(false);
+    setCaptions(['', '']);
+    invalidateExport();
+  }
+  const revision = () => JSON.stringify([description, first().index, first().layers,
+    other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
     omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
   const guard = useReportGuard((baseline) => !!record && (!!cropRect || !!textAnchor.current ||
-    revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [],
+    revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [], null, record?.mode,
       false, false, false, false, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -180,7 +249,14 @@ export function EditorApp() {
         setDescription(description);
         setOmit(omit);
         setOmitDetails(omitDetails);
-        guard.saved.current = JSON.stringify([description, 0, layers, omitDetails,
+        const pair = rec.draft.pair;
+        if (pair) {
+          setOther(await loadSheet(pair.blob, pair.layers));
+          setCaptions(pair.captions);
+          setReversed(pair.reversed);
+        }
+        guard.saved.current = JSON.stringify([description, 0, layers,
+          pair ? [0, pair.layers, pair.captions, pair.reversed] : null, rec.mode, omitDetails,
           !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
         setRetention(rec.draft.until - Date.now() > 86400000 ? 7 : 1);
       }
@@ -662,16 +738,16 @@ export function EditorApp() {
     redraw();
   }
 
-  async function exportImage(): Promise<{ blob: Blob; thumbnail: string }> {
-    const base = currentBase();
+  async function exportImage(sheet: Sheet, imported: boolean): Promise<{ blob: Blob; thumbnail: string }> {
+    const base = sheet.bases[sheet.index];
     const out = document.createElement('canvas');
     out.width = base.width;
     out.height = base.height;
     const ctx = out.getContext('2d')!;
-    renderScene(ctx, base, annotations.current);
-    if (settings?.stampTimestampOnScreenshots && record && record.mode !== 'import') {
+    renderScene(ctx, base, sheet.layers);
+    if (settings?.stampTimestampOnScreenshots && record && !imported && record.mode !== 'import') {
       stampTimestamp(ctx, out.width, out.height, new Date(record.capturedAt).toLocaleString());
-      drawRedactions(ctx, annotations.current);
+      drawRedactions(ctx, sheet.layers);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'),
@@ -697,7 +773,7 @@ export function EditorApp() {
       consoleErrors: context.consoleErrors.map(error => omitDetails && error.source
         ? { ...error, source: omitUrlDetails(error.source) } : error),
       clickPath: context.clickPath,
-      notes: collectNotes(annotations.current),
+      notes: collectNotes(first().layers),
       files,
       extensionVersion: extensionVersion(),
     };
@@ -705,9 +781,21 @@ export function EditorApp() {
 
   async function prepareExport(): Promise<ScreenshotExport> {
     const base = buildBaseName(new Date());
-    const path = buildDownloadPath(profile!.subfolder, screenshotFilename(base));
-    const [image, meta] = await Promise.all([exportImage(), buildMetadata([path])]);
-    return { base, ...image, meta };
+    const sheets = [{ sheet: first(), imported: false, caption: captions[0] }];
+    if (other) sheets.push({ sheet: second()!, imported: true, caption: captions[1] });
+    if (reversed) sheets.reverse();
+    const paths = sheets.map((_, i) => buildDownloadPath(profile!.subfolder,
+      screenshotFilename(other ? base + '_' + (i + 1) : base)));
+    const meta = await buildMetadata(paths);
+    if (other) {
+      meta.images = sheets.map(s => ({ caption: s.caption,
+        source: s.imported || record?.mode === 'import' ? 'import' : 'capture' }));
+      meta.notes = sheets.flatMap((s, i) => collectNotes(s.sheet.layers).map(note =>
+        ({ ...note, text: '[' + (i + 1) + '] ' + note.text })));
+    }
+    const image = await exportImage(sheets[0].sheet, sheets[0].imported);
+    const extra = other ? await exportImage(sheets[1].sheet, sheets[1].imported) : undefined;
+    return { base, ...image, second: extra?.blob, meta };
   }
 
   async function saveDraft() {
@@ -716,17 +804,17 @@ export function EditorApp() {
     try {
       const until = Date.now() + retention * 86400000;
       const id = record.draft ? record.id : 'draft-' + newId();
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        currentBase().toBlob(b => b ? resolve(b) : reject(new Error('PNG')), 'image/png'));
+      const blob = await sheetBlob(first());
+      const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
-        until, description, omit, omitDetails, layers: structuredClone(annotations.current),
+        until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
       } };
       await putCapture(next);
       setRecord(next);
       guard.saved.current = revision();
       window.history.replaceState(null, '', '?id=' + id);
-      setDraftStatus(t('draft.saved') + ' ' + new Date(until).toLocaleString() + ' · ' + blob.size.toLocaleString() + ' B');
+      setDraftStatus(t('draft.saved') + ' ' + new Date(until).toLocaleString() + ' · ' + (blob.size + (pair?.blob.size ?? 0)).toLocaleString() + ' B');
       if (id !== record.id) await releaseCapture(record.id).catch(console.error);
     } catch {
       setDraftStatus(t('draft.failed'));
@@ -761,7 +849,7 @@ export function EditorApp() {
     try {
       const key = revision();
       let job = pending.current;
-      if (job && (job.key !== key || (job.image && !await available(job.image)))) {
+      if (job && (job.key !== key || (job.image && !await available(job.image)) || (job.second && !await available(job.second)))) {
         job = pending.current = null;
       }
       const prepared = job?.prepared ?? preview ?? await prepareExport();
@@ -773,11 +861,17 @@ export function EditorApp() {
       const { blob, thumbnail, base } = prepared;
       const meta = reviewed(prepared.meta, omit);
       job ??= pending.current = { key, prepared, id: newId() };
-      const image = job.image ??= await saveBlob(blob, profile.subfolder, screenshotFilename(base));
+      const image = job.image ??= await saveBlob(blob, profile.subfolder,
+        screenshotFilename(prepared.second ? base + '_1' : base));
+      const media = [image];
+      if (prepared.second) {
+        job.second ??= await saveBlob(prepared.second, profile.subfolder, screenshotFilename(base + '_2'));
+        media.push(job.second);
+      }
       stage = 'export.json';
       if (job.json && !await available(job.json)) job.json = undefined;
-      const json = job.json ??= await saveJson({ ...meta, files: [image.path] }, profile.subfolder, companionFilename(base));
-      const files = [image, json];
+      const json = job.json ??= await saveJson({ ...meta, files: media.map(f => f.path) }, profile.subfolder, companionFilename(base));
+      const files = [...media, json];
       setSavedFiles(files);
       setSavedPng(blob);
       setImageStatus('');
@@ -981,9 +1075,36 @@ export function EditorApp() {
         )}
         {tool === 'redact' && <div class="hint">{t('editor.redactHint')}</div>}
         {record?.mode === 'import' && <strong>{t('image.source')}</strong>}
+        {other ? <fieldset disabled={sidebarDisabled}>
+          <legend>{t('pair.images')}</legend>
+          <p class="hint">{t('pair.project')} · {profile?.name}</p>
+          {(reversed ? [1, 0] : [0, 1]).map((i, position) => <div key={i}>
+            <button aria-pressed={editingSecond === !!i} disabled={editingSecond === !!i} onClick={() => {
+              setOther(current());
+              activate(other);
+              setEditingSecond(!editingSecond);
+            }}>{t('pair.edit')} {position + 1}</button>
+            <input placeholder={t('pair.caption')} aria-label={t('pair.caption') + ' ' + (position + 1)}
+              value={captions[i]} maxLength={160} onInput={e => {
+                const value = e.currentTarget.value;
+                setCaptions(captions.map((text, j) => i === j ? value : text));
+                invalidateExport();
+              }} />
+          </div>)}
+          <button onClick={() => { setReversed(!reversed); invalidateExport(); }}>{t('pair.swap')}</button>
+          <button onClick={removeImage}>{t('pair.remove')}</button>
+        </fieldset> : <label>{t('pair.add')}
+          <input type="file" accept="image/png,image/jpeg" disabled={sidebarDisabled}
+            onChange={e => {
+              const file = e.currentTarget.files?.[0];
+              if (file) void addImage(file);
+              e.currentTarget.value = '';
+            }} />
+        </label>}
+        {imageError && <div role="alert">{t('image.failed')}</div>}
         <AnnotationControls tool={tool} value={style} onChange={setStyle} />
 
-        {record && record.clickPath.length > 0 && (
+        {!editingSecond && record && record.clickPath.length > 0 && (
           <button onClick={addClickPath}>🖱 {t('editor.clickPath.add')}</button>
         )}
 
@@ -1139,12 +1260,15 @@ function ExportPreview({ data, omit, change, onClose, children }: {
   const { t } = useT();
   const [zoom, setZoom] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const secondImage = useRef<HTMLImageElement>(null);
   const image = useRef<HTMLImageElement>(null);
   useLayoutEffect(() => {
     const url = URL.createObjectURL(data.blob);
     image.current!.src = url;
     dialog.current!.showModal();
-    return () => URL.revokeObjectURL(url);
+    const extra = data.second && URL.createObjectURL(data.second);
+    if (extra) secondImage.current!.src = extra;
+    return () => { URL.revokeObjectURL(url); if (extra) URL.revokeObjectURL(extra); };
   }, [data]);
   return (
     <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
@@ -1156,6 +1280,7 @@ function ExportPreview({ data, omit, change, onClose, children }: {
           <button class="preview-zoom" aria-pressed={zoom} title={t('editor.zoom')}
             aria-label={t('editor.zoom')} onClick={() => setZoom(!zoom)}>
             <img ref={image} alt={t('editor.previewImage')} />
+            {data.second && <img ref={secondImage} alt={t('editor.previewImage') + ' 2'} />}
           </button>
         </div>
         <pre>{JSON.stringify(reviewed(data.meta, omit), null, 2)}</pre>

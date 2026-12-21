@@ -1,4 +1,12 @@
 {
+  "pair.add": "Dodaj drugi obraz",
+  "pair.swap": "Odwróć kolejność",
+  "pair.edit": "Edytuj obraz",
+  "pair.caption": "Podpis",
+  "pair.remove": "Usuń aktywny obraz",
+  "pair.confirm": "Usunąć ten obraz i jego adnotacje?",
+  "pair.project": "Projekt obu obrazów",
+  "pair.images": "Obrazy",
   "mark.now": "Oznacz moment",
   "mark.list": "Znaczniki nagrania",
   "mark.label": "Opis znacznika",

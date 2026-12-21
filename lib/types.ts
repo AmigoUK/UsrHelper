@@ -97,6 +97,7 @@ export interface Moment {
 
 export interface ReportMetadata {
   moments?: Moment[];
+  images?: { caption: string; source: 'capture' | 'import' }[];
   kind: ReportKind;
   reporter?: ReporterInfo;
   description: string;

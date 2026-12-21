@@ -68,6 +68,8 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 
 ## Listing copy (draft)
 
+Pair two annotated PNGs with captions and a single JSON report.
+
 Add optional time markers to a recording report and review labels before sharing.
 
 Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.

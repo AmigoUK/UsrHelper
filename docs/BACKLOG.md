@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.34.0 · Send before and after screenshots in one report
 - v0.35.0 · Include severity, frequency and build when a project needs them
 
 ## Under review
@@ -20,6 +19,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Pair before and after screenshots** in v0.34.0.
 - **Mark moments in a recording** in v0.33.0.
 - **Annotate a local or pasted image** in v0.32.0.
 - **Save editable screenshot drafts locally** in v0.31.0.

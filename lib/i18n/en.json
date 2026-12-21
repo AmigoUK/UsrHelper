@@ -1,4 +1,12 @@
 {
+  "pair.add": "Add second image",
+  "pair.swap": "Reverse order",
+  "pair.edit": "Edit image",
+  "pair.caption": "Caption",
+  "pair.remove": "Remove active image",
+  "pair.confirm": "Remove this image and its annotations?",
+  "pair.project": "Both images use this project",
+  "pair.images": "Images",
   "mark.now": "Mark moment",
   "mark.list": "Recording markers",
   "mark.label": "Marker label",
