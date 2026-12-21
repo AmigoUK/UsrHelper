@@ -7,6 +7,13 @@ import { profileFilename } from '@/lib/filenames';
 import { buildProfileFile, parseProfileFile, type SharedProfile } from '@/lib/profileFile';
 import { saveJson } from '@/lib/save';
 import { defaultProfile, loadSettings, newId, saveSettings } from '@/lib/storage';
+import {
+  BUBBLE_POSITION_KEY,
+  CORNER_POSITIONS,
+  cornerOf,
+  parsePosition,
+  type BubbleCorner,
+} from '@/lib/bubblePosition';
 import type { ProjectProfile, Settings } from '@/lib/types';
 
 const emailList = (value: string): string[] =>
@@ -22,10 +29,32 @@ export function OptionsApp() {
   const [exported, setExported] = useState<string | null>(null);
   const [pending, setPending] = useState<SharedProfile | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  /** Where the camera bubble sits: a corner, or 'custom' after dragging it on a page. */
+  const [cameraCorner, setCameraCorner] = useState<BubbleCorner | 'custom'>('bottom-left');
 
   useEffect(() => {
     void loadSettings().then(setSettings);
+    // The position lives in local storage (it is per device): the bubble writes it when dragged.
+    const read = () =>
+      void chrome.storage.local
+        .get(BUBBLE_POSITION_KEY)
+        .then((v) => setCameraCorner(cornerOf(parsePosition(v[BUBBLE_POSITION_KEY])) ?? 'custom'))
+        .catch(() => {});
+    read();
+    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && BUBBLE_POSITION_KEY in changes) read();
+    };
+    chrome.storage.onChanged.addListener(onChanged);
+    return () => chrome.storage.onChanged.removeListener(onChanged);
   }, []);
+
+  const chooseCameraCorner = (corner: BubbleCorner) => {
+    setCameraCorner(corner);
+    void chrome.storage.local.set({ [BUBBLE_POSITION_KEY]: CORNER_POSITIONS[corner] }).then(() => {
+      setSavedToast(true);
+      setTimeout(() => setSavedToast(false), 1500);
+    });
+  };
 
   if (!settings) return null;
 
@@ -340,6 +369,20 @@ export function OptionsApp() {
         {toggle('showRipples', 'options.record.ripples')}
         {toggle('showKeystrokes', 'options.record.keystrokes')}
         {toggle('showCameraBubble', 'options.record.camera')}
+        <label style="display: block; margin-top: 10px;">{t('options.record.cameraCorner')}</label>
+        <select
+            value={cameraCorner}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              if (v !== 'custom') chooseCameraCorner(v as BubbleCorner);
+            }}
+          >
+            {(Object.keys(CORNER_POSITIONS) as BubbleCorner[]).map((c) => (
+              <option key={c} value={c}>{t(`options.record.corner.${c}`)}</option>
+            ))}
+            {cameraCorner === 'custom' && <option value="custom">{t('options.record.corner.custom')}</option>}
+        </select>
+        <div class="hint">{t('options.record.cameraCornerHint')}</div>
         {toggle('showTimestampOverlay', 'options.record.timestampOverlay')}
       </div>
 

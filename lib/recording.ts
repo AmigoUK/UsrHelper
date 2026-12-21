@@ -1,3 +1,4 @@
+import type { BubblePosition } from './bubblePosition';
 import { ClipTimer } from './clipTimer';
 
 export interface ClipRecorderOptions {
@@ -124,19 +125,33 @@ export interface CompositeOptions {
   timestamp: boolean;
 }
 
+export interface ComposedStream {
+  stream: MediaStream;
+  stop: () => void;
+  composited: boolean;
+  /**
+   * Burns a camera track into the video at the given bubble position, or
+   * stops drawing it (null). Used when no page can show the live camera bubble.
+   * The first track given is read until the compositor stops: cancelling a
+   * track processor's stream stalls the camera for every other page using it
+   * (the live bubble included), so it is never cancelled, only hidden.
+   */
+  setCamera: (track: MediaStreamTrack | null, position?: BubblePosition) => void;
+}
+
 /**
- * Composes the display stream with an optional timestamp,
- * mixed with the given audio tracks. Compositing runs in a Web Worker via
- * MediaStreamTrackProcessor/Generator so it keeps producing frames while the
- * recorder tab is hidden (page rAF/timers are throttled in hidden tabs, which
- * previously froze the recording). Falls back to the raw display stream when
- * the Breakout Box API is unavailable.
+ * Composes the display stream with an optional timestamp and an optional
+ * camera circle, mixed with the given audio tracks. Compositing runs in a Web
+ * Worker via MediaStreamTrackProcessor/Generator so it keeps producing frames
+ * while the recorder tab is hidden (page rAF/timers are throttled in hidden
+ * tabs, which previously froze the recording). Falls back to the raw display
+ * stream when the Breakout Box API is unavailable.
  */
 export function composeStreams(
   displayStream: MediaStream,
   audioTracks: MediaStreamTrack[],
   { timestamp }: CompositeOptions,
-): { stream: MediaStream; stop: () => void; composited: boolean } {
+): ComposedStream {
   const displayTrack = displayStream.getVideoTracks()[0];
   if (
     typeof MediaStreamTrackProcessor === 'undefined' ||
@@ -146,12 +161,14 @@ export function composeStreams(
       stream: new MediaStream([displayTrack, ...audioTracks]),
       stop: () => {},
       composited: false,
+      setCamera: () => {},
     };
   }
 
   const processor = new MediaStreamTrackProcessor({ track: displayTrack });
   const generator = new MediaStreamTrackGenerator({ kind: 'video' });
   const worker = new Worker(chrome.runtime.getURL('/compositor-worker.js'));
+  let cameraTrack: MediaStreamTrack | null = null;
 
   worker.postMessage({ readable: processor.readable, writable: generator.writable, timestamp }, [
     processor.readable,
@@ -165,5 +182,18 @@ export function composeStreams(
       setTimeout(() => worker.terminate(), 500);
     },
     composited: true,
+    setCamera: (track, position) => {
+      if (!track) {
+        worker.postMessage({ type: 'camera', show: false });
+        return;
+      }
+      if (track !== cameraTrack) {
+        cameraTrack = track;
+        const readable = new MediaStreamTrackProcessor({ track }).readable;
+        worker.postMessage({ type: 'camera', show: true, readable, position }, [readable]);
+        return;
+      }
+      worker.postMessage({ type: 'camera', show: true, position });
+    },
   };
 }

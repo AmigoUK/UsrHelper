@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **The camera stays in the recording on pages that block it.** Facebook, Instagram and other sites forbid cameras in embedded frames, so the live camera bubble could not open there and the recording had no camera. The bubble now says the site blocks the camera, and the recorder burns the camera into the video at the bubble's place until you are back on a page that can show the bubble. The same applies on pages that can never show the bubble: browser pages and the recorder panel itself.
+- **Camera bubble position in Settings:** pick the corner the bubble starts in. Dragging the bubble on a page still works and is remembered.
+
+### Fixed
+- The camera bubble did not appear in a tab opened during the recording until you switched away and back: a new tab is blank when it becomes active, and the bubble now follows once it loads a page.
 
 ## [0.12.2] — 2026-12-21
 

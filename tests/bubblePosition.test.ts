@@ -4,7 +4,10 @@ import {
   BUBBLE_POSITION_KEY,
   BUBBLE_SIZE,
   DEFAULT_BUBBLE_POSITION,
+  CORNER_POSITIONS,
   bubbleSize,
+  cornerOf,
+  frameBubbleRect,
   fromPixels,
   parsePosition,
   toPixels,
@@ -63,5 +66,42 @@ describe('bubblePosition', () => {
     expect(parsePosition({ fx: 2, fy: -1 })).toEqual({ fx: 1, fy: 0 });
     expect(parsePosition({ fx: NaN, fy: 0.5 })).toEqual(DEFAULT_BUBBLE_POSITION);
     expect(parsePosition({ fx: 0.25, fy: 0.5 })).toEqual({ fx: 0.25, fy: 0.5 });
+  });
+});
+
+describe('corners', () => {
+  it('maps every corner to its position and back', () => {
+    for (const [corner, pos] of Object.entries(CORNER_POSITIONS)) {
+      expect(cornerOf(pos)).toBe(corner);
+    }
+  });
+
+  it('reports a dragged position as no corner', () => {
+    expect(cornerOf({ fx: 0.4, fy: 1 })).toBeNull();
+  });
+
+  it('keeps the default at bottom-left', () => {
+    expect(cornerOf(DEFAULT_BUBBLE_POSITION)).toBe('bottom-left');
+  });
+});
+
+describe('frameBubbleRect', () => {
+  it('puts bottom-left inside the margin of a 1920×1080 frame', () => {
+    expect(frameBubbleRect({ fx: 0, fy: 1 }, 1920, 1080)).toEqual({ left: 22, top: 1080 - 22 - 216, size: 216 });
+  });
+
+  it('puts top-right inside the margin', () => {
+    expect(frameBubbleRect({ fx: 1, fy: 0 }, 1920, 1080)).toEqual({ left: 1920 - 22 - 216, top: 22, size: 216 });
+  });
+
+  it('keeps a middle position proportional', () => {
+    const r = frameBubbleRect({ fx: 0.5, fy: 0.5 }, 1000, 1000);
+    expect(r.size).toBe(200);
+    expect(r.left).toBe(400);
+    expect(r.top).toBe(400);
+  });
+
+  it('clamps positions outside 0-1', () => {
+    expect(frameBubbleRect({ fx: -3, fy: 9 }, 1000, 1000)).toEqual(frameBubbleRect({ fx: 0, fy: 1 }, 1000, 1000));
   });
 });

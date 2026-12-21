@@ -49,6 +49,7 @@ Ustaw kolejno:
 | **Dane zgłaszającego** | Nr klienta, firma, imię, nazwisko i numer AnyDesk — trafiają do każdego raportu i emaila, żeby developer wiedział, kto zgłasza i jak się połączyć. |
 | **Profile projektów** | Adresy email odbiorców (**Email to**) i kopii (**CC**) rozdzielone przecinkami, prefiks tematu (np. `[Projekt X]`), **podfolder w Pobranych** gdzie lądują pliki, opcjonalny szablon opisu oraz limity nagrania (długość klipu / maksymalny czas). |
 | **Przełączniki** | Wizualizacja kliknięć i klawiszy na nagraniu, znacznik czasu, dymek z kamerką, śledzenie ścieżki kliknięć, przechwytywanie błędów konsoli. |
+| **Pozycja dymka z kamerką** | Róg, w którym dymek startuje. Przeciągnięcie dymka na stronie też go przesuwa; ustawienie pokazuje wtedy „Tam, gdzie ostatnio go przeciągnięto”. |
 
 Każda zmiana zapisuje się automatycznie (zielony komunikat „Zapisano ustawienia").
 
@@ -109,7 +110,9 @@ Kliknij **🎥 Nagraj screencast** w popupie. Otworzy się panel nagrywania:
 
 ![Odliczanie na nagrywanej stronie, z działającym na żywo dymkiem kamerki](images/recording-countdown.png)
 
-**Dymek z kamerką** działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Strony wewnętrzne przeglądarki (`chrome://…`, Chrome Web Store) i panel nagrywania nie mogą go pokazać, więc gdy na nich jesteś, dymka nie ma. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.
+**Dymek z kamerką** działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.
+
+Niektóre strony nie mogą pokazać dymka: strony wewnętrzne przeglądarki (`chrome://…`, Chrome Web Store), panel nagrywania oraz serwisy, które zabraniają kamery w osadzonych ramkach, np. Facebook i Instagram (dymek pokazuje wtedy „Ta strona blokuje tu kamerę” i znika). Tam kamera jest **wtapiana w film** w miejscu dymka, a panel nagrywania pokazuje o tym informację. Na takich stronach nie widzisz siebie, ale jesteś w nagraniu. Po powrocie na zwykłą stronę dymek na żywo wraca.
 
 ![Panel podczas nagrywania — licznik czasu i numer klipu](images/recorder-recording.png)
 

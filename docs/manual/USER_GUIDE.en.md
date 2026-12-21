@@ -49,6 +49,7 @@ Configure top to bottom:
 | **Reporter details** | Customer no., company, first and last name, AnyDesk number — included in every report and email so the developer knows who is reporting and how to connect. |
 | **Project profiles** | Recipient addresses (**Email to**) and carbon copy (**CC**), comma-separated; email subject prefix (e.g. `[Project X]`); the **subfolder in Downloads** where files land; an optional description template; and recording limits (clip length / maximum total). |
 | **Toggles** | Click/keystroke visualization on recordings, timestamp overlay, camera bubble, click-path tracking, console error capture. |
+| **Camera bubble position** | The corner the camera bubble starts in. Dragging the bubble on a page also moves it; the setting then shows "Where you last dragged it". |
 
 Every change saves automatically (green "Settings saved" toast).
 
@@ -109,7 +110,9 @@ Click **🎥 Record screencast** in the popup. The recording panel opens:
 
 ![The countdown on the page being recorded, with the live camera bubble](images/recording-countdown.png)
 
-**The camera bubble** is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. Browser-internal pages (`chrome://…`, Chrome Web Store) and the recorder panel cannot show it, so there is no bubble while you are on them. When the recording ends, the bubble disappears and the camera turns off.
+**The camera bubble** is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. When the recording ends, the bubble disappears and the camera turns off.
+
+Some pages cannot show the bubble: browser-internal pages (`chrome://…`, Chrome Web Store), the recorder panel, and sites that forbid cameras in embedded frames, such as Facebook and Instagram (the bubble says "This site blocks the camera here" and then hides). There, the camera is **burned into the video** instead, at the bubble's place, and the recorder panel shows a note. You do not see yourself on those pages, but you are in the recording. Back on an ordinary page, the live bubble returns.
 
 ![Panel while recording — elapsed timer and clip number](images/recorder-recording.png)
 

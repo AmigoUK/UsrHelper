@@ -46,6 +46,8 @@ ${Array.from({ length: 40 }, (_, i) => `<section style="height: 200px; backgroun
 
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html');
+  // Like facebook.com: the page forbids cameras in embedded frames.
+  if (req.url.startsWith('/blocked')) res.setHeader('permissions-policy', 'camera=(self)');
   res.end(req.url.startsWith('/long') ? LONG_PAGE : SHORT_PAGE);
 });
 await new Promise((r) => server.listen(PORT, r));
@@ -465,9 +467,8 @@ await waitFor(async () => {
 }, 'project domain stored');
 await site.bringToFront();
 await site.reload();
-await site
-  .waitForFunction(() => !console.error.toString().includes('[native code]'), null, { timeout: 10000 })
-  .catch(() => {});
+// Poll from Node: waitForFunction polls with rAF and can be cut short by the reload's navigation.
+await waitFor(async () => (await consoleIsNative().catch(() => true)) === false, 'console.error wrapper', 10000);
 check('Configuring a project domain installs the console.error wrapper', !(await consoleIsNative()));
 await editor.close();
 
@@ -588,6 +589,26 @@ const camLive = await waitFor(async () => {
 }, 'bubble camera video', 4000);
 check('Camera bubble follows to the site tab within 2 s', bubbleFollowed);
 check('Bubble shows the live (fake) camera (video readyState >= 2)', camLive, `readyState=${camState}`);
+
+// A page that forbids cameras in frames: the bubble says so and the recorder burns the camera in.
+const sessionOf = () => sw.evaluate(() => chrome.storage.session.get('recordingSession').then((v) => v.recordingSession));
+const recorderBurns = () => recorder.locator('.camera-burned').count().then((n) => n > 0).catch(() => false);
+check('Camera not burned in while a page shows the live bubble', !(await recorderBurns()) && (await sessionOf())?.cameraBlocked !== true);
+const blockedPage = await context.newPage();
+await blockedPage.goto(`http://localhost:${PORT}/blocked`);
+await blockedPage.bringToFront();
+let blockedMsg = null;
+const blockedNotice = await waitFor(async () => {
+  const frame = blockedPage.frames().find((f) => f.url().includes('/camera.html'));
+  blockedMsg = frame ? await frame.evaluate(() => document.getElementById('msg')?.textContent ?? '').catch(() => null) : null;
+  return /blocks the camera/.test(blockedMsg ?? '');
+}, 'blocked-camera notice', 4000);
+check('Bubble on a camera-blocking page says the site blocks it', blockedNotice, String(blockedMsg));
+check('Session marks the camera blocked on that page', await waitFor(async () => (await sessionOf())?.cameraBlocked === true, 'cameraBlocked', 3000));
+check('Recorder burns the camera in while the page blocks it', await waitFor(recorderBurns, 'burned hint', 4000));
+await site.bringToFront();
+check('Back on a normal page: live bubble again, burn-in off', await waitFor(async () => (await sessionOf())?.cameraBlocked === false && !(await recorderBurns()), 'burn-in off', 4000));
+await blockedPage.close();
 await site.waitForTimeout(700);
 const overlayPresent = await site.evaluate(() => !!document.getElementById('usrhelper-recording-overlay'));
 await site.mouse.click(400, 300);
@@ -612,6 +633,8 @@ const pausedColors = await sampleBadgeColors(3, 750);
 check('Badge is steady grey while paused', new Set(pausedColors).size === 1 && pausedColors[0] === JSON.stringify([107, 114, 128, 255]), pausedColors.join(' '));
 await recorder.locator('button:has-text("Resume")').click();
 check('Pause/resume works', pausedLabel);
+// With the recorder tab in front no page can host the bubble, so the camera is burned in.
+check('Recorder burns the camera in while it is the active tab', await waitFor(recorderBurns, 'burned hint on recorder tab', 4000));
 const resumedColors = await sampleBadgeColors(6, 500);
 check('Badge blinks again after resume', new Set(resumedColors).size >= 2, [...new Set(resumedColors)].join(' '));
 
@@ -652,6 +675,32 @@ try {
   stampDetail = String(err).slice(0, 80);
 }
 check('Timestamp burned into the recording (dark box bottom-right)', stampOk, stampDetail);
+
+// Burned-in camera: the recording ended with the recorder tab in front, so the last frame of
+// the last clip carries the camera circle bottom-left (the default position). Chrome's fake
+// camera is a saturated, colourful pattern; the page behind it is grey-white.
+let camOk = false;
+let camDetail = 'ffmpeg unavailable';
+try {
+  const last = clips[clips.length - 1].filename;
+  const frame = join(WORK, 'frame-cam.png');
+  execFileSync('ffmpeg', ['-y', '-sseof', '-0.5', '-i', last, '-frames:v', '1', frame], { stdio: 'ignore' });
+  const [w, h] = execFileSync('identify', ['-format', '%w %h', frame], { encoding: 'utf8' }).trim().split(' ').map(Number);
+  const short = Math.min(w, h);
+  const size = Math.round(short * 0.2);
+  const margin = Math.round(short * 0.02);
+  const inner = Math.round(size * 0.5);
+  const x = margin + Math.round((size - inner) / 2);
+  const y = h - margin - size + Math.round((size - inner) / 2);
+  const sat = Number(
+    execFileSync('convert', [frame, '-crop', `${inner}x${inner}+${x}+${y}`, '-colorspace', 'HSL', '-channel', 'G', '-separate', '-format', '%[fx:mean]', 'info:'], { encoding: 'utf8' }).trim(),
+  );
+  camOk = sat > 0.25;
+  camDetail = `mean saturation in the circle=${sat.toFixed(3)}`;
+} catch (err) {
+  camDetail = String(err).slice(0, 80);
+}
+check('Camera burned into the recording bottom-left while no page shows the bubble', camOk, camDetail);
 
 const beforeRecJson = idsOf(await completedDownloads());
 await recorder.locator('.card textarea').fill('E2E screencast description');

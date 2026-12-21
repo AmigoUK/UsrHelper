@@ -142,5 +142,14 @@
   "options.profiles.error.notJson": "That file is not JSON.",
   "options.profiles.error.notProfile": "That file is not a UsrHelper profile.",
   "options.profiles.error.unsupportedVersion": "That file was made by a newer version of UsrHelper. Update the extension and try again.",
-  "camera.unavailable": "Camera unavailable on this page"
+  "camera.unavailable": "Camera unavailable on this page",
+  "options.record.cameraCorner": "Camera bubble position",
+  "options.record.corner.top-left": "Top left",
+  "options.record.corner.top-right": "Top right",
+  "options.record.corner.bottom-left": "Bottom left",
+  "options.record.corner.bottom-right": "Bottom right",
+  "options.record.corner.custom": "Where you last dragged it",
+  "options.record.cameraCornerHint": "You can also drag the bubble on the page while recording; it stays where you leave it. On pages that do not allow the bubble, the camera is burned into the video at the same spot.",
+  "camera.blockedBySite": "This site blocks the camera here. It is still in your recording, burned into the video.",
+  "recorder.camera.burned": "This page does not show the camera bubble, so the camera is burned into the video."
 }

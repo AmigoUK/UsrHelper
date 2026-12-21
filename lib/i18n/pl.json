@@ -142,5 +142,14 @@
   "options.profiles.error.notJson": "Ten plik nie jest JSON-em.",
   "options.profiles.error.notProfile": "Ten plik nie jest profilem UsrHelper.",
   "options.profiles.error.unsupportedVersion": "Ten plik pochodzi z nowszej wersji UsrHelper. Zaktualizuj rozszerzenie i spróbuj ponownie.",
-  "camera.unavailable": "Kamera niedostępna na tej stronie"
+  "camera.unavailable": "Kamera niedostępna na tej stronie",
+  "options.record.cameraCorner": "Pozycja dymka z kamerką",
+  "options.record.corner.top-left": "Lewy górny róg",
+  "options.record.corner.top-right": "Prawy górny róg",
+  "options.record.corner.bottom-left": "Lewy dolny róg",
+  "options.record.corner.bottom-right": "Prawy dolny róg",
+  "options.record.corner.custom": "Tam, gdzie ostatnio go przeciągnięto",
+  "options.record.cameraCornerHint": "Dymek możesz też przeciągnąć na stronie podczas nagrywania; zostanie tam, gdzie go zostawisz. Na stronach, które nie pozwalają na dymek, kamera jest wtapiana w film w tym samym miejscu.",
+  "camera.blockedBySite": "Ta strona blokuje tu kamerę. Kamera nadal jest w nagraniu, wtopiona w film.",
+  "recorder.camera.burned": "Ta strona nie pokazuje dymka z kamerką, więc kamera jest wtapiana w film."
 }

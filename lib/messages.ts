@@ -33,7 +33,8 @@ export type BackgroundMessage =
   | { type: 'recording:end' }
   | { type: 'recording:command'; command: 'pause' | 'resume' | 'stop' }
   | { type: 'camera:mayStart' }
-  | { type: 'camera:failed' };
+  | { type: 'camera:failed' }
+  | { type: 'camera:status'; live: boolean };
 
 /** background → content script */
 export type ContentMessage =
@@ -55,6 +56,8 @@ export interface RecordingSession {
   camera: boolean;
   recorderTabId: number;
   hostTabId: number | null;
+  /** The host page cannot show the live camera (it forbids cameras in frames, or the bubble never arrived). */
+  cameraBlocked?: boolean;
 }
 
 export interface PageContext {

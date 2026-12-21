@@ -7,8 +7,15 @@ import { buildMarkdownReport } from '@/lib/markdownReport';
 import { copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
 import type { CaptureSurface } from '@/lib/captureTarget';
-import { ClipRecorder, composeStreams } from '@/lib/recording';
-import { sendToBackground, type BackgroundMessage } from '@/lib/messages';
+import { ClipRecorder, composeStreams, type ComposedStream } from '@/lib/recording';
+import {
+  RECORDING_SESSION_KEY,
+  sendToBackground,
+  type BackgroundMessage,
+  type RecordingSession,
+} from '@/lib/messages';
+import { BUBBLE_POSITION_KEY, parsePosition } from '@/lib/bubblePosition';
+import { burnsCamera } from '@/lib/cameraFallback';
 import {
   badgeFor,
   formatElapsed,
@@ -36,6 +43,8 @@ export function RecorderApp() {
   const [micLevel, setMicLevel] = useState(0);
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraDenied, setCameraDenied] = useState(false);
+  /** The camera is burned into the video because no page shows the live bubble right now. */
+  const [cameraBurned, setCameraBurned] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [elapsed, setElapsed] = useState(0);
   const [clipIndex, setClipIndex] = useState(1);
@@ -68,6 +77,14 @@ export function RecorderApp() {
   const lastPausedRef = useRef(false);
   const tabIdRef = useRef<number | null>(null);
   const countdownAbortedRef = useRef(false);
+  /** Fallback camera: burned into the video by the compositor while no page can show the bubble. */
+  const burnRef = useRef<{
+    composed?: ComposedStream;
+    camera?: MediaStream;
+    on: boolean;
+    chain: Promise<void>;
+    listener?: (changes: Record<string, chrome.storage.StorageChange>) => void;
+  }>({ on: false, chain: Promise.resolve() });
   const handlersRef = useRef<{ stop: () => void; pause: () => void; resume: () => void }>({
     stop: () => {},
     pause: () => {},
@@ -219,7 +236,64 @@ export function RecorderApp() {
     loop();
   }
 
+  /** Turns the burned-in camera on or off to match the recording session. Calls run one at a time. */
+  function syncBurnedCamera() {
+    const burn = burnRef.current;
+    burn.chain = burn.chain.then(async () => {
+      const composed = burn.composed;
+      if (!composed?.composited) return;
+      const stored = await chrome.storage.session.get(RECORDING_SESSION_KEY).catch(() => ({}));
+      const want = burnsCamera((stored as Record<string, RecordingSession | undefined>)[RECORDING_SESSION_KEY]);
+      if (want === burn.on) return;
+      if (!want) {
+        burn.on = false;
+        composed.setCamera(null);
+        setCameraBurned(false);
+        return;
+      }
+      if (!burn.camera) {
+        burn.camera = await navigator.mediaDevices
+          .getUserMedia({ video: { width: 640, height: 480 } })
+          .catch(() => undefined);
+        // The recording may have ended while the camera was opening.
+        if (burn.composed !== composed) {
+          burn.camera?.getTracks().forEach((tr) => tr.stop());
+          burn.camera = undefined;
+          return;
+        }
+      }
+      const track = burn.camera?.getVideoTracks()[0];
+      if (!track || track.readyState === 'ended') return;
+      const position = parsePosition(
+        (await chrome.storage.local.get(BUBBLE_POSITION_KEY).catch(() => ({})))[BUBBLE_POSITION_KEY as never],
+      );
+      burn.on = true;
+      composed.setCamera(track, position);
+      setCameraBurned(true);
+    });
+  }
+
+  function startBurnedCamera(composed: ComposedStream) {
+    const burn = burnRef.current;
+    burn.composed = composed;
+    burn.listener = (changes) => {
+      if (RECORDING_SESSION_KEY in changes) syncBurnedCamera();
+    };
+    chrome.storage.session.onChanged.addListener(burn.listener);
+    syncBurnedCamera();
+  }
+
+  function releaseBurnedCamera() {
+    const burn = burnRef.current;
+    if (burn.listener) chrome.storage.session.onChanged.removeListener(burn.listener);
+    burn.composed = undefined; // a sync still opening the camera sees this and lets it go
+    burn.camera?.getTracks().forEach((tr) => tr.stop());
+    burnRef.current = { on: false, chain: Promise.resolve() };
+    setCameraBurned(false);
+  }
+
   function cleanupStreams() {
+    releaseBurnedCamera();
     streamsRef.current.compositorStop?.();
     streamsRef.current.display?.getTracks().forEach((t) => t.stop());
     mic.stream?.getTracks().forEach((t) => t.stop());
@@ -282,12 +356,15 @@ export function RecorderApp() {
     }
     const audioTracks = mic.stream?.getAudioTracks() ?? [];
     let recordedStream: MediaStream;
-    if (settings.showTimestampOverlay) {
+    // With the camera on, the compositor runs even without the timestamp: it burns the
+    // camera in whenever no page can show the live bubble (e.g. Facebook forbids it).
+    if (settings.showTimestampOverlay || cameraOn) {
       const composed = composeStreams(display, audioTracks, {
         timestamp: settings.showTimestampOverlay,
       });
       recordedStream = composed.stream;
       streamsRef.current.compositorStop = composed.stop;
+      if (cameraOn) startBurnedCamera(composed);
     } else {
       recordedStream = new MediaStream([...display.getVideoTracks(), ...audioTracks]);
     }
@@ -347,6 +424,7 @@ export function RecorderApp() {
   /** The shared screen ended during the countdown: drop everything and return to setup. */
   async function abortCountdown() {
     clearRecordingState();
+    releaseBurnedCamera();
     streamsRef.current.compositorStop?.();
     void chrome.runtime.sendMessage({ type: 'recording:setOverlays', enabled: false }).catch(() => {});
     await sendToBackground({ type: 'recording:end' }).catch(() => {});
@@ -497,6 +575,7 @@ export function RecorderApp() {
             {formatElapsed(elapsed)}
             <span class="hint">{t('recorder.clip', { n: clipIndex })}</span>
           </div>
+          {cameraBurned && <div class="hint camera-burned">{t('recorder.camera.burned')}</div>}
           <div style="background: var(--panel-2); border-radius: 6px; height: 8px; overflow: hidden; margin: 10px 0;">
             <div style={`height: 100%; width: ${micLevel}%; background: var(--ok); transition: width 0.1s;`} />
           </div>

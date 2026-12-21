@@ -8,10 +8,23 @@ function reportFailure(): void {
   void chrome.runtime.sendMessage({ type: 'camera:failed' }).catch(() => {});
 }
 
-function showUnavailable(): void {
-  msg.textContent = translate('camera.unavailable');
+/** Tells the recorder whether this page shows the live camera; when not, it burns the camera into the video. */
+function reportStatus(live: boolean): void {
+  void chrome.runtime.sendMessage({ type: 'camera:status', live }).catch(() => {});
+}
+
+function showUnavailable(key = 'camera.unavailable'): void {
+  reportStatus(false);
+  msg.textContent = translate(key);
   msg.style.display = 'flex';
   setTimeout(reportFailure, 4000);
+}
+
+/** False when the page's Permissions-Policy forbids cameras in embedded frames (e.g. Facebook). */
+function pageAllowsCamera(): boolean {
+  const policy = (document as Document & { featurePolicy?: { allowsFeature(name: string): boolean } })
+    .featurePolicy;
+  return policy ? policy.allowsFeature('camera') : true;
 }
 
 /** The camera opens only inside the tab that currently hosts a recording's bubble. */
@@ -29,11 +42,16 @@ async function start(): Promise<void> {
     reportFailure(); // removes the frame if it was shown by a stale request
     return;
   }
+  if (!pageAllowsCamera()) {
+    showUnavailable('camera.blockedBySite');
+    return;
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 640, height: 480 },
     });
     video.srcObject = stream;
+    reportStatus(true);
     // When the recording ends or the bubble moves to another tab, this frame lets go of the
     // camera even if it was not removed (e.g. a page kept its own copy of the frame).
     const recheck = () =>

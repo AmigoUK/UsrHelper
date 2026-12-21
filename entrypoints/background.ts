@@ -56,6 +56,10 @@ export default defineBackground(() => {
         .catch(() => sendResponse(false));
       return true;
     }
+    if (message?.type === 'camera:status' && sender.tab?.id !== undefined) {
+      setCameraBlocked(sender.tab.id, message.live !== true).then(() => sendResponse({ ok: true }));
+      return true;
+    }
     if (message?.type === 'camera:failed' && sender.tab?.id !== undefined) {
       void sendBubble(sender.tab.id, false);
       sendResponse({ ok: true });
@@ -72,6 +76,19 @@ export default defineBackground(() => {
       const tab = await chrome.tabs.get(info.tabId).catch(() => null);
       if (!tab) return;
       await follow({ tabId: info.tabId, windowId: info.windowId, url: tab.url });
+    });
+  });
+
+  // A tab activated while it was blank (a new tab) could not host the bubble; once it
+  // navigates to a page, it can.
+  chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+    if (!tab.active || (info.url === undefined && info.status !== 'complete')) return;
+    enqueueFollow(async () => {
+      const session = await readSession();
+      if (session?.camera !== true) return;
+      const [focused] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (focused?.id !== tabId) return;
+      await follow({ tabId, windowId: tab.windowId, url: tab.url });
     });
   });
 
@@ -98,6 +115,16 @@ export default defineBackground(() => {
 async function readSession(): Promise<RecordingSession | undefined> {
   const stored = await chrome.storage.session.get(RECORDING_SESSION_KEY);
   return stored[RECORDING_SESSION_KEY] as RecordingSession | undefined;
+}
+
+/** Records whether the host tab shows the live camera; the recorder burns it in when not. */
+function setCameraBlocked(tabId: number, blocked: boolean): Promise<void> {
+  return serialized(async () => {
+    const session = await readSession();
+    // A stale frame (an earlier host, or a page left behind) must not change the current state.
+    if (!isBubbleHost(session, tabId) || (session!.cameraBlocked === true) === blocked) return;
+    await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...session!, cameraBlocked: blocked } });
+  }).catch(() => {});
 }
 
 /** True when this tab hosts the camera bubble of the running recording. */
@@ -141,7 +168,7 @@ async function beginRecording(
   await serialized(() => chrome.storage.session.set({ [RECORDING_SESSION_KEY]: session }));
   if (hostTabId !== null) {
     await ensureContentScript(hostTabId).catch(() => {});
-    if (camera) await sendBubble(hostTabId, true);
+    if (camera && (await sendBubble(hostTabId, true)) === 'failed') await setCameraBlocked(hostTabId, true);
   }
   return hostTabId;
 }
@@ -171,28 +198,46 @@ async function follow(active: { tabId: number; windowId: number; url?: string } 
   // The hide above can take a while; the session may have ended or been replaced meanwhile.
   const current = await readSession();
   if (!current || current.camera !== true || current.recorderTabId !== session.recorderTabId) return;
-  await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...current, hostTabId: next } });
-  if (next !== null) await sendBubble(next, true, true);
+  // A new host starts out trusted: its frame reports within a moment if the page blocks the camera.
+  await chrome.storage.session.set({
+    [RECORDING_SESSION_KEY]: { ...current, hostTabId: next, cameraBlocked: false },
+  });
+  if (next !== null && (await sendBubble(next, true, true)) === 'failed') {
+    // follow() already runs on the serialized chain: write directly instead of queueing behind ourselves.
+    const latest = await readSession();
+    if (isBubbleHost(latest, next)) {
+      await chrome.storage.session.set({ [RECORDING_SESSION_KEY]: { ...latest!, cameraBlocked: true } });
+    }
+  }
 }
 
-/** Shows or hides the bubble on one tab; bounded so a frozen tab cannot stall callers. */
-async function sendBubble(tabId: number, show: boolean, ensure = false): Promise<void> {
+/**
+ * Shows or hides the bubble on one tab; bounded so a frozen tab cannot stall callers.
+ * 'skipped': the tab no longer hosts the recording. 'failed': the page could not be
+ * reached in time (no content script there, or it is frozen).
+ */
+async function sendBubble(
+  tabId: number,
+  show: boolean,
+  ensure = false,
+): Promise<'sent' | 'skipped' | 'failed'> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, RELAY_TIMEOUT_MS);
+  const timeout = new Promise<'failed'>((resolve) => {
+    timer = setTimeout(() => resolve('failed'), RELAY_TIMEOUT_MS);
   });
   try {
-    await Promise.race([
-      (async () => {
+    return await Promise.race([
+      (async (): Promise<'sent' | 'skipped'> => {
         if (ensure) await ensureContentScript(tabId);
         // Injection can outlive the timeout: by now the recording may have ended or moved on.
-        if (show && !isBubbleHost(await readSession(), tabId)) return;
+        if (show && !isBubbleHost(await readSession(), tabId)) return 'skipped';
         await sendToTab(tabId, { type: 'recording:bubble', show });
+        return 'sent';
       })(),
       timeout,
     ]);
   } catch {
-    // tab gone or unreachable
+    return 'failed'; // tab gone or unreachable
   } finally {
     clearTimeout(timer);
   }
