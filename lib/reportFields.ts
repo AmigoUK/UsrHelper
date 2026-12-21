@@ -7,7 +7,7 @@ export function fieldConfig(value: unknown) {
   return fields.length ? { reportFields: fields } : {};
 }
 
-export function reportAnswers(fields: Field[] | undefined, answers: Answers) {
+export function reportAnswers(fields: readonly Field[] | undefined, answers: Answers) {
   const picked: Answers = {};
   for (const key of fieldKeys) {
     const value = answers[key]?.trim();

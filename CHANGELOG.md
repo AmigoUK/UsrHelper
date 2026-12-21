@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.40.1] — 2026-12-21
+
+### Fixed
+- **Keep local answers when a project changes.** When resuming a changed or older draft, check the customer and fields before selecting the project. Disabled answers stay in that draft and return when the field is enabled again. Exports omit them.
+
 ## [0.40.0] — 2026-12-21
 
 ### Added
@@ -441,7 +446,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.1...HEAD
+[0.40.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.0...v0.40.1
 [0.40.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.37.0...v0.38.0

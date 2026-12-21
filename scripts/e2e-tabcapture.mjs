@@ -9,13 +9,13 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { rmSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const EXT_PATH = resolve(process.env.USRHELPER_EXT || '.output/chrome-mv3');
 const PORT = Number(process.env.USRHELPER_TEST_PORT || 8124);
-const WORK = join(tmpdir(), `usrhelper-e2e-tab-${Date.now()}`);
+const WORK = mkdtempSync(join(tmpdir(), `usrhelper-e2e-tab-`));
 const DOWNLOADS = join(WORK, 'downloads');
 mkdirSync(DOWNLOADS, { recursive: true });
 
@@ -31,7 +31,9 @@ const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html');
   res.end(PAGE);
 });
-await new Promise((r) => server.listen(PORT, r));
+let context;
+try {
+await new Promise((resolve, reject) => server.once('error', reject).listen(PORT, resolve));
 
 // A fake camera, but NOT --use-fake-ui-for-media-stream: with that flag Chrome
 // stops honouring --auto-select-tab-capture-source-by-title. Without the fake
@@ -54,7 +56,7 @@ const launch = () =>
   });
 const workerOf = async (ctx) => ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
 
-let context = await launch();
+context = await launch();
 const EXT_ID = new URL((await workerOf(context)).url()).host;
 await context.close();
 const prefsFile = join(PROFILE, 'Default', 'Preferences');
@@ -427,6 +429,11 @@ if (failed.length) {
   console.log('FAILED:');
   for (const f of failed) console.log(`  ✗ ${f.name}${f.detail ? ` — ${f.detail}` : ''}`);
 }
-await context.close();
-server.close();
-process.exit(failed.length ? 1 : 0);
+process.exitCode = failed.length ? 1 : 0;
+} finally {
+  try { await context?.close(); }
+  finally {
+    server.close();
+    rmSync(WORK, { recursive: true, force: true, maxRetries: 3 });
+  }
+}

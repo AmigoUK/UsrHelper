@@ -23,6 +23,7 @@ export interface CaptureRecord {
     omit: import('./reportContext').Exclusions;
     omitDetails: boolean;
     fingerprint: string;
+    projectContext?: string;
     until: number;
   };
   profileId?: string;

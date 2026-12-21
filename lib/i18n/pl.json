@@ -1,4 +1,5 @@
 {
+  "draft.localAnswers": "Sprawdź aktualny numer klienta i pola. Odpowiedzi z wyłączonych pól pozostają w lokalnym szkicu i są pomijane w eksporcie.",
   "archive.prepare": "Przygotuj ZIP",
   "archive.preparing": "Przygotowywanie ZIP…",
   "archive.save": "Zapisz ZIP",

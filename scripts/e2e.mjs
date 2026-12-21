@@ -11,13 +11,13 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, rmSync, mkdtempSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const EXT_PATH = resolve(process.env.USRHELPER_EXT || '.output/chrome-mv3');
 const PORT = Number(process.env.USRHELPER_TEST_PORT || 8123);
-const WORK = join(tmpdir(), `usrhelper-e2e-${Date.now()}`);
+const WORK = mkdtempSync(join(tmpdir(), `usrhelper-e2e-`));
 const DOWNLOADS = join(WORK, 'downloads');
 mkdirSync(DOWNLOADS, { recursive: true });
 
@@ -50,10 +50,12 @@ const server = createServer((req, res) => {
   if (req.url.startsWith('/blocked')) res.setHeader('permissions-policy', 'camera=(self)');
   res.end(req.url.startsWith('/long') ? LONG_PAGE : SHORT_PAGE);
 });
-await new Promise((r) => server.listen(PORT, r));
+let context;
+try {
+await new Promise((resolve, reject) => server.once('error', reject).listen(PORT, resolve));
 
 // ------------------------------------------------------------------- browser
-const context = await chromium.launchPersistentContext(join(WORK, 'profile'), {
+context = await chromium.launchPersistentContext(join(WORK, 'profile'), {
   headless: false,
   viewport: { width: 1280, height: 800 },
   args: [
@@ -991,6 +993,11 @@ if (failed.length) {
   console.log('FAILED:');
   for (const f of failed) console.log(`  ✗ ${f.name}${f.detail ? ` — ${f.detail}` : ''}`);
 }
-await context.close();
-server.close();
-process.exit(failed.length ? 1 : 0);
+process.exitCode = failed.length ? 1 : 0;
+} finally {
+  try { await context?.close(); }
+  finally {
+    server.close();
+    rmSync(WORK, { recursive: true, force: true, maxRetries: 3 });
+  }
+}

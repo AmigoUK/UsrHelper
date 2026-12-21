@@ -136,6 +136,27 @@ try {
   await options.waitForFunction(() => [...document.querySelectorAll('input')].some(i => i.value === 'Retained'));
   assert.equal(await field(options, 'Company').inputValue(), 'Changed');
   console.log('PASS blocked stale settings and refreshed clean tab');
+  await field(other, 'First name').fill('Pending writer');
+  await options.evaluate(async () => {
+    const acquired = Promise.withResolvers();
+    void navigator.locks.request('usrhelper-settings', () => new Promise(resolve => {
+      window.releaseSettings = resolve;
+      acquired.resolve();
+    }));
+    await acquired.promise;
+  });
+  await save(other).click();
+  await options.evaluate(async () => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    settings.profiles[0].customerNo = 'During-save';
+    await chrome.storage.sync.set({ settings });
+    window.releaseSettings();
+  });
+  await other.getByText('Settings changed elsewhere.', { exact: false }).waitFor();
+  assert.equal(await field(other, 'First name').inputValue(), 'Pending writer');
+  await other.getByText('Load saved settings').click();
+  assert.equal(await other.evaluate(async () => (await chrome.storage.sync.get('settings')).settings.profiles[0].customerNo), 'During-save');
+  console.log('PASS sync update while Save waits for settings lock');
   await options.evaluate(() => chrome.storage.local.set({ history: Array.from({ length: 20 }, (_, i) => ({
     id: String(i), kind: i % 2 ? 'screenshot' : 'screencast',
     profileId: i < 18 ? 'default' : i === 18 ? 'deleted' : undefined,

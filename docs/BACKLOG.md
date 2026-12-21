@@ -7,17 +7,34 @@ sessions.
 
 ## Release queue
 
-All eight releases through v0.40.0 have shipped.
+Approved releases in order.
+
+- v0.40.2 · Read compatible reports across extension updates
+- v0.40.3 · Keep the right attachment names in long emails
+- v0.40.4 · Save another ZIP without silently switching formats
+- v0.41.0 · Open a screenshot ZIP locally, with images and report together
+- v0.42.0 · Remember privacy choices by project
+- v0.43.0 · Compare two final screenshots side by side or with a slider
+- v0.44.0 · Complete a guided bug report without leaving empty headings
+- v0.45.0 · Jump from a marker to a local video clip when supported
+- v0.40.1 · Run a profile change during draft editing and a sync update during Settings save. Include an upgrade from 0.40.0 alongside the legacy fixture.
+- v0.40.2 · Exercise the file picker with an exported project and an oversized JSON. Observe outgoing requests and compare history before and after.
+- v0.40.4 · Enable exclusions in the [archive scenario](../scripts/e2e-reports.mjs), force a download name collision and simulate packaging failure.
+- v0.41.0 · Exercise assigned Chrome shortcuts with keyboard input, region cancellation, a restricted page and a tab switch.
+- v0.43.0 · Repeat the [two-secret comparison](../scripts/e2e-sharing.mjs) with device scale factor 2, editor zoom at 200% and a scrolled canvas.
+- v0.45.0 · Turn the [background throttling diagnostic](../scripts/repro-throttle.mjs) into an assertion with normal Chrome throttling enabled.
 
 ## Under review
 
-- [Pilot validation for this cycle](ROADMAP.md).
+- [User research for the current cycle](ROADMAP.md).
+- [Pilot validation for v0.35.1 through v0.40.0](ROADMAP-v0.35-v0.40.md).
 - [Previous roadmap validation](ROADMAP-v0.30-v0.35.md) with reporters and recipients.
 
 - **User validation.** Check [annotation readability](TESTING.md#annotation-readability-check), [pasting into real ticket and chat apps](TESTING.md#screenshot-sharing) and [guided reports](TESTING.md#guided-reports).
 
 ## Shipped
 
+- **Keep local answers when a project changes** in v0.40.1.
 - **Package reviewed screenshots in one ZIP** in v0.40.0.
 - **Open a saved report offline** in v0.39.0.
 - **Assign optional capture shortcuts** in v0.38.0.

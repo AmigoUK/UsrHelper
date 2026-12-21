@@ -84,6 +84,25 @@ try {
   await ed.getByText('Save draft', { exact: true }).click();
   await ed.getByText('Draft saved until', { exact: false }).waitFor();
   assert(!await dirty(ed));
+  const setProject = fields => opts.evaluate(async fields => {
+    const { settings } = await chrome.storage.sync.get('settings');
+    Object.assign(settings.profiles[0], fields);
+    await chrome.storage.sync.set({ settings });
+  }, fields);
+  await setProject({ customerNo: 'QA-NEW', reportFields: [] });
+  await ed.reload();
+  await ed.getByRole('button', { name: /QA-NEW/ }).click();
+  await ed.getByText('Preview export', { exact: true }).click();
+  assert(!(await ed.locator('dialog pre').innerText()).includes('TestBuild'));
+  await ed.keyboard.press('Escape');
+  await ed.getByText('Local drafts', { exact: true }).click();
+  await ed.getByText('Save draft', { exact: true }).click();
+  await ed.getByText(/Draft saved until/).waitFor();
+  await setProject({ reportFields: ['build'] });
+  await ed.reload();
+  await ed.getByRole('button', { name: /QA-NEW/ }).click();
+  assert.equal(await ed.getByLabel('Affected build', { exact: true }).inputValue(), 'TestBuild');
+  console.log('PASS review changed customer and restore hidden answer');
   const changeRecipient = (key, value) => opts.evaluate(async ([key, value]) => {
     const { settings } = await chrome.storage.sync.get('settings');
     settings.profiles[0][key] = [value];

@@ -1,7 +1,7 @@
 import { packageReport, type ReportPackage } from '@/lib/package';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
-import { reportAnswers, type Answers } from '@/lib/reportFields';
+import { fieldKeys, reportAnswers, type Answers } from '@/lib/reportFields';
 import { cleanImage } from '@/lib/imageImport';
 import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
@@ -31,6 +31,11 @@ import { filterReportContext, omitUrlDetails } from '@/lib/reportContext';
 import { available, saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
+
+function projectContext(settings: Settings, project: ProjectProfile) {
+  return JSON.stringify([reporterFor(settings.reporter, project)?.customerNo ?? '',
+    fieldKeys.filter(key => project.reportFields?.includes(key))]);
+}
 
 const TOOLS: Tool[] = ['select', 'pen', 'rect', 'ellipse', 'arrow', 'text', 'note', 'step', 'redact', 'pixelate', 'crop'];
 
@@ -249,7 +254,8 @@ export function EditorApp() {
       const s = await loadSettings();
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
-      if (rec.draft && (rec.profileId !== p.id || rec.draft.fingerprint !== await recipientFingerprint(p))) {
+      if (rec.draft && (rec.profileId !== p.id || rec.draft.projectContext !== projectContext(s, p) ||
+           rec.draft.fingerprint !== await recipientFingerprint(p))) {
         setChoose(true);
       } else setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
@@ -270,7 +276,7 @@ export function EditorApp() {
         setOmit(omit);
         setOmitDetails(omitDetails);
         const restored = reportAnswers(p.reportFields, rec.draft.fields ?? {});
-        setAnswers(restored ?? {});
+        setAnswers(rec.draft.fields ?? {});
         const pair = rec.draft.pair;
         if (pair) {
           setOther(await loadSheet(pair.blob, pair.layers));
@@ -831,7 +837,8 @@ export function EditorApp() {
       const blob = await sheetBlob(first());
       const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
-        label: label.trim(), edited: Date.now(), revision: newId(), fields: reportAnswers(profile.reportFields, answers),
+        label: label.trim(), edited: Date.now(), revision: newId(), fields: reportAnswers(fieldKeys, answers),
+        projectContext: projectContext(settings!, profile),
         until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
       } };
@@ -991,6 +998,7 @@ export function EditorApp() {
 
   if (choose && settings) return <main class="card" style="max-width:540px;margin:10vh auto">
     <p>{t('draft.review')}</p>
+    <p>{t('draft.localAnswers')}</p>
     {settings.profiles.map(p => <button style="display:block;margin:8px" key={p.id} onClick={() => {
       if (record?.profileId !== p.id) {
         if (!window.confirm([t('recipient.switch'), p.name, reporterFor(settings.reporter, p)?.customerNo].join('\n'))) return;
@@ -1000,7 +1008,8 @@ export function EditorApp() {
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       setChoose(false);
       requestAnimationFrame(() => redraw());
-    }}>{p.name} · {[...p.emailTo, ...p.emailCc].join(', ') || '—'}</button>)}
+    }}>{p.name} · {t('options.reporter.customerNo')} {reporterFor(settings.reporter, p)?.customerNo || '—'}
+      · {p.reportFields?.map(k => t('field.' + k)).join(', ') || '—'} · {[...p.emailTo, ...p.emailCc].join(', ') || '—'}</button>)}
   </main>;
 
   if (missing) {
@@ -1204,6 +1213,8 @@ export function EditorApp() {
         )}
 
         <div style="flex: 1; display: flex; flex-direction: column;">
+          {fieldKeys.some(k => answers[k] && !profile?.reportFields?.includes(k)) &&
+            <p class="hint">{t('draft.localAnswers')}</p>}
           <ReportFields fields={profile?.reportFields} answers={answers} change={next => { invalidateExport(); setAnswers(next); }} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={text => { invalidateExport(); setDescription(text); }} />

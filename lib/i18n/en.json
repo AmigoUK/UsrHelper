@@ -1,4 +1,5 @@
 {
+  "draft.localAnswers": "Check the current customer and fields. Disabled answers stay in the local draft and are excluded from exports.",
   "archive.prepare": "Prepare ZIP",
   "archive.preparing": "Preparing ZIP…",
   "archive.save": "Save ZIP",
