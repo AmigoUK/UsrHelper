@@ -7,14 +7,25 @@ sessions.
 
 ## Release queue
 
-All eight releases through v0.30.0 have shipped.
+Approved releases in order.
+
+- v0.30.2 · Retry an incomplete screenshot report without duplicate files
+- v0.30.3 · Save a recording report once, even on a slow disk
+- v0.31.0 · Save a local draft and finish annotating later
+- v0.32.0 · Annotate an image received from a client
+- v0.33.0 · Mark the exact moment a bug happens in a recording
+- v0.34.0 · Send before and after screenshots in one report
+- v0.35.0 · Include severity, frequency and build when a project needs them
 
 ## Under review
+
+- [Roadmap validation](ROADMAP.md) with reporters and recipients.
 
 - **User validation.** Check [annotation readability](TESTING.md#annotation-readability-check), [pasting into real ticket and chat apps](TESTING.md#screenshot-sharing) and [guided reports](TESTING.md#guided-reports).
 
 ## Shipped
 
+- **Warn before losing report edits** in v0.30.1.
 - **Search and manage report history** in v0.30.0.
 - **Mute narration during recording** in v0.29.0.
 - **Edit labels and sticky notes in place** in v0.28.0.

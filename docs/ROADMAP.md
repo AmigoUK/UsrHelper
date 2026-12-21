@@ -1,104 +1,98 @@
-# UsrHelper roadmap after v0.24.0
+# UsrHelper roadmap after v0.30.0
 
-Research snapshot · 21 December 2026 · [v0.24.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.24.0) · approved sequence
+Research snapshot · 21 December 2026 · **Approved sequence** · [Baseline release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.30.0) · [Previous roadmap](ROADMAP-v0.24-v0.30.md)
 
-**Fix capture integrity first.** In a controlled test, changing tabs during a full-page capture put parts of both tabs in one screenshot. A second test showed that saving an older settings tab could undo changes from another tab. Both findings warrant maintenance releases before adding features.
+**Start by protecting work already done.** In Chromium, a reload lost a description, a partial save produced an extra PNG on retry and a double-click during a delayed save created two reports for one recording. The first three releases address those cases. The five features follow in the approved order. No release dates or store submissions are scheduled.
 
-The eight releases below shipped through v0.30.0. Pilot targets and physical device checks remain separate validation tasks. The [backlog](BACKLOG.md) tracks decisions. The [previous roadmap](ROADMAP-v0.14-v0.24.md) covers the releases through 0.24.0. No dates or store approvals are assumed.
+## Proposed sequence
 
-## Release sequence
-
-Priority reflects the consequences of a failure, then the strength of evidence and expected benefit. S means a change to one interaction, M spans components and L spans multiple output or storage paths. Estimates include PL/EN copy, tests and guides.
-
-| Version | User outcome | Evidence | Effort |
+| Version | What the user can do | Evidence | Effort |
 |---|---|---|---|
-| **0.24.1** | Switching tabs cannot mix content from different pages in a capture. | Reproduced in Chromium | M |
-| **0.24.2** | Saving an older settings tab cannot silently reverse another save. | Reproduced in Chromium | M |
-| **0.25.0** | Find every saved attachment and see which files are missing. | Code review and tracker workflows | M |
-| **0.26.0** | Choose what personal and diagnostic details leave the editor. | Code review and privacy controls in other tools | L |
-| **0.27.0** | Capture a disappearing menu or tooltip without opening the popup again. | Documented capture problem in another tool | M |
-| **0.28.0** | Fix typos in existing labels and notes without redrawing them. | External user request and editor review | S |
-| **0.29.0** | Mute narration mid-recording while keeping shared tab sound. | External user request and v0.24 audio tests | M |
-| **0.30.0** | Find an older report by project and remove its local entry. | Code review, needs user validation | M |
+| 0.30.1 | Keep unsaved work when closing or reloading by mistake | Description loss reproduced | M |
+| 0.30.2 | Retry an incomplete screenshot report without duplicate files | Duplicate PNG reproduced | M |
+| 0.30.3 | Save a recording report once, even on a slow disk | Concurrent saves reproduced with injected delay | S |
+| 0.31.0 | Save a local draft and finish annotating later | Loss observed, external request for editable work | L |
+| 0.32.0 | Annotate an image received from a client | Two external user requests | M |
+| 0.33.0 | Mark the exact moment a bug happens in a recording | Existing clip splitting and an OBS workflow | M |
+| 0.34.0 | Send before and after screenshots in one report | External requests for combining screenshots | L |
+| 0.35.0 | Include severity, frequency and build when a project needs them | Tracker forms and current template limitations | M |
 
-The two fixes are independent of the feature vote. Use the handoff pilot to evaluate the released features. Keep all existing workflows local and usable without accounts.
+S covers one interaction, M crosses components or export formats, L adds persistent state or changes how evidence is grouped. These estimates include Polish and English copy, documentation and tests. The [backlog](BACKLOG.md) tracks approval separately.
 
-## Evidence from UsrHelper
+## How strong is the demand?
 
-- The [project page](https://attv.uk/projects/usrhelper.html#roadmap) and [vote counters](https://attv.uk/vote-api.php) still show fonts **3**, line styles **1**, alignment **1**. All three topics have shipped in some form. These five voting events do not identify five separate people or rank the new ideas.
-- The [store listing](https://chromewebstore.google.com/detail/usrhelper/hmmlhdogplekofonkkmhacfolcfgejic?hl=en) returned version **0.10.0** during this check. The [reviews page](https://chromewebstore.google.com/detail/usrhelper/hmmlhdogplekofonkkmhacfolcfgejic/reviews?hl=en) showed three ratings and an English review praising simplicity. Verify the actual rollout in the publisher dashboard before attributing any feedback to 0.24.0.
-- [Open GitHub issues](https://github.com/AmigoUK/UsrHelper/issues?q=is%3Aissue%20is%3Aopen) and [open milestones](https://github.com/AmigoUK/UsrHelper/milestones) were empty. Private feedback and publisher analytics were outside this review.
-- The two tests below used the unpacked 0.24.0 release ZIP, isolated Chromium profiles, synthetic inputs and no external recipients. They demonstrate specific failures. Their frequency in production is unknown.
+- The [public store listing](https://chromewebstore.google.com/detail/usrhelper/hmmlhdogplekofonkkmhacfolcfgejic?hl=en) served version 0.10.0, 15 users and three ratings during this check. GitHub has 0.30.0. Confirm rollout in the publisher dashboard before treating store feedback as evidence about recent versions.
+- The [project page](https://attv.uk/projects/usrhelper.html) and [vote counters](https://attv.uk/vote-api.php) still cover fonts (3), line styles (1) and alignment (1). All three have shipped. These counts cannot rank new work. A [repository issue search](https://github.com/AmigoUK/UsrHelper/issues?q=is%3Aissue) returned no issues.
+- The findings below describe synthetic tests on one machine. They establish reproducible failure modes. Their frequency among customers is unknown. Requests in other projects and comparable features suggest questions for a pilot.
 
-## Maintenance releases
+## Maintenance releases and regression cases
 
-### 0.24.1 · Keep captures tied to the original page
+Use the unpacked v0.30.0 Chrome ZIP, Playwright Chromium, an isolated profile for each run, a local synthetic page and temporary downloads. Select plain Save to avoid opening a mail client. Inject failures only in the disposable extension page. Add permanent cases to the [browser tests](TESTING.md#automated) alongside each fix.
 
-**Observed.** A full-page capture of a solid red page produced three red samples. Switching to a blue tab after the first scroll produced red, blue, blue. Both attempts returned success. Until fixed, keep the original tab active until the editor opens and inspect the full image before sharing.
+### 0.30.1 · Warn before losing edits
 
-**Why.** The [capture loop](../entrypoints/background.ts) scrolls a specific tab. Chrome's [captureVisibleTab](https://developer.chrome.com/docs/extensions/reference/api/tabs#method-captureVisibleTab) reads the active tab in a window. A tab ID alone also cannot distinguish a reload from the original document.
+**Observed twice.** Take a visible screenshot, click the description field, type a unique sentence and reload. No confirmation appeared. The editor reopened with an empty description. The [capture record](../lib/captureStore.ts) contains the original image and page context. The [editor](../entrypoints/editor/EditorApp.tsx) holds ongoing edits in memory.
 
-**Scope.** Cancel on a source tab or document change, including an away-and-back switch during a pending capture. Check the target throughout capture and before committing. Discard partial images, restore the original page where possible and give a clear retry action. Cover visible and region captures too. Only the full-page case was reproduced.
+**Scope.** Follow the [settings page](../entrypoints/options/OptionsApp.tsx) pattern for changed descriptions, annotations, open text input, crops and report exclusions. Include changed recording descriptions after Stop. Use the browser's native warning only while changes are pending. [MDN documents the limits of beforeunload](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event), including the need for prior interaction. Crash recovery is separate.
 
-**Ship when** the [capture regression cases](TESTING.md#capture-source-integrity) pass. No mixed image, unrelated metadata, temporary record or export may survive a cancelled attempt. Complete this before implementing delayed capture.
+**Pass when** cancelling close or reload preserves all edits, accepting leaves the page, and reverting to the baseline, successful save or explicit discard avoids a redundant prompt. A failed save keeps protection active. Editing after export re-enables it.
 
-### 0.24.2 · Protect unsaved settings across tabs
+### 0.30.2 · Retry just the failed step
 
-**Observed.** Two settings tabs started with blank reporter fields. B typed a first name. A saved a company. B saved its draft and the stored company became blank. The [options page](../entrypoints/options/OptionsApp.tsx) listens for camera position changes while [settings storage](../lib/storage.ts) writes the entire settings object.
+**Observed.** In the [editor export](../entrypoints/editor/EditorApp.tsx), reject the first chrome.downloads.download call ending in .json before it starts. Let other downloads proceed normally. Click Save, then Retry. Chromium completed two PNGs and one JSON. Only the second PNG was referenced in history.
 
-**Scope.** Refresh clean tabs automatically. Preserve dirty drafts and show a conflict when another save changes their baseline. Let the user review the saved values before choosing what to keep. Recheck at save time and serialize same-browser writes. Avoid promising atomic cross-device synchronization.
+**Scope.** Remember successful stages for this exact export in memory. Distinguish media, companion, history and handoff failures. Preserve the final basename Chrome assigned. Offer a new export if the content changed or the earlier file is missing. Do not delete user downloads. Retry a clipboard or mail action only at the user's request.
 
-**Ship when** the [settings regression cases](TESTING.md#concurrent-settings) pass. Check changed recipients and deleted profiles as well as reporter fields. Keep a failed draft editable. Chrome's [sync storage limit](https://developer.chrome.com/docs/extensions/reference/api/storage#property-sync) is 8,192 bytes per item, also confirmed in the test profile. Give an actionable error for oversized settings. Defer any storage migration until real profile sizes justify it.
+**Pass when** the same case produces one PNG, one matching JSON and one history entry. Also fail history once, erase the download record, edit a redaction before retry and force a filename collision. Never reuse an image from before a privacy edit.
+
+### 0.30.3 · Prevent overlapping recording saves
+
+**Observed under delay.** Record a short synthetic tab and stop. Double-click Save with 55 ms between clicks. The control run produced one JSON. Delaying each download request by 600 ms in the recorder produced two JSON files and two history rows pointing to the same WebM. The [recorder](../entrypoints/recorder/RecorderApp.tsx) enables all three report actions once clip writing ends.
+
+**Scope and pass criteria.** Lock all report actions synchronously before collecting metadata, freeze the reviewed values and unlock on completion or failure. Reuse the retry rules from 0.30.2. Double-click, press Enter repeatedly and alternate Save with Save + Copy under delay. Each attempt produces at most one handoff, one JSON and one history row. A deliberate later revision remains possible.
 
 ## Feature candidates
 
-### 0.25.0 · Attachment checklist
+### 0.31.0 · Explicit local drafts
 
-[History](../entrypoints/popup/HistoryList.tsx) reveals only the first download. [Saving](../lib/save.ts) returns the requested path even though Chrome can [rename a conflicting file](https://developer.chrome.com/docs/extensions/reference/api/downloads#type-FilenameConflictAction). [Jira](https://support.atlassian.com/jira-software-cloud/docs/add-an-attachment-to-an-issue/) and [GitHub](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files) both support attaching files from disk.
+A [ShareX user](https://github.com/ShareX/ShareX/issues/7856) wants to revisit individual annotations after closing an image. Test whether UsrHelper users need to resume later even with the new close warning.
 
-- List each PNG, JSON and ordered WebM part after Save and in history. Show size when known and a separate Show file action. Resolve completed download IDs to actual basenames without exporting absolute paths.
-- Verify a name collision, three clips plus JSON, an erased download record and a deleted file. Keep the known name if availability is uncertain. Check names in Markdown, email and JSON where applicable. No automatic upload or second copy of the recording.
-- Pilot target: at least four of five testers attach every intended file on the first attempt. If locating files stays difficult, evaluate a local bundle separately.
+- Add **Save draft**, **Resume** and **Delete draft** for screenshots. Keep drafts separate from exported history and skip automatic saving. Explain before saving that an editable draft retains original pixels under redactions. Show its expiry and storage cost. Start the pilot with an explicit choice of 24 hours or seven days.
+- Preserve the crop, layers, note order, description and exclusions. Recheck recipients if the project changed or disappeared. Exclude drafts from sync, profile export and attachments. Coordinate cleanup with open editors. Handle quota failure without losing the open edit.
+- **Gate** on 0.30.1 and 0.30.2. Resume after restart and compare the rendered result with the original preview. Verify deletion, expiry, successful export cleanup and the absence of original pixels in shared files.
 
-### 0.26.0 · Per-report privacy choices
+### 0.32.0 · Open or paste a client image
 
-The [editor](../entrypoints/editor/EditorApp.tsx) already masks pixels and can strip URL queries. Reporter details, titles, notes and error messages remain separate. [Marker.io](https://help.marker.io/en/articles/12383990-data-privacy-security-overview) documents distinct controls for visual and diagnostic data.
+Flameshot users asked to [open a file](https://github.com/flameshot-org/flameshot/issues/240) and [paste an image](https://github.com/flameshot-org/flameshot/issues/2005). This would also give users a route for screenshots from phones or restricted pages.
 
-- Extend Preview with per-report exclusions for reporter/contact fields, page title and URL, click history and errors. Offer the same metadata review before a recording report is saved. Never restore data excluded by capture settings.
-- Build all outputs from one reviewed record. Check JSON, Markdown, email subject and body, local history, repeat email and clipboard fallback using unique dummy values. Excluded values must occur zero times. Never suggest that metadata filtering removes text embedded in pixels, speech, descriptions or notes.
-- Preserve the current one-click path. Do not collect additional logs, network payloads or credentials.
+- Accept PNG and JPEG through a local picker or a deliberate paste into the editor. Limit decoded dimensions and file size, normalize orientation and re-encode the output. Keep source filenames, embedded metadata and local paths out of exports.
+- Label the source as imported. Omit current tab context and avoid presenting the operator's environment or import time as the client's device or capture time. Ask for a project when ambiguous.
+- **Pass when** a rotated phone image can be marked, redacted and exported without a synthetic GPS tag, unrelated URL, clicks or console data. Reject corrupt and oversized files cleanly. No background clipboard reading.
 
-### 0.27.0 · Delayed visible capture
+### 0.33.0 · Recording markers
 
-[Marker.io's guidance](https://help.marker.io/en/articles/8020495-taking-delayed-screenshots-a-workaround) describes menus disappearing when users open capture controls. Start with immediate, 3-second and 5-second choices for a visible screenshot. Keep immediate capture as the default.
+[OBS chapter markers](https://obsproject.com/kb/hybrid-mp4) provide a way to find an interesting moment. UsrHelper already tracks [active recording time](../lib/recordingState.ts) and splits recordings into files.
 
-- Freeze the chosen project and source document, close the popup, allow cancellation and keep any countdown out of the image. Require the 0.24.1 cancellation tests first.
-- Test a hover tooltip, open menu, transient notification, navigation and tab switch. Aim for four of five testers capturing a menu within two attempts. Consider an optional [Chrome command](https://developer.chrome.com/docs/extensions/reference/api/commands) only if the timer still gets in the way.
+- Offer **Mark moment** in the popup and recorder. Add or edit a short label after Stop. Display the actual clip, offset within that clip and elapsed time across the recording. Include reviewed markers in JSON, Markdown and email. Leave WebM files unchanged.
+- **Pass when** a recipient finds the right moment within two seconds in synthetic recordings. Test pause, mute, clip boundaries, delayed writes and retries. A missing clip must be identified explicitly. Never shift a marker to another clip.
 
-### 0.28.0 · Edit labels and sticky notes in place
+### 0.34.0 · Before and after in one report
 
-A [Flameshot report](https://github.com/flameshot-org/flameshot/issues/1644) describes correcting a typo after placing a label. The current editor commits text on placement.
+[ShareX users](https://github.com/ShareX/ShareX/issues/5251) describe the extra work of locating and combining several screenshots. First test a pair of distinct files with one description. Ask recipients whether they actually need a combined image.
 
-- Double-click or press Enter on one selected label or note to edit it. Esc cancels. Preserve placement, style, line breaks, note number and stacking order.
-- Test Polish characters, multiline input, cropping, undo and redo. One edit should take one undo. Check that the PNG and exported note text agree and Copy image never returns an older export.
+- After 0.30.2 and 0.32.0, allow a second local image in a screenshot report. Provide individual redaction and preview, captions, reorder and removal. Show both final names and one companion in the checklist. Require review when switching projects.
+- **Pass when** the recipient can identify both states and their order from the report. Test swapping images, removing one after preview, failure on the second download and a unique private value in each image. Removed evidence must disappear from every output and thumbnail.
 
-### 0.29.0 · Mute narration during a recording
+### 0.35.0 · Optional project fields
 
-A [Screenity user](https://github.com/alyssaxuu/screenity/issues/320) asked for a microphone shortcut. First test an explicit mute control in the recorder and popup. The [0.24 audio suite](../scripts/e2e-audio.mjs) already checks separate tones in decoded WebM files.
+[GitHub issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository) support structured input. [Marker.io](https://help.marker.io/en/articles/6448894-how-to-report-an-issue) emphasizes expected and actual results. UsrHelper already supports those sections through templates.
 
-- Mute just the microphone. Keep screen video and any shared tab audio continuous. Make intentional mute, hardware loss and pause distinct. Never enable a source the user skipped.
-- Verify the microphone tone disappears during mute and returns only after unmute. The tab tone must continue across mute and clip boundaries. Check pause, unplug, cleanup and physical headphones versus speakers before release.
+- Pilot three optional fields alongside the existing description, covering severity, reproducibility and affected build. Enable them by project. Export field configuration in the profile and keep report answers out of shared settings. Keep the current free-text path unchanged by default.
+- **Pass when** older profiles import unchanged, blank fields disappear from outputs and reviewers see the same values in preview, JSON, email and Markdown. Check sync size limits. Defer if the existing template performs equally well.
 
-### 0.30.0 · Search and manage local history
+## Decision before the next feature cycle
 
-[Storage](../lib/storage.ts) retains up to 20 reports while the [popup](../entrypoints/popup/HistoryList.tsx) shows five. First expose the existing records in a separate view with project, type and date filters. Reuse 0.25 file status.
-
-- Allow removing an entry without deleting downloads. Preserve the current retention limit and keep the popup compact. Avoid indexing additional personal information.
-- Test 20 entries, missing files, old records without a project, a deleted profile and changed recipients. A repeat email must still require recipient review when needed. Compare retrieval time with the popup alone.
-
-## How to choose the next features
-
-1. Replace completed voting topics with three tasks: **Find every attachment**, **Capture a disappearing menu**, **Correct text on a screenshot**. Include a free-text option. Record the starting totals, collection dates and version used. Keep prior totals separate.
-2. Recruit five testers, including two who switch clients. Use synthetic reports. Alternate task order and compare 0.24.0 with each prototype. Record time, attempts, missing attachments, incorrect recipients and unwanted fields. Ask the recipient to reproduce the issue.
-3. For each candidate, require at least three testers to encounter the problem or use the feature unprompted. Require no increase in median task time and no accidental disclosure or misaddressed drafts in the tested cases. Treat this as a small pilot. Do not extrapolate demand to all users.
-4. Before each release run [the automated and manual checks](TESTING.md#automated), refresh both guides and verify the ZIP. Finish the pending [guided report](TESTING.md#guided-reports), [readability](TESTING.md#annotation-readability-check) and [paste](TESTING.md#screenshot-sharing) checks. No automatic publishing, telemetry, account requirement or permission expansion is assumed.
+1. Propose three fresh vote options for the project page — **Resume an unfinished screenshot**, **Mark up a client image**, **Find a bug in a long video**. Preserve historical counts separately. No changes to the public poll have been made.
+2. Run a small pilot with five reporters, including two working across clients, and two recipients. Use synthetic data. Alternate the order of v0.30.0 and each prototype. Measure lost work, duplicates, time to locate the defect, requests for clarification and incorrect recipients. Ask which task they actually performed in the last month.
+3. Prioritize a feature when at least three reporters encounter the problem and four can complete the task unaided. Require zero unintended disclosures and no increase in median completion time. For project fields require fewer follow-up questions. Use these thresholds only for this pilot.
+4. Before shipping, run the [release suite](TESTING.md#automated), update both guides and privacy disclosures, and verify each ZIP. Complete the outstanding physical microphone, headphone, real ticket paste and readability checks. Keep credentials, cloud uploads, continuous replay and extra permissions out of the proposed scope.

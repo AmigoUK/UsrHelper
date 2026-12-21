@@ -1,3 +1,4 @@
+import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
 import { reviewed, type Exclusions } from '@/lib/reportContext';
 import { Attachments } from '@/components/Attachments';
@@ -127,6 +128,11 @@ export function EditorApp() {
   // reach commitText(); `textInput` state clears too late to stop the second
   // one. This ref is cleared synchronously and is the single commit gate.
   const textAnchor = useRef<(Point & { mode: 'text' | 'note'; editId?: string }) | null>(null);
+  const revision = () => JSON.stringify([description, baseIndex.current, annotations.current,
+    omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter]);
+  const guard = useReportGuard((baseline) => !!record && (!!cropRect || !!textAnchor.current ||
+    revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [],
+      false, false, false, false, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -693,6 +699,7 @@ export function EditorApp() {
       const tab = await chrome.tabs.getCurrent();
       if (tab?.id === undefined) throw new Error('Editor tab unavailable');
       await releaseCapture(record.id, tab.id);
+      guard.saved.current = revision();
       await chrome.tabs.remove(tab.id);
     } catch (error) {
       console.error(error);
@@ -736,6 +743,7 @@ export function EditorApp() {
         pageUrl: meta.pageUrl,
         pageTitle: meta.pageTitle,
       });
+      guard.saved.current = revision();
       await releaseCapture(record.id, (await chrome.tabs.getCurrent())?.id);
       const reported = { ...meta, files: files.map((f) => f.path) };
       if (handoff === 'email') {

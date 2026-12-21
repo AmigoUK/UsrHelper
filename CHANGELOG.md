@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.30.1] — 2026-12-21
+
+### Fixed
+- **Warn before losing report edits.** Chrome asks before closing or reloading a changed report. Stay to finish editing. Reverting changes or saving the report clears the warning. This cannot recover a browser crash.
+
 ## [0.30.0] — 2026-12-21
 
 ### Added
@@ -357,7 +362,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.1...HEAD
+[0.30.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.27.0...v0.28.0

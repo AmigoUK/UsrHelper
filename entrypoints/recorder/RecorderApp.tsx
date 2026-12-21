@@ -1,3 +1,4 @@
+import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
 import { reviewed, type Exclusions } from '@/lib/reportContext';
 import { Attachments } from '@/components/Attachments';
@@ -612,12 +613,16 @@ export function RecorderApp() {
   }
 
   const [preview, setPreview] = useState<ReportMetadata>();
+  const revision = () => JSON.stringify([description, !!omit.reporter]);
+  const guard = useReportGuard((baseline) => !!profile &&
+    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false])));
   const metadata = preview && { ...preview, description };
 
   async function saveReport(handoff: 'none' | 'email' | 'clipboard') {
     if (!profile || phaseRef.current !== 'done' || !savedFiles.length) return;
     setCopied(false);
     setCopyFallback(null);
+    const savedRevision = revision();
     const filePaths = savedFiles.map((f) => f.path);
     const meta = reviewed(metadata ?? await buildMetadata(filePaths), omit);
     try {
@@ -636,6 +641,7 @@ export function RecorderApp() {
         pageUrl: '',
         pageTitle: '',
       });
+      guard.saved.current = savedRevision;
       await forgetRecording(recoveryId.current).catch(console.warn);
       const reported = { ...meta, files: allFiles.map((f) => f.path) };
       if (handoff === 'email') {
