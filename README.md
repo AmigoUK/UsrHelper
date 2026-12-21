@@ -23,7 +23,9 @@ One click, nothing to configure, no account to create. It works offline; if you 
 - **Three capture modes:** visible area, full page (auto-scroll & stitch), selected region.
 - **Annotation editor:** freehand marker, rectangle/ellipse, arrow, text, numbered step markers (1-2-3…), crop, full undo/redo. Set text size and step diameter independently, choose a local font and contrast outline, and distinguish shapes and arrows with solid, dashed or dotted lines.
 - **Yellow sticky notes** for a reviewer's comment: numbered on the image, sized to stay readable on anything from a small region crop to a retina capture, and repeated as text in the companion `.json` so the developer can quote them.
-- **Anonymization brush:** paint a pixel mosaic over sensitive data — irreversibly baked into the exported image.
+- **Redact** covers sensitive pixels with a solid black rectangle. The mosaic brush can leave recognizable details.
+- **Preview export** shows the final PNG and companion JSON together. Optionally omit queries and fragments from page and error source URLs. Check text fields separately.
+- **Copy image** puts the saved PNG on your clipboard. Use **Save + Copy** for the Markdown report.
 - **Click path:** the last clicks on the page can be stamped onto the screenshot as numbered markers.
 - Timestamp in the file name, stamped in the image corner, and stored in a companion `.json`.
 

@@ -12,7 +12,7 @@ interface Props {
 /** A project shows all defaults. The editor shows only controls used by the active tool. */
 export function AnnotationControls({ tool, value, onChange }: Props) {
   const { t } = useT();
-  if (tool === 'select' || tool === 'crop' || tool === 'note') return null;
+  if (tool === 'redact' || tool === 'select' || tool === 'crop' || tool === 'note') return null;
   const lines = !tool || tool === 'rect' || tool === 'ellipse' || tool === 'arrow';
   const labels = !tool || tool === 'text' || tool === 'step';
   const change = (patch: Partial<AnnotationStyle>) => onChange({ ...value, ...patch });

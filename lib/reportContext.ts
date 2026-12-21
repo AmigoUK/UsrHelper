@@ -19,3 +19,8 @@ export function filterReportContext(
     consoleErrors: settings?.captureConsoleErrors ? [...record.consoleErrors] : [],
   };
 }
+
+/** Keep the address exactly as captured up to the first query or fragment delimiter. */
+export function omitUrlDetails(url: string): string {
+  return url.split(/[?#]/, 1)[0];
+}

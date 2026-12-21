@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.15.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.16.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -90,7 +90,8 @@ Tools (right-hand panel):
 | **Text** | Click on the image, type, confirm with `Enter` (`Esc` cancels). |
 | **Sticky note** | A yellow note for a comment of a sentence or two. `Enter` breaks the line, `Ctrl+Enter` adds the note (`Esc` cancels). Notes are numbered on the image, and their number and text also go into the `.json` and the email, so the developer can quote them instead of retyping from the screenshot. |
 | **Step marker** | Each click drops a numbered circle (1, 2, 3…) — perfect for step-by-step instructions. |
-| **Anonymize (mosaic)** | Paint over sensitive data (names, amounts, tokens) — the area is **irreversibly** turned into a pixel mosaic in the saved file. |
+| **Redact** | Drag a black rectangle over sensitive pixels. Leave a small margin. The rectangle covers all layers in the PNG and its history thumbnail. |
+| **Anonymize (mosaic)** | Pixelate a region for visual emphasis. Some details may still be recognizable. |
 | **Crop** | Drag a rectangle and click "Apply crop". |
 
 Choose **Text** or **Step marker** to set the text size or circle diameter in image pixels. Both tools share a local font and an optional contrast outline. Rectangles, ellipses and arrows offer solid, dashed and dotted lines. Changes apply to the next annotation on this screenshot.
@@ -99,11 +100,17 @@ To reuse a style, open the project tab in Settings, enable **Use custom annotati
 
 Use **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) to restore previous annotations. **Add click path** stamps orange numbered markers at your clicks before capture.
 
-Describe the issue in the **Description** field, then:
+Use **Preview export** to inspect the PNG and JSON. Click the image to see it at full size. Choose **Back to editing** to make changes. A black rectangle covers only the image. A covered sticky note still appears in the report. Review the title, notes, description and errors.
+
+To leave out the parts starting with `?` and `#`, tick **Remove queries and fragments from page and error URLs** before previewing. This applies to the current screenshot report, Markdown, email and history. Text fields and the visible page remain unchanged.
+
+![Preview of the screenshot and report](images/export-preview.png)
+
+Choose a save action in the preview or directly in the editor.
 
 - **💾 Save** — a PNG plus a `.json` metadata file land in `Downloads/<subfolder>/` with a timestamp in the name (e.g. `UsrHelper_2026-07-17_14-32-05.png`);
 - **✉ Save + Email** — additionally opens a new message in your mail client with recipients, subject, and description pre-filled. **You attach the file manually** — the extension shows the exact path of the saved file.
-- **📋 Save + Copy** — additionally copies the whole report to the clipboard as **Markdown**: a heading, a table with the page address, the exact time, your machine and browser, then the sticky notes, the recent console errors and the names of the saved files. Paste it straight into a Jira ticket, a GitHub or GitLab issue, or a Teams message instead of retyping it. **The image itself is not copied** — the text names the file so you can attach or drag it in.
+- **📋 Save + Copy** copies the report as Markdown. Paste the text first. Then click **Copy image** in the save confirmation to copy the saved PNG. If Chrome refuses, attach the downloaded PNG manually. After editing, save again to copy the new image.
 
 ![Save confirmation with the attach reminder](images/editor-saved.png)
 
@@ -183,7 +190,7 @@ The timestamp lives in three places: the file name, visibly on the image/recordi
 
 **Nothing was copied.** Chrome refuses a clipboard write when the tab lost focus. The extension then shows the report in a text box with everything selected — press `Ctrl+C` (`Cmd+C`) to copy it by hand. Your files are already saved either way.
 
-**Can I rely on the mosaic to hide secrets?** Pixelation can leave recognizable clues. Crop sensitive information out before sharing. Check the image and report details separately.
+**Can I rely on the mosaic to hide secrets?** Pixelation can leave recognizable clues. Use Redact or crop sensitive information out before sharing. Check the image and report details separately.
 
 ---
 

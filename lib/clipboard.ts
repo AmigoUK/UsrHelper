@@ -16,3 +16,14 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Called directly from the user's click with the completed screenshot export. */
+export async function copyPng(png: Blob): Promise<boolean> {
+  if (png.type !== 'image/png') return false;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    return true;
+  } catch {
+    return false;
+  }
+}

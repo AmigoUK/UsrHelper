@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.15.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.16.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -167,8 +167,12 @@
 <td>Each click drops a numbered circle (1, 2, 3…) — perfect for step-by-step instructions.</td>
 </tr>
 <tr>
+<td><strong>Redact</strong></td>
+<td>Drag a black rectangle over sensitive pixels. Leave a small margin. The rectangle covers all layers in the PNG and its history thumbnail.</td>
+</tr>
+<tr>
 <td><strong>Anonymize (mosaic)</strong></td>
-<td>Paint over sensitive data (names, amounts, tokens) — the area is <strong>irreversibly</strong> turned into a pixel mosaic in the saved file.</td>
+<td>Pixelate a region for visual emphasis. Some details may still be recognizable.</td>
 </tr>
 <tr>
 <td><strong>Crop</strong></td>
@@ -178,11 +182,14 @@
 <p>Choose <strong>Text</strong> or <strong>Step marker</strong> to set the text size or circle diameter in image pixels. Both tools share a local font and an optional contrast outline. Rectangles, ellipses and arrows offer solid, dashed and dotted lines. Changes apply to the next annotation on this screenshot.</p>
 <p>To reuse a style, open the project tab in Settings, enable <strong>Use custom annotation defaults for this project</strong> and click <strong>Save settings</strong> after choosing the defaults. Profile exports include these choices.</p>
 <p>Use <strong>Undo / Redo</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) to restore previous annotations. <strong>Add click path</strong> stamps orange numbered markers at your clicks before capture.</p>
-<p>Describe the issue in the <strong>Description</strong> field, then:</p>
+<p>Use <strong>Preview export</strong> to inspect the PNG and JSON. Click the image to see it at full size. Choose <strong>Back to editing</strong> to make changes. A black rectangle covers only the image. A covered sticky note still appears in the report. Review the title, notes, description and errors.</p>
+<p>To leave out the parts starting with <code>?</code> and <code>#</code>, tick <strong>Remove queries and fragments from page and error URLs</strong> before previewing. This applies to the current screenshot report, Markdown, email and history. Text fields and the visible page remain unchanged.</p>
+<p><img src="manual/images/export-preview.png" alt="Preview of the screenshot and report"></p>
+<p>Choose a save action in the preview or directly in the editor.</p>
 <ul>
 <li><strong>💾 Save</strong> — a PNG plus a <code>.json</code> metadata file land in <code>Downloads/&lt;subfolder&gt;/</code> with a timestamp in the name (e.g. <code>UsrHelper_2026-07-17_14-32-05.png</code>);</li>
 <li><strong>✉ Save + Email</strong> — additionally opens a new message in your mail client with recipients, subject, and description pre-filled. <strong>You attach the file manually</strong> — the extension shows the exact path of the saved file.</li>
-<li><strong>📋 Save + Copy</strong> — additionally copies the whole report to the clipboard as <strong>Markdown</strong>: a heading, a table with the page address, the exact time, your machine and browser, then the sticky notes, the recent console errors and the names of the saved files. Paste it straight into a Jira ticket, a GitHub or GitLab issue, or a Teams message instead of retyping it. <strong>The image itself is not copied</strong> — the text names the file so you can attach or drag it in.</li>
+<li><strong>📋 Save + Copy</strong> copies the report as Markdown. Paste the text first. Then click <strong>Copy image</strong> in the save confirmation to copy the saved PNG. If Chrome refuses, attach the downloaded PNG manually. After editing, save again to copy the new image.</li>
 </ul>
 <p><img src="manual/images/editor-saved.png" alt="Save confirmation with the attach reminder"></p>
 <h2 id="5-recording-screencasts">5. Recording screencasts</h2>
@@ -246,13 +253,13 @@
 <p><strong>I pasted the copied report and the screenshot is missing.</strong> Only the text is copied. The Markdown names the saved file — attach or drag it into the ticket, and the tracker will upload it.</p>
 <p><strong>The pasted report shows raw <code>|</code> characters instead of a table.</strong> The target does not render Markdown (some chat boxes and plain-text fields do not). The report is still complete and readable; a Jira, GitHub or GitLab description field renders it properly.</p>
 <p><strong>Nothing was copied.</strong> Chrome refuses a clipboard write when the tab lost focus. The extension then shows the report in a text box with everything selected — press <code>Ctrl+C</code> (<code>Cmd+C</code>) to copy it by hand. Your files are already saved either way.</p>
-<p><strong>Can I rely on the mosaic to hide secrets?</strong> Pixelation can leave recognizable clues. Crop sensitive information out before sharing. Check the image and report details separately.</p>
+<p><strong>Can I rely on the mosaic to hide secrets?</strong> Pixelation can leave recognizable clues. Use Redact or crop sensitive information out before sharing. Check the image and report details separately.</p>
 <hr>
 <p><em>UsrHelper · <a href="https://github.com/AmigoUK/UsrHelper">github.com/AmigoUK/UsrHelper</a> · Project &amp; Development: Tomasz &#39;Amigo&#39; Lewandowski · <a href="mailto:dev@attv.uk">dev@attv.uk</a> · <a href="https://www.attv.uk">www.attv.uk</a></em></p>
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.15.0 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.16.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -368,8 +375,12 @@
 <td>Każde kliknięcie stawia kółko z kolejnym numerem (1, 2, 3…) — idealne do instrukcji „krok po kroku&quot;.</td>
 </tr>
 <tr>
+<td><strong>Zasłoń</strong></td>
+<td>Przeciągnij czarny prostokąt po poufnych danych. Zostaw mały margines. Prostokąt zasłania wszystkie warstwy obrazu w PNG i miniaturze historii.</td>
+</tr>
+<tr>
 <td><strong>Anonimizuj (mozaika)</strong></td>
-<td>Zamaluj dane wrażliwe (nazwiska, kwoty, tokeny) — obszar zostaje <strong>nieodwracalnie</strong> zamieniony w mozaikę pikselową w zapisanym pliku.</td>
+<td>Zamień fragment na mozaikę. Niektóre szczegóły mogą pozostać rozpoznawalne.</td>
 </tr>
 <tr>
 <td><strong>Kadruj</strong></td>
@@ -379,11 +390,14 @@
 <p>Wybierz <strong>Tekst</strong> lub <strong>Znacznik kroku</strong>, aby ustawić rozmiar tekstu lub średnicę kółka w pikselach obrazu. Oba narzędzia korzystają ze wspólnego kroju pisma i opcjonalnego kontrastowego obrysu. Dla prostokąta, elipsy i strzałki możesz wybrać linię ciągłą, kreskowaną lub kropkowaną. Zmiany dotyczą kolejnych adnotacji na bieżącym zrzucie.</p>
 <p>Aby używać tego samego stylu na kolejnych zrzutach, w ustawieniach otwórz zakładkę projektu i zaznacz <strong>Ustaw własny styl adnotacji dla tego projektu</strong>. Wybierz domyślny wygląd i kliknij <strong>Zapisz ustawienia</strong>. Eksport profilu zawiera te ustawienia.</p>
 <p>Przyciski <strong>Cofnij / Ponów</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) przywracają wcześniejsze adnotacje. <strong>Nanieś ścieżkę kliknięć</strong> dodaje pomarańczowe znaczniki w miejscach kliknięć sprzed zrzutu.</p>
-<p>W polu <strong>Opis</strong> opisz problem lub instrukcję, następnie:</p>
+<p>Otwórz <strong>Podgląd eksportu</strong>, aby sprawdzić PNG i JSON. Kliknij obraz, aby obejrzeć go w pełnym rozmiarze. Wybierz <strong>Wróć do edycji</strong>, aby nanieść poprawki. Czarny prostokąt zasłania tylko obraz. Treść zasłoniętej karteczki pozostaje w raporcie. Sprawdź tytuł, notatki, opis i błędy.</p>
+<p>Aby pominąć części adresu od <code>?</code> i <code>#</code>, zaznacz <strong>Usuń parametry i fragmenty z adresów strony i źródeł błędów</strong> przed otwarciem podglądu. Wybór dotyczy bieżącego raportu, Markdown, wiadomości e-mail i historii. Pola tekstowe i widok strony pozostają bez zmian.</p>
+<p><img src="manual/images/export-preview.png" alt="Podgląd obrazu i raportu"></p>
+<p>Wybierz sposób zapisu w podglądzie lub bezpośrednio w edytorze.</p>
 <ul>
 <li><strong>💾 Zapisz</strong> — plik PNG + plik <code>.json</code> z metadanymi lądują w <code>Pobrane/&lt;podfolder&gt;/</code> z timestampem w nazwie (np. <code>UsrHelper_2026-07-17_14-32-05.png</code>);</li>
 <li><strong>✉ Zapisz + Email</strong> — dodatkowo otwiera się nowa wiadomość w Twoim programie pocztowym z adresatami, tematem i opisem. <strong>Załącznik musisz dodać ręcznie</strong> — wtyczka pokazuje dokładną ścieżkę zapisanego pliku.</li>
-<li><strong>📋 Zapisz + Kopiuj</strong> — dodatkowo kopiuje całe zgłoszenie do schowka w formacie <strong>Markdown</strong>: nagłówek, tabela z adresem strony, dokładnym czasem, Twoją maszyną i przeglądarką, a dalej żółte karteczki, ostatnie błędy konsoli i nazwy zapisanych plików. Wklej to wprost do zgłoszenia w Jirze, do issue na GitHubie lub GitLabie albo do wiadomości w Teams, zamiast przepisywać ręcznie. <strong>Sam obraz nie trafia do schowka</strong> — w tekście jest nazwa pliku, który dołączasz lub przeciągasz.</li>
+<li><strong>📋 Zapisz + Kopiuj</strong> kopiuje raport w formacie Markdown. Najpierw wklej tekst. Następnie w potwierdzeniu zapisu kliknij <strong>Kopiuj obraz</strong>, aby skopiować zapisany PNG. Jeśli Chrome odmówi, załącz pobrany PNG ręcznie. Po zmianach zapisz ponownie, aby skopiować nowy obraz.</li>
 </ul>
 <p><img src="manual/images/editor-saved.png" alt="Potwierdzenie zapisu z podpowiedzią o załączniku"></p>
 <h2 id="5-nagrywanie-screencastów">5. Nagrywanie screencastów</h2>
@@ -447,7 +461,7 @@
 <p><strong>Wkleiłem skopiowane zgłoszenie i nie ma zrzutu.</strong> Do schowka trafia sam tekst. Markdown podaje nazwę zapisanego pliku — dołącz go albo przeciągnij do zgłoszenia, a system sam go wgra.</p>
 <p><strong>Po wklejeniu widzę surowe znaki <code>|</code> zamiast tabeli.</strong> Miejsce, w które wklejasz, nie renderuje Markdownu (część okien czatu i pól tekstowych tego nie robi). Zgłoszenie jest kompletne i czytelne; pole opisu w Jirze, na GitHubie i GitLabie wyświetli je poprawnie.</p>
 <p><strong>Nic się nie skopiowało.</strong> Chrome odmawia zapisu do schowka, gdy karta straci fokus. Wtyczka pokazuje wtedy zgłoszenie w polu tekstowym z zaznaczoną treścią — naciśnij <code>Ctrl+C</code> (<code>Cmd+C</code>) i skopiuj ręcznie. Pliki i tak są już zapisane.</p>
-<p><strong>Czy mozaika wystarczy do ukrycia poufnych danych?</strong> Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.</p>
+<p><strong>Czy mozaika wystarczy do ukrycia poufnych danych?</strong> Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem użyj narzędzia Zasłoń lub wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.</p>
 <hr>
 <p><em>UsrHelper · <a href="https://github.com/AmigoUK/UsrHelper">github.com/AmigoUK/UsrHelper</a> · Project &amp; Development: Tomasz &#39;Amigo&#39; Lewandowski · <a href="mailto:dev@attv.uk">dev@attv.uk</a> · <a href="https://www.attv.uk">www.attv.uk</a></em></p>
 </article>

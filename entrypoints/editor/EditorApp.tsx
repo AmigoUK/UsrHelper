@@ -3,25 +3,25 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preac
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
 import { collectNotes, layoutNote, NOTE_PAPER, noteFontSize } from '@/lib/annotations/note';
-import { buildMosaic, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
+import { drawRedactions, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
 import { deleteCapture, getCapture } from '@/lib/captureStore';
-import { buildBaseName, companionFilename, screenshotFilename } from '@/lib/filenames';
+import { buildBaseName, buildDownloadPath, companionFilename, screenshotFilename } from '@/lib/filenames';
 import { AppVersion } from '@/components/AppVersion';
 import { FeedbackFooter } from '@/components/FeedbackFooter';
 import { useT } from '@/lib/i18n';
 import { buildMailtoUrl, buildReportBody } from '@/lib/mailto';
 import { buildMarkdownReport } from '@/lib/markdownReport';
-import { copyText } from '@/lib/clipboard';
+import { copyPng, copyText } from '@/lib/clipboard';
 import { collectEnvironment, extensionVersion } from '@/lib/metadata';
-import { filterReportContext } from '@/lib/reportContext';
+import { filterReportContext, omitUrlDetails } from '@/lib/reportContext';
 import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
-const TOOLS: Tool[] = ['select', 'pen', 'rect', 'ellipse', 'arrow', 'text', 'note', 'step', 'pixelate', 'crop'];
+const TOOLS: Tool[] = ['select', 'pen', 'rect', 'ellipse', 'arrow', 'text', 'note', 'step', 'redact', 'pixelate', 'crop'];
 
 /** Classic mouse-pointer arrow — clearer than an abstract glyph for "Select". */
 const CursorIcon = () => (
@@ -45,9 +45,17 @@ const TOOL_ICONS: Record<Tool, string> = {
   text: 'T',
   note: '🗒',
   step: '➊',
+  redact: '⬛',
   pixelate: '▩',
   crop: '⧉',
 };
+
+interface ScreenshotExport {
+  base: string;
+  blob: Blob;
+  thumbnail: string;
+  meta: ReportMetadata;
+}
 
 interface HistorySnapshot {
   annotations: Annotation[];
@@ -65,7 +73,13 @@ export function EditorApp() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
   const [savedFiles, setSavedFiles] = useState<SavedFile[] | null>(null);
+  const [omitDetails, setOmitDetails] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<ScreenshotExport | null>(null);
+  const [savedPng, setSavedPng] = useState<Blob | null>(null);
+  const [imageStatus, setImageStatus] = useState('');
   const [saveError, setSaveError] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
   /** Set only when the clipboard refused the write — holds the text to copy by hand. */
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
@@ -83,7 +97,6 @@ export function EditorApp() {
   // Mutable editor state kept in refs (canvas drawing happens outside React).
   const bases = useRef<HTMLCanvasElement[]>([]);
   const baseIndex = useRef(0);
-  const mosaics = useRef<(HTMLCanvasElement | null)[]>([]);
   const annotations = useRef<Annotation[]>([]);
   const undoStack = useRef<HistorySnapshot[]>([]);
   const redoStack = useRef<HistorySnapshot[]>([]);
@@ -103,7 +116,6 @@ export function EditorApp() {
       const rec = await getCapture(id);
       if (!rec) return;
       const s = await loadSettings();
-      setRecord({ ...rec, ...filterReportContext(s, rec) });
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
       setProfile(p);
@@ -115,8 +127,9 @@ export function EditorApp() {
       base.width = bitmap.width;
       base.height = bitmap.height;
       base.getContext('2d')!.drawImage(bitmap, 0, 0);
+      bitmap.close();
       bases.current = [base];
-      mosaics.current = [null];
+      setRecord({ ...rec, ...filterReportContext(s, rec) });
       redraw();
     })();
   }, []);
@@ -138,12 +151,6 @@ export function EditorApp() {
 
   const currentBase = () => bases.current[baseIndex.current];
 
-  const currentMosaic = () => {
-    const idx = baseIndex.current;
-    if (!mosaics.current[idx]) mosaics.current[idx] = buildMosaic(currentBase());
-    return mosaics.current[idx]!;
-  };
-
   // Repaint overlays after Preact commits the new selection or crop coordinates.
   useLayoutEffect(() => redraw(), [cropRect, selectedId]);
 
@@ -157,8 +164,7 @@ export function EditorApp() {
     }
     const ctx = canvas.getContext('2d')!;
     const list = extra ? [...annotations.current, extra] : annotations.current;
-    const needsMosaic = list.some((a) => a.kind === 'pixelate');
-    renderScene(ctx, base, list, needsMosaic ? currentMosaic() : undefined);
+    renderScene(ctx, base, list);
     if (cropRect) {
       ctx.save();
       ctx.strokeStyle = '#2563eb';
@@ -186,7 +192,16 @@ export function EditorApp() {
     }
   }
 
+  function invalidateExport() {
+    setSavedPng(null);
+    setSavedFiles(null);
+    setImageStatus('');
+    setCopyFallback(null);
+    setCopied(false);
+  }
+
   function snapshot() {
+    invalidateExport();
     undoStack.current.push({
       annotations: structuredClone(annotations.current),
       baseIndex: baseIndex.current,
@@ -198,6 +213,7 @@ export function EditorApp() {
   function undo() {
     const prev = undoStack.current.pop();
     if (!prev) return;
+    invalidateExport();
     redoStack.current.push({ annotations: structuredClone(annotations.current), baseIndex: baseIndex.current });
     annotations.current = prev.annotations;
     baseIndex.current = prev.baseIndex;
@@ -210,6 +226,7 @@ export function EditorApp() {
   function redo() {
     const next = redoStack.current.pop();
     if (!next) return;
+    invalidateExport();
     undoStack.current.push({ annotations: structuredClone(annotations.current), baseIndex: baseIndex.current });
     annotations.current = next.annotations;
     baseIndex.current = next.baseIndex;
@@ -220,6 +237,7 @@ export function EditorApp() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (busy || preview) return;
       if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -236,7 +254,7 @@ export function EditorApp() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
+  }, [selectedId, busy, preview]);
 
   function canvasPoint(e: MouseEvent): Point {
     const canvas = canvasRef.current!;
@@ -301,7 +319,9 @@ export function EditorApp() {
     }
     const id = newId();
     const s = tool === 'pixelate' ? scaledSize() * 6 : scaledSize();
-    if (tool === 'pen' || tool === 'pixelate') {
+    if (tool === 'redact') {
+      drawing.current = { id, kind: tool, ...p, w: 0, h: 0 };
+    } else if (tool === 'pen' || tool === 'pixelate') {
       drawing.current = { id, kind: tool, points: [p], color, size: s };
     } else if (tool === 'rect' || tool === 'ellipse') {
       drawing.current = { id, kind: tool, line: style.line, x: p.x, y: p.y, w: 0, h: 0, color, size: s };
@@ -337,7 +357,7 @@ export function EditorApp() {
     if (!d) return;
     if (d.kind === 'pen' || d.kind === 'pixelate') {
       d.points.push(p);
-    } else if (d.kind === 'rect' || d.kind === 'ellipse') {
+    } else if (d.kind === 'redact' || d.kind === 'rect' || d.kind === 'ellipse') {
       d.x = Math.min(dragStart.current.x, p.x);
       d.y = Math.min(dragStart.current.y, p.y);
       d.w = Math.abs(p.x - dragStart.current.x);
@@ -354,6 +374,7 @@ export function EditorApp() {
     const d = drawing.current;
     if (d) {
       drawing.current = null;
+      if (d.kind === 'redact' && (!d.w || !d.h)) return;
       snapshot();
       annotations.current.push(d);
       redraw();
@@ -412,7 +433,6 @@ export function EditorApp() {
       .getContext('2d')!
       .drawImage(base, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, cropRect.w, cropRect.h);
     bases.current.push(next);
-    mosaics.current.push(null);
     baseIndex.current = bases.current.length - 1;
     for (const a of annotations.current) moveAnnotation(a, -cropRect.x, -cropRect.y);
     setCropRect(null);
@@ -457,17 +477,17 @@ export function EditorApp() {
     out.width = base.width;
     out.height = base.height;
     const ctx = out.getContext('2d')!;
-    const needsMosaic = annotations.current.some((a) => a.kind === 'pixelate');
-    renderScene(ctx, base, annotations.current, needsMosaic ? currentMosaic() : undefined);
+    renderScene(ctx, base, annotations.current);
     if (settings?.stampTimestampOnScreenshots && record) {
       stampTimestamp(ctx, out.width, out.height, new Date(record.capturedAt).toLocaleString());
+      drawRedactions(ctx, annotations.current);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'),
     );
     const thumb = document.createElement('canvas');
     thumb.width = 96;
-    thumb.height = Math.round((96 / out.width) * out.height);
+    thumb.height = Math.max(1, Math.round((96 / out.width) * out.height));
     thumb.getContext('2d')!.drawImage(out, 0, 0, thumb.width, thumb.height);
     return { blob, thumbnail: thumb.toDataURL('image/jpeg', 0.7) };
   }
@@ -480,10 +500,11 @@ export function EditorApp() {
       reporter: reporterFor(settings?.reporter, profile!),
       description,
       capturedAt: record!.capturedAt,
-      pageUrl: record!.pageUrl,
+      pageUrl: omitDetails ? omitUrlDetails(record!.pageUrl) : record!.pageUrl,
       pageTitle: record!.pageTitle,
       environment: await collectEnvironment(),
-      consoleErrors: context.consoleErrors,
+      consoleErrors: context.consoleErrors.map(error => omitDetails && error.source
+        ? { ...error, source: omitUrlDetails(error.source) } : error),
       clickPath: context.clickPath,
       notes: collectNotes(annotations.current),
       files,
@@ -491,23 +512,34 @@ export function EditorApp() {
     };
   }
 
-  async function save(handoff: 'none' | 'email' | 'clipboard') {
-    if (!record || !profile) return;
+  async function prepareExport(): Promise<ScreenshotExport> {
+    const base = buildBaseName(new Date());
+    const path = buildDownloadPath(profile!.subfolder, screenshotFilename(base));
+    const [image, meta] = await Promise.all([exportImage(), buildMetadata([path])]);
+    return { base, ...image, meta };
+  }
+
+  async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview') {
+    if (!record || !profile || busy) return;
+    setBusy(true);
     setSaveError(false);
+    setPreviewError(false);
     setCopied(false);
     setCopyFallback(null);
     try {
-      const { blob, thumbnail } = await exportImage();
-      const base = buildBaseName(new Date());
+      const prepared = preview ?? await prepareExport();
+      if (handoff === 'preview') {
+        setPreview(prepared);
+        return;
+      }
+      setPreview(null);
+      const { blob, thumbnail, base, meta } = prepared;
       const image = await saveBlob(blob, profile.subfolder, screenshotFilename(base));
-      const meta = await buildMetadata([image.path]);
-      const json = await saveJson(
-        { ...meta, files: [image.path] },
-        profile.subfolder,
-        companionFilename(base),
-      );
+      const json = await saveJson(meta, profile.subfolder, companionFilename(base));
       const files = [image, json];
       setSavedFiles(files);
+      setSavedPng(blob);
+      setImageStatus('');
       await addHistoryEntry({
         recipientFingerprint: await recipientFingerprint(profile),
         profileId: profile.id,
@@ -518,7 +550,7 @@ export function EditorApp() {
         downloadIds: files.map((f) => f.downloadId),
         thumbnailDataUrl: thumbnail,
         description,
-        pageUrl: record.pageUrl,
+        pageUrl: meta.pageUrl,
         pageTitle: record.pageTitle,
       });
       await deleteCapture(record.id);
@@ -541,14 +573,25 @@ export function EditorApp() {
       }
     } catch (err) {
       console.error(err);
-      setSaveError(true);
+      if (handoff === 'preview') setPreviewError(true);
+      else setSaveError(true);
+    } finally {
+      setBusy(false);
     }
   }
 
-  const sidebarDisabled = !record || !profile;
+  const sidebarDisabled = !record || !profile || busy || !!cropRect || !!textInput;
+  const actions = (
+    <div class="row">
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>💾 {t('editor.save')}</button>
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('email')}>✉ {t('editor.saveEmail')}</button>
+      <button class="primary" disabled={sidebarDisabled} onClick={() => save('clipboard')}>📋 {t('editor.saveCopy')}</button>
+    </div>
+  );
 
   return (
-    <div class="editor-layout">
+    <div class="editor-layout" inert={busy}>
+      {preview && <ExportPreview data={preview} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
       <div class="editor-canvas-area" style="position: relative;">
         <canvas
           ref={canvasRef}
@@ -640,6 +683,7 @@ export function EditorApp() {
           </div>
         )}
 
+        {tool === 'redact' && <div class="hint">{t('editor.redactHint')}</div>}
         <AnnotationControls tool={tool} value={style} onChange={setStyle} />
 
         {record && record.clickPath.length > 0 && (
@@ -652,25 +696,26 @@ export function EditorApp() {
             style="flex: 1; min-height: 120px; resize: vertical;"
             value={description}
             placeholder={t('editor.description.placeholder')}
-            onInput={(e) => setDescription(e.currentTarget.value)}
+            onInput={(e) => { invalidateExport(); setDescription(e.currentTarget.value); }}
           />
         </div>
 
-        <div class="row">
-          <button class="primary" disabled={sidebarDisabled} onClick={() => save('none')}>
-            💾 {t('editor.save')}
-          </button>
-          <button class="primary" disabled={sidebarDisabled} onClick={() => save('email')}>
-            ✉ {t('editor.saveEmail')}
-          </button>
-          <button class="primary" disabled={sidebarDisabled} onClick={() => save('clipboard')}>
-            📋 {t('editor.saveCopy')}
-          </button>
-        </div>
+        <label>
+          <input type="checkbox" checked={omitDetails}
+            onChange={e => { invalidateExport(); setOmitDetails(e.currentTarget.checked); }} />
+          {t('editor.omitUrl')}
+        </label>
+        <button disabled={sidebarDisabled} onClick={() => save('preview')}>{t('editor.preview')}</button>
+        {previewError && <div role="alert">{t('editor.previewError')}</div>}
+        {!preview && actions}
 
         {savedFiles && (
           <div class="card" style="border-color: var(--ok);">
             <div>{t('editor.saved', { path: savedFiles[0].path })}</div>
+            {savedPng && <button onClick={async () => {
+              setImageStatus(await copyPng(savedPng) ? 'editor.imageCopied' : 'editor.imageRefused');
+            }}>{t('editor.copyImage')}</button>}
+            {imageStatus && <div role="status">{t(imageStatus)}</div>}
             <div class="hint">{t('editor.attachHint', { path: savedFiles[0].path })}</div>
           </div>
         )}
@@ -694,7 +739,7 @@ export function EditorApp() {
         {saveError && (
           <div class="card" style="border-color: var(--danger);">
             <div>{t('editor.saveError')}</div>
-            <button onClick={() => save('none')}>{t('editor.retry')}</button>
+            <button disabled={sidebarDisabled} onClick={() => save('none')}>{t('editor.retry')}</button>
           </div>
         )}
 
@@ -714,6 +759,7 @@ function annotationBounds(a: Annotation, ctx: CanvasRenderingContext2D): { x: nu
       const y = Math.min(...ys);
       return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
     }
+    case 'redact':
     case 'rect':
     case 'ellipse':
       return { x: a.x, y: a.y, w: a.w, h: a.h };
@@ -752,6 +798,7 @@ function moveAnnotation(a: Annotation, dx: number, dy: number): void {
         p.y += dy;
       }
       break;
+    case 'redact':
     case 'rect':
     case 'ellipse':
       a.x += dx;
@@ -770,4 +817,40 @@ function moveAnnotation(a: Annotation, dx: number, dy: number): void {
       a.y += dy;
       break;
   }
+}
+
+function ExportPreview({ data, onClose, children }: {
+  data: ScreenshotExport;
+  onClose: () => void;
+  children: preact.ComponentChildren;
+}) {
+  const { t } = useT();
+  const [zoom, setZoom] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const image = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const url = URL.createObjectURL(data.blob);
+    image.current!.src = url;
+    dialog.current!.showModal();
+    return () => URL.revokeObjectURL(url);
+  }, [data]);
+  return (
+    <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
+      <h2 id="preview-title">{t('editor.preview')}</h2>
+      <p>{t('editor.previewHint')}</p>
+      <div class="preview-content">
+        <div class="preview-scroll">
+          <button class="preview-zoom" aria-pressed={zoom} title={t('editor.zoom')}
+            aria-label={t('editor.zoom')} onClick={() => setZoom(!zoom)}>
+            <img ref={image} alt={t('editor.previewImage')} />
+          </button>
+        </div>
+        <pre>{JSON.stringify(data.meta, null, 2)}</pre>
+      </div>
+      <div class="row">
+        <button onClick={onClose}>{t('editor.back')}</button>
+        {children}
+      </div>
+    </dialog>
+  );
 }

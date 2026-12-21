@@ -9,6 +9,7 @@ export type Tool =
   | 'text'
   | 'note'
   | 'step'
+  | 'redact'
   | 'pixelate'
   | 'crop';
 
@@ -26,6 +27,13 @@ interface AnnotationBase {
 export interface PenAnnotation extends AnnotationBase {
   kind: 'pen';
   points: Point[];
+}
+
+export interface Redaction extends Point {
+  id: string;
+  kind: 'redact';
+  w: number;
+  h: number;
 }
 
 export interface ShapeAnnotation extends AnnotationBase {
@@ -77,6 +85,7 @@ export interface PixelateAnnotation extends AnnotationBase {
 
 export type Annotation =
   | PenAnnotation
+  | Redaction
   | ShapeAnnotation
   | ArrowAnnotation
   | TextAnnotation

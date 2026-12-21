@@ -198,17 +198,21 @@ await editor.waitForTimeout(200);
 await editor.keyboard.type('Discount is applied twice — reproduced on 3 orders.');
 await editor.keyboard.press('Control+Enter');
 await editor.waitForTimeout(200);
-await tool('Anonymize (mosaic)');
-await drag(at(0.285, 0.377), at(0.35, 0.377));
-await tool('Text');
+await tool('Redact');
+await drag(at(0.252, 0.36), at(0.345, 0.393));
+await editor.getByLabel('Remove queries').check();
 await editor.locator('.editor-sidebar textarea').last().fill('Order #1043 shows a negative total after applying the discount.');
 await editor.waitForTimeout(300);
 await shot(editor, 'editor.png');
 
+await editor.getByRole('button', { name: 'Preview export' }).click();
+await editor.locator('dialog img').evaluate(img => img.decode());
+await shot(editor, 'export-preview.png');
+
 // Save so the popup history has an entry.
 await editor.locator('button:has-text("💾")').click();
 await editor.waitForSelector('text=Saved to Downloads/', { timeout: 15000 }).catch(() => {});
-await editor.waitForTimeout(500);
+await editor.getByRole('button', { name: 'Copy image' }).scrollIntoViewIfNeeded();
 await shot(editor, 'editor-saved.png');
 // Keep the report file this save produced: the store screenshots show it.
 // Playwright stores downloads under random names, so it is found by content.

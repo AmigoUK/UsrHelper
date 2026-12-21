@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.15.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.16.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -90,7 +90,8 @@ Narzędzia (pasek po prawej):
 | **Tekst** | Kliknij na obrazie, wpisz treść, zatwierdź `Enter` (`Esc` anuluje). |
 | **Karteczka** | Żółta notatka na komentarz o długości zdania lub dwóch. `Enter` łamie wiersz, `Ctrl+Enter` dodaje karteczkę (`Esc` anuluje). Karteczki są numerowane na obrazie, a ich numer i treść trafiają też do pliku `.json` i do maila — deweloper może je zacytować, zamiast przepisywać ze zrzutu. |
 | **Znacznik kroku** | Każde kliknięcie stawia kółko z kolejnym numerem (1, 2, 3…) — idealne do instrukcji „krok po kroku". |
-| **Anonimizuj (mozaika)** | Zamaluj dane wrażliwe (nazwiska, kwoty, tokeny) — obszar zostaje **nieodwracalnie** zamieniony w mozaikę pikselową w zapisanym pliku. |
+| **Zasłoń** | Przeciągnij czarny prostokąt po poufnych danych. Zostaw mały margines. Prostokąt zasłania wszystkie warstwy obrazu w PNG i miniaturze historii. |
+| **Anonimizuj (mozaika)** | Zamień fragment na mozaikę. Niektóre szczegóły mogą pozostać rozpoznawalne. |
 | **Kadruj** | Przeciągnij prostokąt i kliknij „Zastosuj kadr". |
 
 Wybierz **Tekst** lub **Znacznik kroku**, aby ustawić rozmiar tekstu lub średnicę kółka w pikselach obrazu. Oba narzędzia korzystają ze wspólnego kroju pisma i opcjonalnego kontrastowego obrysu. Dla prostokąta, elipsy i strzałki możesz wybrać linię ciągłą, kreskowaną lub kropkowaną. Zmiany dotyczą kolejnych adnotacji na bieżącym zrzucie.
@@ -99,11 +100,17 @@ Aby używać tego samego stylu na kolejnych zrzutach, w ustawieniach otwórz zak
 
 Przyciski **Cofnij / Ponów** (`Ctrl+Z` / `Ctrl+Y`) przywracają wcześniejsze adnotacje. **Nanieś ścieżkę kliknięć** dodaje pomarańczowe znaczniki w miejscach kliknięć sprzed zrzutu.
 
-W polu **Opis** opisz problem lub instrukcję, następnie:
+Otwórz **Podgląd eksportu**, aby sprawdzić PNG i JSON. Kliknij obraz, aby obejrzeć go w pełnym rozmiarze. Wybierz **Wróć do edycji**, aby nanieść poprawki. Czarny prostokąt zasłania tylko obraz. Treść zasłoniętej karteczki pozostaje w raporcie. Sprawdź tytuł, notatki, opis i błędy.
+
+Aby pominąć części adresu od `?` i `#`, zaznacz **Usuń parametry i fragmenty z adresów strony i źródeł błędów** przed otwarciem podglądu. Wybór dotyczy bieżącego raportu, Markdown, wiadomości e-mail i historii. Pola tekstowe i widok strony pozostają bez zmian.
+
+![Podgląd obrazu i raportu](images/export-preview.png)
+
+Wybierz sposób zapisu w podglądzie lub bezpośrednio w edytorze.
 
 - **💾 Zapisz** — plik PNG + plik `.json` z metadanymi lądują w `Pobrane/<podfolder>/` z timestampem w nazwie (np. `UsrHelper_2026-07-17_14-32-05.png`);
 - **✉ Zapisz + Email** — dodatkowo otwiera się nowa wiadomość w Twoim programie pocztowym z adresatami, tematem i opisem. **Załącznik musisz dodać ręcznie** — wtyczka pokazuje dokładną ścieżkę zapisanego pliku.
-- **📋 Zapisz + Kopiuj** — dodatkowo kopiuje całe zgłoszenie do schowka w formacie **Markdown**: nagłówek, tabela z adresem strony, dokładnym czasem, Twoją maszyną i przeglądarką, a dalej żółte karteczki, ostatnie błędy konsoli i nazwy zapisanych plików. Wklej to wprost do zgłoszenia w Jirze, do issue na GitHubie lub GitLabie albo do wiadomości w Teams, zamiast przepisywać ręcznie. **Sam obraz nie trafia do schowka** — w tekście jest nazwa pliku, który dołączasz lub przeciągasz.
+- **📋 Zapisz + Kopiuj** kopiuje raport w formacie Markdown. Najpierw wklej tekst. Następnie w potwierdzeniu zapisu kliknij **Kopiuj obraz**, aby skopiować zapisany PNG. Jeśli Chrome odmówi, załącz pobrany PNG ręcznie. Po zmianach zapisz ponownie, aby skopiować nowy obraz.
 
 ![Potwierdzenie zapisu z podpowiedzią o załączniku](images/editor-saved.png)
 
@@ -183,7 +190,7 @@ Timestamp jest w trzech miejscach: w nazwie pliku, widoczny na obrazie/nagraniu 
 
 **Nic się nie skopiowało.** Chrome odmawia zapisu do schowka, gdy karta straci fokus. Wtyczka pokazuje wtedy zgłoszenie w polu tekstowym z zaznaczoną treścią — naciśnij `Ctrl+C` (`Cmd+C`) i skopiuj ręcznie. Pliki i tak są już zapisane.
 
-**Czy mozaika wystarczy do ukrycia poufnych danych?** Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.
+**Czy mozaika wystarczy do ukrycia poufnych danych?** Po rozmyciu część szczegółów może być rozpoznawalna. Przed udostępnieniem użyj narzędzia Zasłoń lub wykadruj poufne informacje poza obraz. Sprawdź osobno zrzut i treść raportu.
 
 ---
 

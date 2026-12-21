@@ -56,7 +56,7 @@ const SLIDES = [
   {
     file: '01-annotate.png',
     title: 'Show exactly what is wrong',
-    sub: 'Arrows, frames, numbered steps and sticky notes — plus a mosaic brush that removes private data from the file for good.',
+    sub: 'Mark the problem with arrows, frames and notes. Cover sensitive pixels with a black rectangle before sharing.',
     body: main('editor.png'),
   },
   {
@@ -74,7 +74,7 @@ const SLIDES = [
   {
     file: '04-report.png',
     title: 'A complete report, saved on your computer',
-    sub: 'Next to the image, a details file answers the usual questions: page, time, browser and system, page errors, your notes. Send it by email or copy it as Markdown.',
+    sub: 'Preview the image and report fields together. Copy the saved PNG or paste the report as Markdown.',
     body: `<div class="pair"><div class="pic"><img src="${img('editor-saved.png')}"></div><pre class="json">${reportExcerpt()}</pre></div>`,
   },
   {

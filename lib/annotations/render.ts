@@ -1,5 +1,5 @@
 import { contrastInk, FONTS } from './style';
-import type { Annotation, PixelateAnnotation, TextAnnotation } from './model';
+import type { Annotation, PixelateAnnotation, Redaction, TextAnnotation } from './model';
 import { layoutNote, NOTE_EDGE, NOTE_INK, NOTE_PAPER, noteFontSize } from './note';
 import { mosaicBlockSize, pixelateBuffer } from './pixelate';
 import { wrapText } from './wrapText';
@@ -9,23 +9,32 @@ export const TEXT_MAX_WIDTH_FRACTION = 0.4;
 
 type Ctx = CanvasRenderingContext2D;
 
+// Each crop has its own immutable base. Invalidate the mosaic when any mask moves.
+const mosaics = new WeakMap<HTMLCanvasElement, { masks: string; canvas: HTMLCanvasElement }>();
+
 /**
  * Draws the base image plus all annotations onto ctx (canvas must already be
- * sized to the image). Pixelate strokes reveal a mosaic copy of the base
- * image, so the exported bitmap contains no recoverable original pixels.
+ * sized to the image). Always cover the final scene with opaque redactions.
  */
 export function renderScene(
   ctx: Ctx,
-  base: CanvasImageSource & { width: number; height: number },
+  base: HTMLCanvasElement,
   annotations: Annotation[],
-  mosaic?: HTMLCanvasElement,
 ): void {
   ctx.clearRect(0, 0, base.width, base.height);
   ctx.drawImage(base, 0, 0);
 
   const pixelates = annotations.filter((a): a is PixelateAnnotation => a.kind === 'pixelate');
-  if (pixelates.length > 0 && mosaic) {
-    drawPixelates(ctx, mosaic, pixelates);
+  if (pixelates.length > 0) {
+    // A mosaic block crossing a mask edge must not average the hidden pixels.
+    const masks = JSON.stringify(annotations.filter(a => a.kind === 'redact'));
+    let mosaic = mosaics.get(base);
+    if (!mosaic || mosaic.masks !== masks) {
+      drawRedactions(ctx, annotations);
+      mosaic = { masks, canvas: buildMosaic(ctx.canvas) };
+      mosaics.set(base, mosaic);
+    }
+    drawPixelates(ctx, mosaic.canvas, pixelates);
   }
   // A note's number is its position among the notes — the report reads the same
   // list, so the image and the JSON cannot disagree about which note is which.
@@ -33,12 +42,26 @@ export function renderScene(
   annotations.filter((a) => a.kind === 'note').forEach((a, i) => noteNumbers.set(a.id, i + 1));
 
   for (const a of annotations) {
-    if (a.kind !== 'pixelate') drawAnnotation(ctx, a, noteNumbers.get(a.id));
+    if (a.kind !== 'pixelate' && a.kind !== 'redact') drawAnnotation(ctx, a, noteNumbers.get(a.id));
   }
+  drawRedactions(ctx, annotations);
+}
+
+/** Round outwards so fractional pointer coordinates never leave translucent edges. */
+export function drawRedactions(ctx: Ctx, annotations: Annotation[]) {
+  ctx.save();
+  ctx.fillStyle = '#000';
+  for (const a of annotations) {
+    if (a.kind !== 'redact' || a.w <= 0 || a.h <= 0) continue;
+    const x = Math.floor(a.x);
+    const y = Math.floor(a.y);
+    ctx.fillRect(x, y, Math.ceil(a.x + a.w) - x, Math.ceil(a.y + a.h) - y);
+  }
+  ctx.restore();
 }
 
 /** Builds the pixelated copy of the base image used by the anonymization brush. */
-export function buildMosaic(base: CanvasImageSource & { width: number; height: number }): HTMLCanvasElement {
+function buildMosaic(base: HTMLCanvasElement): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = base.width;
   canvas.height = base.height;
@@ -99,7 +122,7 @@ export function textLayout(ctx: Ctx, a: TextAnnotation) {
   return { font, pad, lineHeight, lines, x, y, w, h };
 }
 
-function drawAnnotation(ctx: Ctx, a: Annotation, noteNumber = 1): void {
+function drawAnnotation(ctx: Ctx, a: Exclude<Annotation, Redaction>, noteNumber = 1): void {
   ctx.save();
   ctx.strokeStyle = a.color;
   ctx.fillStyle = a.color;

@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, three Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer.
+This runs TypeScript, Vitest, npm audit, ZIP creation, four Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer.
 
 ```bash
 npm run compile
@@ -58,6 +58,7 @@ npm run zip
 xvfb-run -a node scripts/e2e.mjs
 xvfb-run -a node scripts/e2e-tabcapture.mjs
 xvfb-run -a node scripts/e2e-annotations.mjs
+xvfb-run -a node scripts/e2e-sharing.mjs
 npm run test:resilience
 ```
 
@@ -65,12 +66,20 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.15.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.16.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Screenshot sharing
+
+The sharing suite compares two different synthetic originals with identical masks and an overlapping mosaic. It checks the full saved PNG, thumbnail, preview, URL handling, JSON, Markdown, clipboard paste and refusal. It uses Chromium paste events in a disposable profile.
+
+- [ ] Paste a synthetic masked PNG in two ticket editors and a chat client. Verify the attachment preview, dimensions and covered area in each. Record app names, versions and results. Use disposable test accounts because pasting may start an upload.
+- [ ] Check a tall screenshot at full size. Cancel the preview, move a mask and confirm a fresh preview reflects the change.
+- [ ] Confirm that a masked sticky note still appears in the JSON. Remove it before sharing if its text is sensitive.
 
 ## Annotation readability check
 

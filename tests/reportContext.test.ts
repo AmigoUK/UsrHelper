@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterReportContext } from '../lib/reportContext';
+import { filterReportContext, omitUrlDetails } from '../lib/reportContext';
 
 const record = {
   clickPath: [{ x: 1, y: 2, scrollX: 0, scrollY: 0, button: 'left' as const, at: '2026-07-21T10:00:00.000Z' }],
@@ -38,5 +38,17 @@ describe('filterReportContext', () => {
     const out = filterReportContext({ trackClickPath: true, captureConsoleErrors: true }, record);
     expect(out.clickPath).not.toBe(record.clickPath);
     expect(out.consoleErrors).not.toBe(record.consoleErrors);
+  });
+});
+
+describe('omitUrlDetails', () => {
+  it.each([
+    ['https://qa.invalid/path?session=private#filter', 'https://qa.invalid/path'],
+    ['https://qa.invalid/#/private?x=1', 'https://qa.invalid/'],
+    ['https://qa.invalid/p%23art%3F', 'https://qa.invalid/p%23art%3F'],
+    ['source.js?key=123:40:2', 'source.js'],
+    ['#only', ''],
+  ])('removes only URL suffixes from %s', (url, expected) => {
+    expect(omitUrlDetails(url)).toBe(expected);
   });
 });

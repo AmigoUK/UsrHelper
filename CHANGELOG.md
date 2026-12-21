@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Drag an opaque black rectangle with Redact. It covers all layers of the final PNG and its history thumbnail.
+- Preview the screenshot and companion JSON together. Optionally remove queries and fragments from page and error source URLs for this export.
+- Copy image writes the saved PNG to the clipboard. Save + Copy continues to copy Markdown. Clipboard refusal leaves both downloaded files intact.
 
 ## [0.15.0] — 2026-12-21
 
