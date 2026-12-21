@@ -48,12 +48,13 @@ function table(meta: ReportMetadata, t: Translate): string {
     // is what a browser does with it anyway.
     [t('meta.pageUrl'), meta.pageUrl ? `<${meta.pageUrl.replaceAll('|', '%7C')}>` : ''],
     [t('meta.capturedAt'), meta.capturedAt],
+    ['Source', meta.source === 'import' ? t('image.source') : ''],
     [
       t('meta.environment'),
-      [env.platform, env.architecture, env.browser].filter(Boolean).join(' · ') +
+      !env ? '' : [env.platform, env.architecture, env.browser].filter(Boolean).join(' · ') +
         ` · screen ${env.screenResolution} · viewport ${env.viewport}`,
     ],
-    [t('meta.userAgent'), env.userAgent ? `\`${env.userAgent}\`` : ''],
+    [t('meta.userAgent'), env?.userAgent ? `\`${env.userAgent}\`` : ''],
     ['UsrHelper', meta.extensionVersion],
   ];
 

@@ -3,4 +3,6 @@ import '@/assets/ui.css';
 import './editor.css';
 import { EditorApp } from './EditorApp';
 
-render(<EditorApp />, document.getElementById('app')!);
+import { ImportImage } from './ImportImage';
+
+render(new URLSearchParams(location.search).has('import') ? <ImportImage /> : <EditorApp />, document.getElementById('app')!);

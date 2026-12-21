@@ -89,7 +89,7 @@ describe('buildMarkdownReport — table', () => {
 
   it('omits environment parts the browser did not report', () => {
     const md = buildMarkdownReport(
-      { ...meta, environment: { ...meta.environment, architecture: '', browser: '' } },
+      { ...meta, environment: { ...meta.environment!, architecture: '', browser: '' } },
       t,
     );
     expect(md).toContain('| meta.environment | macOS 15.3.0 · screen 1920x1080 · viewport 1600x900 |');
@@ -133,7 +133,7 @@ describe('buildMarkdownReport — escaping', () => {
 
   it('escapes a pipe inside a table cell', () => {
     const md = buildMarkdownReport(
-      { ...meta, environment: { ...meta.environment, userAgent: 'UA|with|pipes' } },
+      { ...meta, environment: { ...meta.environment!, userAgent: 'UA|with|pipes' } },
       t,
     );
     expect(md).toContain('| meta.userAgent | `UA\\|with\\|pipes` |');

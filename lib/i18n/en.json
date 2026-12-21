@@ -1,4 +1,8 @@
 {
+  "image.open": "Open or paste an image",
+  "image.help": "Select a project, then choose a PNG or JPEG or paste with Ctrl/⌘+V. Up to 20 MB, 24 megapixels and 16384 pixels per side.",
+  "image.failed": "Cannot open this image. Check its size and format.",
+  "image.source": "Imported image",
   "draft.title": "Local drafts",
   "draft.save": "Save draft",
   "draft.resume": "Resume",

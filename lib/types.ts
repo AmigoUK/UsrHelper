@@ -95,7 +95,8 @@ export interface ReportMetadata {
   capturedAt: string; // ISO timestamp
   pageUrl: string;
   pageTitle: string;
-  environment: EnvironmentInfo;
+  source?: 'import';
+  environment?: EnvironmentInfo;
   consoleErrors: ConsoleErrorEntry[];
   /** Sticky notes placed on the screenshot, numbered as they appear on it. */
   notes: NoteEntry[];

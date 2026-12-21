@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.32.0] — 2026-12-21
+
+### Added
+- **Annotate a local or pasted image.** Select Open or paste an image in the popup. Pick a project, then choose a PNG or JPEG or paste it. Imported reports omit page context, device information and capture time.
+
 ## [0.31.0] — 2026-12-21
 
 ### Added
@@ -377,7 +382,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.3...v0.31.0
 [0.30.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.2...v0.30.3
 [0.30.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.30.1...v0.30.2

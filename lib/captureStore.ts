@@ -28,7 +28,7 @@ export interface CaptureRecord {
   capturedAt: string; // ISO
   clickPath: ClickPathEntry[];
   consoleErrors: ConsoleErrorEntry[];
-  mode: 'visible' | 'fullpage' | 'region';
+  mode: 'visible' | 'fullpage' | 'region' | 'import';
   /** Region origin in CSS px (region mode only). */
   regionOrigin?: { x: number; y: number };
   devicePixelRatio: number;

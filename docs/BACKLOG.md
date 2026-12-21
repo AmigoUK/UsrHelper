@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.32.0 · Annotate an image received from a client
 - v0.33.0 · Mark the exact moment a bug happens in a recording
 - v0.34.0 · Send before and after screenshots in one report
 - v0.35.0 · Include severity, frequency and build when a project needs them
@@ -22,6 +21,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Annotate a local or pasted image** in v0.32.0.
 - **Save editable screenshot drafts locally** in v0.31.0.
 - **Prevent overlapping recording saves** in v0.30.3.
 - **Retry incomplete screenshot reports without copying the image again** in v0.30.2.

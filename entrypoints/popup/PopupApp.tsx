@@ -175,6 +175,8 @@ export function PopupApp() {
         )}
       </div>
 
+      <button style="width:100%;margin-top:6px" onClick={() =>
+        chrome.tabs.create({ url: chrome.runtime.getURL('/editor.html?import=1') })}>{t('image.open')}</button>
       <Drafts />
       <RecoveryList />
       <HistoryList />

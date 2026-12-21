@@ -669,7 +669,7 @@ export function EditorApp() {
     out.height = base.height;
     const ctx = out.getContext('2d')!;
     renderScene(ctx, base, annotations.current);
-    if (settings?.stampTimestampOnScreenshots && record) {
+    if (settings?.stampTimestampOnScreenshots && record && record.mode !== 'import') {
       stampTimestamp(ctx, out.width, out.height, new Date(record.capturedAt).toLocaleString());
       drawRedactions(ctx, annotations.current);
     }
@@ -690,10 +690,10 @@ export function EditorApp() {
       kind: 'screenshot',
       reporter: reporterFor(settings?.reporter, profile!),
       description,
-      capturedAt: record!.capturedAt,
+      capturedAt: record!.mode === 'import' ? '' : record!.capturedAt,
       pageUrl: omitDetails ? omitUrlDetails(record!.pageUrl) : record!.pageUrl,
       pageTitle: record!.pageTitle,
-      environment: await collectEnvironment(),
+      ...(record!.mode === 'import' ? { source: 'import' as const } : { environment: await collectEnvironment() }),
       consoleErrors: context.consoleErrors.map(error => omitDetails && error.source
         ? { ...error, source: omitUrlDetails(error.source) } : error),
       clickPath: context.clickPath,
@@ -980,6 +980,7 @@ export function EditorApp() {
           </div>
         )}
         {tool === 'redact' && <div class="hint">{t('editor.redactHint')}</div>}
+        {record?.mode === 'import' && <strong>{t('image.source')}</strong>}
         <AnnotationControls tool={tool} value={style} onChange={setStyle} />
 
         {record && record.clickPath.length > 0 && (

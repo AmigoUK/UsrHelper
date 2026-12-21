@@ -99,7 +99,7 @@ describe('buildReportBody', () => {
 
   it('omits environment parts the browser did not report', () => {
     const body = buildReportBody(
-      { ...meta, environment: { ...meta.environment, architecture: '', browser: '' } },
+      { ...meta, environment: { ...meta.environment!, architecture: '', browser: '' } },
       (k) => k,
     );
     expect(body).toContain('meta.environment: macOS 15.3.0 | screen 1920x1080');

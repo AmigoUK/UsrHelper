@@ -108,6 +108,20 @@ try {
     (await chrome.storage.local.get('history')).history.length, (await chrome.downloads.search({})).length,
   ]), [2, 4]);
   console.log('PASS delayed double-click saves a single recording report');
+  const imported = await context.newPage();
+  await imported.goto(ext('editor.html?import=1'));
+  const picker = imported.locator('input[type=file]');
+  await imported.waitForFunction(() => document.querySelector('input[type=file]')?.disabled === false);
+  await picker.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('broken') });
+  await imported.getByRole('alert').waitFor();
+  await picker.setInputFiles({ name: 'private-client-name.jpg', mimeType: 'image/jpeg', buffer: await site.screenshot({ type: 'jpeg' }) });
+  await imported.getByText('Preview export', { exact: true }).click();
+  const raw = await imported.locator('dialog pre').innerText();
+  const report = JSON.parse(raw);
+  assert.equal(report.source, 'import');
+  assert(!report.environment && !report.capturedAt && !report.pageUrl && !report.pageTitle);
+  assert(!raw.includes('private-client-name') && !raw.includes('qa.invalid'));
+  console.log('PASS reject corrupt image, import JPEG without tab, device or source name');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });
