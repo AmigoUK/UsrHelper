@@ -1,4 +1,6 @@
 {
+  "guided.start": "Użyj osobnych pól",
+  "guided.missing": "Pominięte pola opcjonalne ·",
   "compare.side": "Obok siebie",
   "compare.slide": "Porównaj suwakiem",
   "compare.size": "Różne wymiary. Obrazy zachowują proporcje.",

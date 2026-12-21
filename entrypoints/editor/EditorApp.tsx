@@ -1,3 +1,4 @@
+import { exportDescription } from '@/lib/reportTemplate';
 import { ImagePair } from '@/components/ImagePair';
 import { packageReport, type ReportPackage } from '@/lib/package';
 import { checkedRecipient } from '@/lib/recipient';
@@ -801,7 +802,7 @@ export function EditorApp() {
       kind: 'screenshot',
       fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
-      description,
+      description: exportDescription(description, profile?.descriptionTemplate),
       capturedAt: record!.mode === 'import' ? '' : record!.capturedAt,
       pageUrl: omitDetails ? omitUrlDetails(record!.pageUrl) : record!.pageUrl,
       pageTitle: record!.pageTitle,
@@ -952,7 +953,7 @@ export function EditorApp() {
           files: files.map((f) => f.path),
           downloadIds: files.map((f) => f.downloadId),
           thumbnailDataUrl: thumbnail,
-          description,
+          description: meta.description,
           pageUrl: meta.pageUrl,
           pageTitle: meta.pageTitle,
         });

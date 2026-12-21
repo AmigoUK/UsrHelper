@@ -1,10 +1,11 @@
-UsrHelper 0.43.0
+UsrHelper 0.44.0
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.43.0
-Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.
+WHAT'S NEW IN 0.44.0
+With the built-in bug report template choose Use separate fields for steps, expected and actual results. Empty sections are optional. Return to free text to edit the combined description. Custom templates stay unchanged.
 
 RECENT UPDATES
+0.43.0  Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.
 0.42.0  Select fields to exclude in project settings. Review each report before sharing and adjust the exclusions as needed. Reopened drafts keep earlier exclusions. Shared project files omit these settings.
 0.41.0  From history choose Open report JSON or ZIP. Select an original UsrHelper screenshot ZIP up to 40 MiB to see the report, ordered PNGs and captions together. For repacked files extract report.json first.
 0.40.4  After saving a ZIP, choose Save another ZIP to repeat the reviewed package. Separate files switches to PNG and JSON. Copy and email reuse the saved attachment.
@@ -35,14 +36,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.43.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.44.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.43.0
-Podgląd i czytnik ZIP pokazują oba obrazy obok siebie z podpisami. Dla jednakowych wymiarów wybierz Porównaj suwakiem. Przeciągnij suwak lub użyj strzałek. Porównanie nie zmienia eksportowanych obrazów.
+CO NOWEGO W 0.44.0
+W domyślnym szablonie błędu wybierz Użyj osobnych pól, aby opisać kroki, oczekiwany i rzeczywisty wynik. Puste sekcje są opcjonalne. Wróć do swobodnego tekstu, aby zmienić połączony opis. Własne szablony pozostają bez zmian.
 
 OSTATNIE ZMIANY
+0.43.0  Podgląd i czytnik ZIP pokazują oba obrazy obok siebie z podpisami. Dla jednakowych wymiarów wybierz Porównaj suwakiem. Przeciągnij suwak lub użyj strzałek. Porównanie nie zmienia eksportowanych obrazów.
 0.42.0  W ustawieniach projektu wybierz pomijane pola. Przed udostępnieniem sprawdź raport i w razie potrzeby zmień wykluczenia. Wznowione szkice zachowują wcześniejsze wykluczenia. Plik profilu nie zawiera tych ustawień.
 0.41.0  W historii wybierz Otwórz raport JSON lub ZIP. Oryginalny ZIP UsrHelper do 40 MiB pokaże raport, obrazy PNG i podpisy w ustalonej kolejności. Z przepakowanego archiwum najpierw wypakuj report.json.
 0.40.4  Po zapisaniu ZIP wybierz Zapisz kolejny ZIP, aby ponownie pobrać sprawdzoną paczkę. Opcja Osobne pliki zapisuje PNG i JSON. Kopiowanie i e-mail korzystają z zapisanego załącznika.

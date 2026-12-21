@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.44.0] — 2026-12-21
+
+### Added
+- **Fill in a guided bug report.** With the built-in bug report template choose Use separate fields for steps, expected and actual results. Empty sections are optional. Return to free text to edit the combined description. Custom templates stay unchanged.
+
 ## [0.43.0] — 2026-12-21
 
 ### Added
@@ -476,7 +481,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.4...v0.41.0

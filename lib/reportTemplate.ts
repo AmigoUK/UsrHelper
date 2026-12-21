@@ -16,3 +16,16 @@ export function templateAction(text: string, lang: Language) {
   const value = (text ? text + '\n\n' : '') + presets[lang];
   return { remove: false, value: value.length <= MAX_TEMPLATE ? value : null };
 }
+
+export function guidedLabels(template?: string) {
+  return template && Object.values(presets).includes(template) ? template.split('\n\n') : undefined;
+}
+
+export function guidedText(labels: string[], answers: string[]) {
+  return labels.flatMap((label, i) => answers[i]?.trim() ? [label + ' ' + answers[i]] : []).join('\n\n');
+}
+
+// Only drop the untouched built-in skeleton. Preserve free text and custom templates exactly.
+export function exportDescription(value: string, template?: string) {
+  return guidedLabels(template) && value === template ? '' : value;
+}

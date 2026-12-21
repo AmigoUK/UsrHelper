@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { templateAction, MAX_TEMPLATE } from '../lib/reportTemplate';
+import { guidedLabels, guidedText, exportDescription, templateAction, MAX_TEMPLATE } from '../lib/reportTemplate';
 import { buildProfileFile, parseProfileFile } from '../lib/profileFile';
 import { defaultProfile } from '../lib/storage';
 
@@ -27,4 +27,13 @@ it('never truncates existing text to fit a preset in an imported profile', () =>
   const result = parseProfileFile(JSON.stringify(file));
   expect(result.ok && result.profile.descriptionTemplate).toBe(prefix + '\n\n' + en);
   expect(templateAction(prefix + '!', 'en').value).toBeNull();
+});
+
+it('keeps customized descriptions intact and omits empty guided answers', () => {
+  const preset = templateAction('', 'en').value!;
+  expect(exportDescription(preset, preset)).toBe('');
+  expect(guidedLabels('Note\n\n' + preset)).toBeUndefined();
+  expect(exportDescription('my text', preset)).toBe('my text');
+  expect(guidedText(guidedLabels(preset)!, ['a\nb', ' ', 'c'])).toBe('Steps: a\nb\n\nActual: c');
+  expect(guidedText(guidedLabels(templateAction('', 'pl').value!)!, ['', '', 'wynik'])).toBe('Rzeczywisty wynik: wynik');
 });

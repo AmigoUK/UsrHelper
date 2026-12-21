@@ -1,4 +1,6 @@
 {
+  "guided.start": "Use separate fields",
+  "guided.missing": "Optional sections left blank ·",
   "compare.side": "Side by side",
   "compare.slide": "Compare with slider",
   "compare.size": "Different dimensions. Images keep their proportions.",

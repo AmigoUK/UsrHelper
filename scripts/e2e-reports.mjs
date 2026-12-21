@@ -417,6 +417,19 @@ try {
   assert.equal(await divider.inputValue(), '51');
   await reopened.getByText('Side by side', {exact: true}).click();
   console.log('PASS equal-size keyboard comparison');
+  await setProject({ descriptionTemplate: 'Steps:\n\nExpected:\n\nActual:' });
+  await site.bringToFront();
+  const waiting = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
+  await opts.evaluate(() => chrome.runtime.sendMessage({ type: 'capture', mode: 'visible' }));
+  const guided = await waiting;
+  await guided.getByText('Use separate fields').click();
+  await guided.getByLabel('Steps:', { exact: true }).fill('Open invoice');
+  await guided.getByText('Use free text for this report').click();
+  assert.equal(await guided.locator('#report-description').inputValue(), 'Steps: Open invoice');
+  await guided.getByText('Use separate fields').click();
+  await guided.getByText('Preview export', { exact: true }).click();
+  assert.equal(JSON.parse(await guided.locator('dialog pre').innerText()).description, 'Steps: Open invoice');
+  console.log('PASS optional guided sections preserve text without empty headings');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });

@@ -1,3 +1,4 @@
+import { exportDescription } from '@/lib/reportTemplate';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
 import { reportAnswers, type Answers } from '@/lib/reportFields';
@@ -613,7 +614,7 @@ export function RecorderApp() {
       moments: moments.length ? moments : undefined,
       fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
-      description,
+      description: exportDescription(description, profile?.descriptionTemplate),
       capturedAt: startedAtRef.current,
       pageUrl: '',
       pageTitle: '',
@@ -630,7 +631,7 @@ export function RecorderApp() {
   const revision = () => JSON.stringify([description, !!omit.reporter, moments, reportAnswers(profile?.reportFields, answers)]);
   const guard = useReportGuard((baseline) => !!profile && phase === 'done' &&
     revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', !!profile.privacy?.includes('reporter'), [], null])));
-  const metadata = preview && { ...preview, description, fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
+  const metadata = preview && { ...preview, description: exportDescription(description, profile?.descriptionTemplate), fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
 
   const savingRef = useRef(false);
   const [savingReport, setSavingReport] = useState(false);
@@ -665,7 +666,7 @@ export function RecorderApp() {
         createdAt: new Date().toISOString(),
         files: allFiles.map((f) => f.path),
         downloadIds: allFiles.map((f) => f.downloadId),
-        description,
+        description: meta.description,
         pageUrl: '',
         pageTitle: '',
       });
