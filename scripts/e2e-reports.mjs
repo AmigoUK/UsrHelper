@@ -310,6 +310,24 @@ try {
   assert.equal(await reader.locator('pre').count(), 0);
   assert.deepEqual(await reader.evaluate(async () => (await chrome.storage.local.get('history')).history), previousHistory);
   assert.deepEqual(requests.filter(url => /^https?:/.test(url)), []);
+  const clips = { kind: 'screencast', files: ['one.webm', 'middle.webm', 'last.webm'],
+    description: 'Legacy', extensionVersion: '0.40.0' };
+  await pick(clips);
+  const parts = reader.getByRole('combobox');
+  await parts.selectOption('2');
+  assert.equal(await reader.locator('strong').innerText(), 'middle.webm');
+  await reader.getByLabel('Choose local WebM').setInputFiles({
+    name: 'one.webm', mimeType: 'video/webm', buffer: Buffer.from('wrong'),
+  });
+  await reader.getByText(/belongs to another/).waitFor();
+  await reader.locator('input').first().setInputFiles({ name: 'marked.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...clips, moments: [{ clip: 3, label: 'End', offsetMs: 0, elapsedMs: 1000 }] })) });
+  await reader.locator('strong').filter({ hasText: 'last.webm' }).waitFor();
+  assert.equal(await parts.inputValue(), '3');
+  await parts.selectOption('2');
+  await reader.getByRole('button', { name: /#3/ }).click();
+  assert.equal(await parts.inputValue(), '3');
+  console.log('PASS marker-free clips and switching back to a marked clip');
   await reader.close();
   console.log('PASS offline report as text, invalid file clears prior report');
   await reports.close();

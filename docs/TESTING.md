@@ -110,7 +110,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.46.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.47.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

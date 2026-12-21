@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Play clips without recording markers.
 - Check attachment sizes before sharing.
 - Warn when full-page capture stops early.
 - Check report compatibility before downloading.

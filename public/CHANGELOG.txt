@@ -1,10 +1,11 @@
-UsrHelper 0.46.0
+UsrHelper 0.47.0
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.46.0
-In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
+WHAT'S NEW IN 0.47.0
+Open a recording JSON and select any part, including recordings without markers. Check the expected name, choose the local WebM and press Play. Switching clips closes the previous file.
 
 RECENT UPDATES
+0.46.0  In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
 0.45.2  Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
 0.45.1  Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
 0.45.0  Open a recording JSON, select a marker and choose its WebM clip. Check the filename before confirming any renamed file. Jump to marker keeps playback paused. If seeking is unavailable, use the displayed offset with the player controls.
@@ -40,14 +41,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.46.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.47.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.46.0
-W ustawieniach projektu wpisz opcjonalny limit pojedynczego pliku lub sumy w MB. Przed wysłaniem lub skopiowaniem sprawdź nazwy, rozmiary i ostrzeżenia. Anulowanie zachowuje pliki. Limity nie trafiają do eksportu profilu i nie gwarantują dostarczenia.
+CO NOWEGO W 0.47.0
+Otwórz JSON nagrania i wybierz dowolną część, również bez znaczników. Sprawdź nazwę, wskaż lokalny plik WebM i włącz odtwarzanie. Zmiana części zamyka poprzedni plik.
 
 OSTATNIE ZMIANY
+0.46.0  W ustawieniach projektu wpisz opcjonalny limit pojedynczego pliku lub sumy w MB. Przed wysłaniem lub skopiowaniem sprawdź nazwy, rozmiary i ostrzeżenia. Anulowanie zachowuje pliki. Limity nie trafiają do eksportu profilu i nie gwarantują dostarczenia.
 0.45.2  Gdy wysokość strony przekracza 16 000 pikseli CSS, zobaczysz wysokość zrzutu i całej strony. Ostrzeżenie pozostaje w szkicu, podglądzie i raporcie. Potwierdź zapis lub przewiń stronę i zrób osobny zrzut brakującego obszaru.
 0.45.1  Przed utworzeniem ZIP sprawdź limit pikseli. Przytnij duży obraz lub zapisz osobne pliki PNG. Gdy dane przekraczają limit czytnika, skróć opis lub zachowaj sprawdzone dane w osobnym pliku tekstowym.
 0.45.0  Otwórz JSON nagrania, zaznacz znacznik i wybierz właściwy klip WebM. Sprawdź nazwę, zanim potwierdzisz plik po zmianie nazwy. Przejście do znacznika pozostawia nagranie wstrzymane. Jeśli przewijanie jest niedostępne, użyj podanego czasu i przycisków odtwarzacza.

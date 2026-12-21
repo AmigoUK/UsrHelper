@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.47.0 Play any listed clip, including recordings without markers
 - v0.48.0 Turn a paused frame into an editable screenshot
 - v0.49.0 Finish a report for clips saved before interruption
 - v0.50.0 Print a reviewed report or save it as PDF from Chrome
@@ -25,6 +24,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Play clips without recording markers** in v0.47.0.
 - **Check attachment sizes before sharing** in v0.46.0.
 - **Warn when full-page capture stops early** in v0.45.2.
 - **Check report compatibility before downloading** in v0.45.1.

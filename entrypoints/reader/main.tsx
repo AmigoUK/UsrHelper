@@ -51,7 +51,7 @@ function Reader() {
         <img style="max-width:100%" src={url} alt={report.images?.[i].caption || report.files[i]} />
         <figcaption>{report.files[i]} · {report.images?.[i].caption}</figcaption>
       </figure>)}
-      {report.kind === 'screencast' && !!report.moments?.length &&
+      {report.kind === 'screencast' &&
         <ClipPlayer key={generation.current} report={report} />}
       <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{body}</pre>
       <div class="row">

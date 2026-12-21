@@ -6,8 +6,10 @@ import type { ReportMetadata } from '@/lib/types';
 export function ClipPlayer({ report }: { report: ReportMetadata }) {
   const { t } = useT();
   const [selected, setSelected] = useState(0);
-  const marker = report.moments![selected];
-  const expected = report.files[marker.clip - 1];
+  const markers = report.moments ?? [];
+  const [clip, setClip] = useState(markers[0]?.clip ?? 1);
+  const marker = markers[selected];
+  const expected = report.files[clip - 1];
   const [source, setSource] = useState('');
   const [filename, setFilename] = useState('');
   const [status, setStatus] = useState('');
@@ -46,7 +48,7 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
   }
   function seek() {
     const player = video.current;
-    if (!player) return;
+    if (!player || !marker) return;
     player.pause();
     stopSeeking();
     const seconds = marker.offsetMs / 1000;
@@ -66,16 +68,26 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
     catch { stopSeeking(); setStatus('clip.manual'); }
   }
   return <section style="overflow-wrap:anywhere">
-    <h3>{t('mark.list')}</h3>
+    <label>{t('clip.list')}
+      <select style="max-width:100%" value={clip} onChange={e => {
+        const next = Number(e.currentTarget.value);
+        clear();
+        setClip(next);
+        setSelected(markers.findIndex(m => m.clip === next));
+      }}>
+        {report.files.map((file, i) => <option key={i} value={i + 1}>#{i + 1} · {file}</option>)}
+      </select>
+    </label>
+    {markers.length > 0 && <h3>{t('mark.list')}</h3>}
     <div class="row" style="flex-wrap:wrap">
-      {report.moments!.map((m, i) => <button key={i} aria-pressed={selected === i}
+      {markers.map((m, i) => <button key={i} aria-pressed={selected === i}
         class={selected === i ? 'primary' : ''} onClick={() => {
-          if (marker.clip !== m.clip) clear();
+          if (clip !== m.clip) { clear(); setClip(m.clip); }
           else { video.current?.pause(); stopSeeking(); setStatus(''); }
           setSelected(i);
         }}>#{m.clip} · {formatElapsed(m.offsetMs)} {m.label}</button>)}
     </div>
-    <p>{t('clip.expected')} <strong>{expected}</strong> · <code>{formatElapsed(marker.offsetMs)}.{String(marker.offsetMs % 1000).padStart(3, '0')}</code></p>
+    <p>{t('clip.expected')} <strong>{expected}</strong>{marker && <> · <code>{formatElapsed(marker.offsetMs)}.{String(marker.offsetMs % 1000).padStart(3, '0')}</code></>}</p>
     <label>{t('clip.pick')} <input type="file" accept=".webm,video/webm"
       onChange={e => { choose(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} /></label>
     {source && <>
@@ -90,7 +102,7 @@ export function ClipPlayer({ report }: { report: ReportMetadata }) {
           setStatus(ok ? 'clip.found' : 'clip.manual');
         }} />
       <div class="row">
-        <button class="primary" disabled={!ready} onClick={seek}>{t('clip.jump')}</button>
+        {marker && <button class="primary" disabled={!ready} onClick={seek}>{t('clip.jump')}</button>}
         <button onClick={clear}>{t('clip.release')}</button>
       </div>
     </>}

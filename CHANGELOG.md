@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.47.0] — 2026-12-21
+
+### Added
+- **Play clips without recording markers.** Open a recording JSON and select any part, including recordings without markers. Check the expected name, choose the local WebM and press Play. Switching clips closes the previous file.
+
 ## [0.46.0] — 2026-12-21
 
 ### Added
@@ -501,7 +506,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.2...v0.46.0
 [0.45.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.1...v0.45.2
 [0.45.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.0...v0.45.1

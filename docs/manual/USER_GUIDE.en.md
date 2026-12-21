@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.46.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.47.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -183,6 +183,8 @@ Choose a save action in the preview or directly in the editor.
 ![Save confirmation with the attach reminder](images/editor-saved.png)
 
 ## 5. Recording screencasts
+
+Open a recording JSON and select any part, including recordings without markers. Check the expected name, choose the local WebM and press Play. Switching clips closes the previous file.
 
 Open a recording JSON, select a marker and choose its WebM clip. Check the filename before confirming any renamed file. Jump to marker keeps playback paused. If seeking is unavailable, use the displayed offset with the player controls.
 

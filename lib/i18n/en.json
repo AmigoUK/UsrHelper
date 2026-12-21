@@ -1,4 +1,5 @@
 {
+  "clip.list": "Recording clips",
   "limit.title": "Check attachments before email or copy",
   "limit.fileMB": "Per file (MB)",
   "limit.totalMB": "All files (MB)",
