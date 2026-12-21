@@ -1,16 +1,16 @@
-# Chrome Web Store — submission pack (v0.12.1 update)
+# Chrome Web Store — submission pack (v0.12.2 update)
 
 The extension is **already published**; this is an update to the existing item,
-not a new submission. File to upload: `.output/usrhelper-0.12.1-chrome.zip`
+not a new submission. File to upload: `.output/usrhelper-0.12.2-chrome.zip`
 (rebuild with `npm run zip` if needed; it is also attached to the
-[v0.12.1 GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.12.1)).
+[v0.12.2 GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.12.2)).
 The previous pack in this file was written for v0.10.0; see section 8 for
 everything that ships since then.
 
 **The single most important fact for this review: the permission set is
-unchanged.** Verified on 2026-12-19 against the built v0.12.1 manifest:
+unchanged.** Verified on 2026-12-21 against the built v0.12.2 manifest:
 
-| | v0.10.0 | v0.12.1 |
+| | v0.10.0 | v0.12.2 |
 |---|---|---|
 | `permissions` | activeTab, tabs, downloads, storage, scripting | identical |
 | `host_permissions` | `<all_urls>` | identical |
@@ -31,9 +31,9 @@ status set, contact email verified. Nothing to change.
 
 ## 2. Package tab
 
-**Package → Upload new package** → `usrhelper-0.12.1-chrome.zip`.
+**Package → Upload new package** → `usrhelper-0.12.2-chrome.zip`.
 
-The version in `manifest.json` (0.12.1) is higher than any published one, so the
+The version in `manifest.json` (0.12.2) is higher than any published one, so the
 upload is accepted.
 
 ## 3. Store listing tab
@@ -41,11 +41,11 @@ upload is accepted.
 | Field | Value |
 |---|---|
 | Title | `UsrHelper` (unchanged) |
-| Summary (≤132) | `Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.` (129 chars — now mentions the camera) |
+| Summary | Not editable in the dashboard: the store takes it from the manifest `description`. The 0.12.2 package carries `Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.` (129 chars — now mentions the camera). |
 | Category | `Developer Tools` (unchanged) |
 | Language | `English` (unchanged) |
 
-**Detailed description — replace the published text with this.** Compared with
+**Detailed description — select the whole published text (Ctrl+A), delete it and paste this block, from `WHAT IT IS FOR` to the `Source code:` line, without the ``` lines.** Compared with
 the v0.10.0 text, the recording section now covers the on-page countdown, the
 REC badge, the popup controls and the live, draggable camera bubble; "why people
 choose it", privacy and permissions each gained a line about the camera. It
@@ -315,6 +315,8 @@ it triggers a re-review for no benefit.
 
 ## 8. What ships in this update (since v0.10.0)
 
+- **v0.12.2** — the manifest description, which the store shows as the summary,
+  now mentions the camera.
 - **v0.12.1** — fixed: a small file (a short recording clip, the report's
   details file or an exported profile) could finish downloading before the
   extension listened for it; the clip was then left out of the report, or Save

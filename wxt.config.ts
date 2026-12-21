@@ -6,7 +6,7 @@ export default defineConfig({
   manifest: {
     name: 'UsrHelper',
     description:
-      'Deployment feedback helper: annotated screenshots and voice screencasts, saved locally or shared via email.',
+      'Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.',
     permissions: ['activeTab', 'tabs', 'downloads', 'storage', 'scripting'],
     host_permissions: ['<all_urls>'],
     // The live camera bubble is an extension iframe injected into the recorded page.

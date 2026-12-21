@@ -1,9 +1,9 @@
 {
   "name": "usrhelper",
-  "description": "Deployment feedback helper: annotated screenshots and voice screencasts, saved locally or shared via email.",
+  "description": "Deployment feedback made easy: annotated screenshots and screencasts with voice and camera, saved locally. No accounts, no cloud.",
   "license": "MIT",
   "private": true,
-  "version": "0.12.1",
+  "version": "0.12.2",
   "type": "module",
   "scripts": {
     "dev": "wxt",
