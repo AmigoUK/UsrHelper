@@ -1,4 +1,13 @@
 {
+  "clip.invalid": "Nie można odtworzyć pliku. Wybierz lokalny klip WebM.",
+  "clip.renamed": "Nazwa się różni. Użyć tego pliku jako oczekiwanego klipu?",
+  "clip.wrong": "Ten plik odpowiada innemu klipowi. Sprawdź numer.",
+  "clip.expected": "Oczekiwany klip",
+  "clip.pick": "Wybierz lokalny WebM",
+  "clip.jump": "Przejdź do znacznika",
+  "clip.release": "Zamknij klip",
+  "clip.found": "Ustawiono znacznik. Kliknij Odtwórz, gdy chcesz zacząć.",
+  "clip.manual": "Nie można przewinąć do znacznika. Użyj wyświetlonego czasu i przycisków odtwarzacza.",
   "guided.start": "Użyj osobnych pól",
   "guided.missing": "Pominięte pola opcjonalne ·",
   "compare.side": "Obok siebie",

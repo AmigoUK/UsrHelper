@@ -7,15 +7,7 @@ sessions.
 
 ## Release queue
 
-Approved releases in order.
-
-- v0.45.0 · Jump from a marker to a local video clip when supported
-- v0.40.1 · Run a profile change during draft editing and a sync update during Settings save. Include an upgrade from 0.40.0 alongside the legacy fixture.
-- v0.40.2 · Exercise the file picker with an exported project and an oversized JSON. Observe outgoing requests and compare history before and after.
-- v0.40.4 · Enable exclusions in the [archive scenario](../scripts/e2e-reports.mjs), force a download name collision and simulate packaging failure.
-- v0.41.0 · Exercise assigned Chrome shortcuts with keyboard input, region cancellation, a restricted page and a tab switch.
-- v0.43.0 · Repeat the [two-secret comparison](../scripts/e2e-sharing.mjs) with device scale factor 2, editor zoom at 200% and a scrolled canvas.
-- v0.45.0 · Turn the [background throttling diagnostic](../scripts/repro-throttle.mjs) into an assertion with normal Chrome throttling enabled.
+All nine releases through v0.45.0 have shipped.
 
 ## Under review
 
@@ -27,6 +19,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Jump to recording markers in a local WebM** in v0.45.0.
 - **Fill in a guided bug report** in v0.44.0.
 - **Compare two rendered screenshots** in v0.43.0.
 - **Choose default privacy exclusions per project** in v0.42.0.

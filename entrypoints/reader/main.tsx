@@ -1,3 +1,4 @@
+import { ClipPlayer } from '@/components/ClipPlayer';
 import { ImagePair } from '@/components/ImagePair';
 import { render } from 'preact';
 import { readPackage } from '@/lib/archive';
@@ -50,6 +51,8 @@ function Reader() {
         <img style="max-width:100%" src={url} alt={report.images?.[i].caption || report.files[i]} />
         <figcaption>{report.files[i]} · {report.images?.[i].caption}</figcaption>
       </figure>)}
+      {report.kind === 'screencast' && !!report.moments?.length &&
+        <ClipPlayer key={generation.current} report={report} />}
       <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{body}</pre>
       <div class="row">
         <button class="primary" onClick={async () => {

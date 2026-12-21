@@ -737,6 +737,8 @@ check('Click ripple shown on click', rippleSeen);
 check('Key caption shown for Ctrl+B', captionSeen === 'Ctrl + B', String(captionSeen));
 
 await recorder.bringToFront();
+const addMarker = () => recorder.getByRole('button', { name: /Mark moment/ }).click();
+await addMarker();
 await recorder.locator('button:has-text("Pause")').click();
 await recorder.waitForTimeout(1500);
 const pausedLabel = await recorder.locator('button:has-text("Resume")').isVisible();
@@ -750,7 +752,10 @@ const resumedColors = await sampleBadgeColors(6, 500);
 check('Badge blinks again after resume', new Set(resumedColors).size >= 2, [...new Set(resumedColors)].join(' '));
 
 console.log('  … recording 75 s to cross the 1-min clip boundary …');
-await recorder.waitForTimeout(75000);
+await addMarker();
+await recorder.waitForTimeout(70000);
+await addMarker();
+await recorder.waitForTimeout(5000);
 await recorder.locator('button:has-text("Stop")').click();
 await recorder.waitForSelector('text=Recording saved', { timeout: 20000 });
 const badgeAfter = await sw.evaluate(() => chrome.action.getBadgeText({}));
@@ -825,6 +830,28 @@ const recJson = (await waitNewDownloads(beforeRecJson, 1, 15000)).filter((d) => 
 check('Screencast companion JSON saved', recJson.length > 0);
 if (recJson[0] && existsSync(recJson[0].filename)) {
   const meta = JSON.parse(readFileSync(recJson[0].filename, 'utf8'));
+  const viewer = await context.newPage();
+  await viewer.goto(extUrl('reader.html'));
+  await viewer.locator('input').setInputFiles({ name: 'report.json', mimeType: 'application/json', buffer: readFileSync(recJson[0].filename) });
+  const markers = viewer.locator('button[aria-pressed]');
+  const ordered = [...clips].sort((a,b) => a.id - b.id);
+  const picker = viewer.getByLabel('Choose local WebM');
+  check('Markers span pause and clip split', meta.moments?.length === 3 && meta.moments[0].clip === 1 && meta.moments[2].clip > 1);
+  await picker.setInputFiles({name: meta.files[1].split('/').pop(), mimeType: 'video/webm', buffer: readFileSync(ordered[1].filename)});
+  await viewer.getByText(/belongs to another clip/).waitFor();
+  for (const [i, m] of meta.moments.entries()) {
+    await markers.nth(i).click();
+    if (!i || m.clip !== meta.moments[i-1].clip) {
+      if (i) viewer.once('dialog', d => d.accept());
+      await picker.setInputFiles({ name: i ? 'renamed.webm' : meta.files[m.clip-1].split('/').pop(),
+        mimeType: 'video/webm', buffer: readFileSync(ordered[m.clip-1].filename) });
+    }
+    await viewer.getByText('Jump to marker').click();
+    await viewer.getByText(/At marker/).waitFor({timeout: 12000});
+    const offset = await viewer.locator('video').evaluate(v => v.paused ? v.currentTime : -100);
+    check('Local playback seek ' + i, Math.abs(offset - m.offsetMs/1000) < 1, offset + ' vs ' + m.offsetMs/1000);
+  }
+  await viewer.close();
   check(
     'Screencast JSON lists the clip files',
     meta.kind === 'screencast' && meta.files?.length >= 2 && meta.files.every((f) => /UsrHelper\/e2e\/.*_part-\d{2}\.webm/.test(f)),

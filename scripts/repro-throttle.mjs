@@ -5,15 +5,18 @@
  */
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const EXT_PATH = resolve(process.env.EXT_PATH ?? '.output/chrome-mv3');
-const WORK = join(tmpdir(), `usrhelper-repro-${Date.now()}`);
+const EXT_PATH = resolve(process.env.USRHELPER_EXT ?? process.env.EXT_PATH ?? '.output/chrome-mv3');
+const WORK = mkdtempSync(join(tmpdir(), 'usrhelper-repro-'));
+let context;
+try {
 mkdirSync(join(WORK, 'downloads'), { recursive: true });
 
-const context = await chromium.launchPersistentContext(join(WORK, 'profile'), {
+context = await chromium.launchPersistentContext(join(WORK, 'profile'), {
   headless: false,
   viewport: { width: 1280, height: 800 },
   ignoreDefaultArgs: [
@@ -83,12 +86,18 @@ const probeResult = await recorder.evaluate(async () => {
 console.log(`RESULT: probe frames in 3s = ${JSON.stringify(probeResult)}`);
 }
 await recorder.locator('button:has-text("Start recording")').click();
-await recorder.waitForTimeout(3500);
+await recorder.locator('button:has-text("Pause")').waitFor({ timeout: 20000 });
 
 // Hide the recorder tab for the whole recording — like a real user demoing an app.
 const other = await context.newPage();
-await other.goto('about:blank');
+await other.setContent('<style>@keyframes changing{to{background:#ff9900}}body{background:#2255cc;animation:changing 1.7s linear infinite alternate}</style>');
+// Playwright emulates focus even in background tabs. Allow real visibility events.
+// The override is session-scoped, so a separate CDP connection cannot clear it.
+const recorderSession = recorder._connection.toImpl(recorder).delegate._mainFrameSession._client;
+await recorderSession.send("Emulation.setFocusEmulationEnabled", { enabled: false });
 await other.bringToFront();
+await recorder.waitForFunction(() => document.hidden, undefined, { polling: 100, timeout: 5000 });
+assert.equal(await recorder.evaluate(() => document.hidden), true);
 const badgeMinutes = Number(process.env.BADGE_MINUTES ?? 0);
 if (badgeMinutes > 0) {
   // Blink check: sample the REC badge colour every 5 s while the recorder is
@@ -114,6 +123,7 @@ if (badgeMinutes > 0) {
   await other.waitForTimeout(12000);
 }
 
+assert.equal(await recorder.evaluate(() => document.hidden), true);
 await recorder.bringToFront();
 await recorder.locator('button:has-text("Stop")').click();
 await recorder.waitForSelector('text=Recording saved', { timeout: 20000 });
@@ -125,17 +135,23 @@ const allDownloads = await sw.evaluate(
 console.log(`RESULT: all downloads = ${JSON.stringify(allDownloads)}`);
 // Playwright renames downloads to bare GUIDs — identify the video by probing.
 const items = allDownloads.filter((d) => d.state === 'complete' && d.bytes > 5000).map((d) => d.filename);
-if (!items.length) {
-  console.log('RESULT: no clip saved at all');
-} else {
-  for (const f of items) {
-    try {
-      const probe = execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames,r_frame_rate', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' });
-      console.log(`RESULT: video=${f} fps,frames,duration = ${probe.replaceAll('\n', ' ')}`);
-    } catch {
-      console.log(`RESULT: ${f} is not probeable video`);
-    }
-  }
+assert(items.length, 'No recording downloaded');
+for (const file of items) {
+  // Check decoded timestamps and changing pixels. A stream of identical frames
+  // must not pass just because its timestamps or packet count advance.
+  const times = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'frame=best_effort_timestamp_time', '-of', 'csv=p=0', file],
+    { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Number.isFinite);
+  const hashes = execFileSync('ffmpeg', ['-v', 'error', '-threads', '2', '-i', file, '-an',
+    '-vf', 'fps=1,scale=64:36', '-f', 'framemd5', '-'], { encoding: 'utf8' })
+    .split('\n').filter(line => line.startsWith('0,')).map(line => line.split(',').at(-1).trim());
+  const seconds = new Set(times.map(Math.floor)).size;
+  const distinct = new Set(hashes).size;
+  console.log('Hidden recording', { frames: times.length, seconds, distinct });
+  assert(times.length >= 30 && seconds >= 9 && distinct >= 6, 'Hidden recording stalled');
 }
-await context.close();
-process.exit(0);
+console.log('PASS hidden recorder produces advancing decoded frames');
+} finally {
+  try { await context?.close(); }
+  finally { rmSync(WORK, { recursive: true, force: true, maxRetries: 3 }); }
+}

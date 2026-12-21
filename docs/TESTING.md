@@ -65,6 +65,19 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - Read a companion report, then a profile and an oversized file. Confirm no external request, stale data or history entry.
 - Prepare ZIP with exclusions and two images. Retry an interrupted download. Extract offline and compare the reviewed files, order and captions. Test a duplicate name, a nearly full disk and a low-memory device.
 
+## Regression checks through 0.45
+
+- Open an existing v0.40 draft, review the customer and verify re-enabled answers. Exercise preview overrides on two projects. Reopen the ZIP and compare files and captions against Preview.
+- Switch a guided report back to free text. Confirm no empty labels in saved fields. Intercept a long mail link and check the final filenames.
+- Record through a clip split with markers on both sides of a pause. Load the JSON and associate each local clip. Check rejection of a known wrong filename, explicit confirmation of a renamed file, no autoplay and offsets within one second.
+- Review the [coverage table](ROADMAP.md#test-coverage-to-add-alongside-the-releases). Missing summaries or failed suites mean an incomplete release run.
+
+## Release verification for 0.45.0
+
+The Linux Chromium run passed 301 unit tests, 114 main browser checks and 53 resilience checks. A separate upgrade from 0.40.0 preserved a saved draft and the new reader opened a ZIP produced after the upgrade. The recording checks used simulated media devices. Physical cameras, microphones and pasting into a live issue tracker still need manual checks.
+
+The hidden recorder test disables focus emulation on Playwright’s own Chromium session and checks document visibility before and after recording in the background. When upgrading Playwright, verify the session access in `scripts/repro-throttle.mjs`. The test decodes the saved WebM and checks both timestamps and changing pixels.
+
 ## Automated
 
 Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprobe) and ImageMagick, Python 3 and libXtst. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
@@ -73,7 +86,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, nine Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
+This runs TypeScript, Vitest, npm audit, ZIP creation, ten Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -88,6 +101,8 @@ xvfb-run -a node scripts/e2e-guides.mjs
 xvfb-run -a node scripts/e2e-audio.mjs
 xvfb-run -a node scripts/e2e-roadmap.mjs
 xvfb-run -a node scripts/e2e-reports.mjs
+xvfb-run -a node scripts/e2e-keys.mjs
+xvfb-run -a node scripts/repro-throttle.mjs
 npm run test:resilience
 ```
 
@@ -95,7 +110,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.44.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.45.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

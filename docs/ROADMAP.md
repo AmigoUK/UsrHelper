@@ -1,6 +1,6 @@
 # UsrHelper roadmap after v0.40.0
 
-21 December 2026 · **Approved** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.40.0) · [Previous roadmap](ROADMAP-v0.35-v0.40.md) · [Backlog](BACKLOG.md)
+21 December 2026 · **Shipped through [v0.45.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.45.0)** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.40.0) · [Previous roadmap](ROADMAP-v0.35-v0.40.md) · [Backlog](BACKLOG.md)
 
 **Start by protecting saved answers when project settings change.** Then make the reader compatible with the next release and fix two ways a ZIP handoff can go wrong. The first feature should let the recipient open the package the sender already produces.
 

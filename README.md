@@ -23,6 +23,9 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Open an original screenshot ZIP locally, compare two images with a slider, or select a WebM for a recording marker.
+- Set project privacy defaults and override them in Preview. Use separate fields for steps and results with the built-in template.
+
 - Preview a screenshot report and save one ZIP with rendered PNGs, reviewed JSON and a Markdown summary, or keep separate files.
 - Read a local report JSON from history without uploading it. Verify changed recipients before opening a message.
 - Assign optional Chrome shortcuts for visible and region captures. Zoom and pan while placing masks.
@@ -115,6 +118,7 @@ npm run dev
 ```bash
 npm run test      # unit tests (Vitest)
 npm run compile   # type check
+npm run test:release  # full Linux release checks, see docs/TESTING.md for prerequisites
 ```
 
 Manual E2E checklist: see [docs/TESTING.md](docs/TESTING.md).

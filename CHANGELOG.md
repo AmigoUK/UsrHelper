@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.45.0] — 2026-12-21
+
+### Added
+- **Jump to recording markers in a local WebM.** Open a recording JSON, select a marker and choose its WebM clip. Check the filename before confirming any renamed file. Jump to marker keeps playback paused. If seeking is unavailable, use the displayed offset with the player controls.
+
 ## [0.44.0] — 2026-12-21
 
 ### Added
@@ -481,7 +486,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.41.0...v0.42.0

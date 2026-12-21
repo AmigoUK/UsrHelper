@@ -1,4 +1,13 @@
 {
+  "clip.invalid": "Cannot play this file. Choose a local WebM clip.",
+  "clip.renamed": "The name differs. Use this file for the expected clip?",
+  "clip.wrong": "This file belongs to another clip. Check the number.",
+  "clip.expected": "Expected clip",
+  "clip.pick": "Choose local WebM",
+  "clip.jump": "Jump to marker",
+  "clip.release": "Close clip",
+  "clip.found": "At marker. Press Play when ready.",
+  "clip.manual": "Cannot seek here. Use the displayed time and playback controls.",
   "guided.start": "Use separate fields",
   "guided.missing": "Optional sections left blank ·",
   "compare.side": "Side by side",
