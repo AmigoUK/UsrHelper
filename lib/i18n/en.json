@@ -1,4 +1,8 @@
 {
+  "keys.title": "Capture shortcuts",
+  "keys.none": "Unassigned",
+  "keys.open": "Assign shortcuts in Chrome",
+  "keys.help": "Find UsrHelper and press a free key combination. Shortcuts use the suggested project and skip the delay. Esc cancels region selection.",
   "zoom.fit": "Fit",
   "zoom.pan": "Pan",
   "draft.label": "Local label (optional)",

@@ -169,7 +169,10 @@ function hideStickyElements(store: { el: HTMLElement; visibility: string }[]): v
   }
 }
 
+let selectingRegion = false;
 function startRegionSelection(windowId: number, profileId?: string): void {
+  if (selectingRegion) return;
+  selectingRegion = true;
   const overlay = document.createElement('div');
   overlay.style.cssText =
     'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(0,0,0,0.25);';
@@ -190,6 +193,7 @@ function startRegionSelection(windowId: number, profileId?: string): void {
   };
 
   const finish = (selection: RegionRect | null) => {
+    selectingRegion = false;
     cleanup();
     void chrome.runtime.sendMessage({
       type: 'region:done', windowId,

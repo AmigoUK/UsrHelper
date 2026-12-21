@@ -1,4 +1,8 @@
 {
+  "keys.title": "Skróty zrzutów",
+  "keys.none": "Nieprzypisany",
+  "keys.open": "Przypisz skróty w Chrome",
+  "keys.help": "Znajdź UsrHelper i naciśnij wolną kombinację klawiszy. Skróty używają sugerowanego projektu i pomijają opóźnienie. Esc anuluje wybór obszaru.",
   "zoom.fit": "Dopasuj",
   "zoom.pan": "Przesuń",
   "draft.label": "Lokalna etykieta (opcjonalna)",

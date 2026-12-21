@@ -50,6 +50,13 @@ export function OptionsApp() {
   const [pending, setPending] = useState<SharedProfile | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
+  const [bindings, setBindings] = useState<chrome.commands.Command[]>([]);
+  useEffect(() => {
+    const refresh = () => { void chrome.commands.getAll().then(setBindings); };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
   useEffect(() => {
     void Promise.all([loadSettings(), chrome.storage.local.get(BUBBLE_POSITION_KEY)]).then(([settings, local]) => {
       const saved = { settings, bubblePosition: parsePosition(local[BUBBLE_POSITION_KEY]) };
@@ -576,6 +583,14 @@ export function OptionsApp() {
         <div class="hint" id="retention-hint">{t('options.retention.hint')}</div>
       </div>
 
+      <h2>{t('keys.title')}</h2>
+      <div class="card">
+        {['visible', 'region'].map(mode => <p key={mode}>
+          {t('popup.screenshot.' + mode)} · <kbd>{bindings.find(item => item.name === 'capture-' + mode)?.shortcut || t('keys.none')}</kbd>
+        </p>)}
+        <button onClick={() => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}>{t('keys.open')}</button>
+        <p class="hint">{t('keys.help')}</p>
+      </div>
       {savedToast && <div class="toast">{t('options.saved')}</div>}
       {saveButton()}
       <AppFooter />

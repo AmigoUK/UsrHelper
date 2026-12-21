@@ -1,4 +1,5 @@
 import { filterReportContext } from '@/lib/reportContext';
+import { profileForUrl } from '@/lib/profiles';
 import { loadSettings } from '@/lib/storage';
 import { cleanupCaptures, deleteCapture, putCapture, releaseCapture } from '@/lib/captureStore';
 import type { CaptureSurface } from '@/lib/captureTarget';
@@ -13,6 +14,13 @@ const CAPTURE_INTERVAL_MS = 600; // captureVisibleTab is rate-limited to ~2/s
 const SCROLL_SETTLE_MS = 350;
 
 export default defineBackground(() => {
+  chrome.commands.onCommand.addListener((command, tab) => {
+    if (command !== 'capture-visible' && command !== 'capture-region') return;
+    const mode = command === 'capture-region' ? 'region' : 'visible';
+    void handleCapture(mode, undefined, 0, tab ?? null).then(result => {
+      if ('error' in result && result.error !== 'pending') return chrome.storage.session.set({ captureFailed: true });
+    }).catch(() => chrome.storage.session.set({ captureFailed: true }));
+  });
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === 'captures:cleanup') {
       loadSettings().then(settings => cleanupCaptures(settings.captureRetentionDays))
@@ -373,12 +381,26 @@ class CaptureSource {
 
 let timer: AbortController | undefined;
 
-async function handleCapture(mode: CaptureMode, profileId?: string, delay = 0) {
-  if (timer) return { error: 'pending' };
-  const tab = await getActiveTab();
+let capturing = false;
+
+async function handleCapture(mode: CaptureMode, profileId?: string, delay = 0, commandTab?: chrome.tabs.Tab | null) {
+  if (timer || capturing) return { error: 'pending' };
+  capturing = true;
+  try {
+    return await capture(mode, profileId, delay, commandTab);
+  } finally { capturing = false; }
+}
+
+async function capture(mode: CaptureMode, profileId: string | undefined, delay: number, commandTab?: chrome.tabs.Tab | null) {
+  const tab = commandTab ?? await getActiveTab();
   if (!tab?.id || isRestrictedUrl(tab.url)) return { error: 'restricted' };
   const source = new CaptureSource(tab.id, tab.windowId, tab.url);
   return source.run(async () => {
+    if (commandTab !== undefined) {
+      if (await readSession()) return { error: 'pending' };
+      profileId = profileForUrl(await loadSettings(), tab.url);
+      await source.check();
+    }
     if (mode === 'region') {
       await source.send({ type: 'region:select', profileId, windowId: tab.windowId });
       return { pending: true };
@@ -405,6 +427,7 @@ async function handleCapture(mode: CaptureMode, profileId?: string, delay = 0) {
 }
 
 async function handleRegionDone(tabId: number, documentId: string | undefined, windowId: number, rect: RegionRect | null, dpr: number, profileId?: string) {
+  if (timer || capturing || await readSession()) return;
   if (!rect || rect.width < 3 || rect.height < 3 || !documentId) return;
   const tab = await chrome.tabs.get(tabId);
   const source = new CaptureSource(tabId, windowId, tab.url);

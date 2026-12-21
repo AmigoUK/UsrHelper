@@ -1,10 +1,11 @@
-UsrHelper 0.37.0
+UsrHelper 0.38.0
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.37.0
-Choose Fit, 100% or 200% in the editor. Turn Pan on and drag, or hold the middle mouse button. Each image keeps its own view. Zoom leaves the exported pixels unchanged.
+WHAT'S NEW IN 0.38.0
+In Settings open Assign shortcuts in Chrome and find UsrHelper. Assign a free combination to capture the visible area or start region selection. Both start unassigned. Esc cancels selection. Check the suggested project in the editor.
 
 RECENT UPDATES
+0.37.0  Choose Fit, 100% or 200% in the editor. Turn Pan on and drag, or hold the middle mouse button. Each image keeps its own view. Zoom leaves the exported pixels unchanged.
 0.36.0  Add an optional label when saving a draft. The popup shows up to three drafts. All drafts opens the full list with projects, edit times, expiry and open editors. Labels stay on this device.
 0.35.3  Use Copy report or Email report after saving. Save new copy deliberately creates another set. Editing the report or losing a download requires a new export.
 0.35.2  If another tab changed your draft, load the latest version, keep editing or save a separate draft. A stale tab cannot replace or remove the newer saved revision.
@@ -25,14 +26,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.37.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.38.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.37.0
-Wybierz Dopasuj, 100% lub 200%. Włącz Przesuń i przeciągnij obraz albo przytrzymaj środkowy przycisk myszy. Każdy obraz zachowuje własny widok. Powiększenie nie zmienia pikseli w eksporcie.
+CO NOWEGO W 0.38.0
+W ustawieniach wybierz Przypisz skróty w Chrome i znajdź UsrHelper. Ustaw wolną kombinację dla widocznego obszaru lub zaznaczenia. Początkowo oba skróty są puste. Esc anuluje zaznaczenie. Sprawdź sugerowany projekt w edytorze.
 
 OSTATNIE ZMIANY
+0.37.0  Wybierz Dopasuj, 100% lub 200%. Włącz Przesuń i przeciągnij obraz albo przytrzymaj środkowy przycisk myszy. Każdy obraz zachowuje własny widok. Powiększenie nie zmienia pikseli w eksporcie.
 0.36.0  Przy zapisie szkicu możesz podać etykietę. Okno rozszerzenia pokazuje do trzech szkiców. Wszystkie szkice otwiera listę z projektami, czasem edycji, terminem ważności i stanem edytora. Etykiety pozostają na urządzeniu.
 0.35.3  Po zapisie użyj opcji Kopiuj raport lub Wyślij raport e-mailem. Zapisz nową kopię tworzy kolejny zestaw. Zmiana raportu lub brak pobranego pliku wymaga ponownego eksportu.
 0.35.2  Gdy inna karta zmieni szkic, możesz wczytać najnowszą wersję, kontynuować edycję albo zapisać osobny szkic. Starsza karta nie zastąpi ani nie usunie nowszej wersji.

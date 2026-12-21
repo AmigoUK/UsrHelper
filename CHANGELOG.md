@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.38.0] — 2026-12-21
+
+### Added
+- **Assign optional capture shortcuts.** In Settings open Assign shortcuts in Chrome and find UsrHelper. Assign a free combination to capture the visible area or start region selection. Both start unassigned. Esc cancels selection. Check the suggested project in the editor.
+
 ## [0.37.0] — 2026-12-21
 
 ### Added
@@ -426,7 +431,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.37.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.3...v0.36.0
 [0.35.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.2...v0.35.3

@@ -1072,6 +1072,7 @@ export function EditorApp() {
             onClick={() => setZoom(scale)}>{scale ? scale * 100 + '%' : t('zoom.fit')}</button>)}
           <button aria-pressed={pan} class={pan ? 'primary' : ''} onClick={() => setPan(!pan)}>{t('zoom.pan')}</button>
         </div>
+        {!other && profile && <div class="hint">{t('pair.project')} · {profile.name}</div>}
         <div class="toolbar">
           {TOOLS.map((tl) => (
             <button

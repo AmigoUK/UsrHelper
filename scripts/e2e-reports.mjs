@@ -29,6 +29,11 @@ try {
   await site.goto('https://qa.invalid/audio');
   const opts = await context.newPage();
   await opts.goto(ext('options.html'));
+  await opts.getByText('Capture shortcuts', { exact: true }).waitFor();
+  assert.deepEqual(await opts.evaluate(async () => (await chrome.commands.getAll())
+    .filter(x => x.name.startsWith('capture-')).map(x => [x.name, x.shortcut]).sort()),
+    [['capture-region', ''], ['capture-visible', '']]);
+  console.log('PASS both Chrome shortcuts start unassigned');
   const changes = opts.getByRole('link', { name: 'What’s new' });
   const updated = context.waitForEvent('page');
   await changes.click();

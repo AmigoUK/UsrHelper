@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.37.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.38.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -76,6 +76,8 @@ W zakładce projektu kliknij **Dodaj szablon błędu** pod polem **Szablon opisu
 Nowe zrzuty i nagrania korzystają z zapisanej treści także po zmianie języka interfejsu. Szablon trafia do eksportu profilu. Aby zacząć pojedynczy opis od zera, przed edycją kliknij **Pisz bez szablonu w tym zgłoszeniu**. Po rozpoczęciu edycji nadal możesz ręcznie zmienić lub usunąć dowolny fragment.
 
 ## 3. Zrzuty ekranu
+
+W ustawieniach wybierz Przypisz skróty w Chrome i znajdź UsrHelper. Ustaw wolną kombinację dla widocznego obszaru lub zaznaczenia. Początkowo oba skróty są puste. Esc anuluje zaznaczenie. Sprawdź sugerowany projekt w edytorze.
 
 W oknie rozszerzenia wybierz Otwórz lub wklej obraz. Wskaż projekt, następnie plik PNG lub JPEG albo wklej obraz. Raport pomija dane strony, urządzenia i czas wykonania zdjęcia.
 
