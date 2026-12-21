@@ -228,6 +228,7 @@ export function RecorderApp() {
       setCameraOn(s.showCameraBubble);
       const p = resolveProfile(s, new URLSearchParams(location.search).get('profile'));
       setProfile(p);
+      setOmit({ reporter: !!p.privacy?.includes('reporter') });
       if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
     });
     void initMicrophone();
@@ -628,7 +629,7 @@ export function RecorderApp() {
   const [preview, setPreview] = useState<ReportMetadata>();
   const revision = () => JSON.stringify([description, !!omit.reporter, moments, reportAnswers(profile?.reportFields, answers)]);
   const guard = useReportGuard((baseline) => !!profile && phase === 'done' &&
-    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', false, [], null])));
+    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', !!profile.privacy?.includes('reporter'), [], null])));
   const metadata = preview && { ...preview, description, fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
 
   const savingRef = useRef(false);
@@ -842,6 +843,7 @@ export function RecorderApp() {
           </> : <button onClick={async () => setPreview(await buildMetadata(savedFiles.map(f => f.path)))}>
             {t('editor.preview')}
           </button>)}
+          {omit.reporter && <div class="hint">{t('review.exclude')} · {t('review.reporter')}</div>}
           <ReportFields fields={profile?.reportFields} answers={answers} change={setAnswers} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />

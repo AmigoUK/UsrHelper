@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.41.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.42.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -36,6 +36,8 @@ The rest of this section covers the manual install, which you only need if your 
 **Updating:** download the new zip, replace the folder contents, and click ⟳ (Reload) next to the extension on `chrome://extensions`.
 
 ## 2. First-time setup
+
+Select fields to exclude in project settings. Review each report before sharing and adjust the exclusions as needed. Reopened drafts keep earlier exclusions. Shared project files omit these settings.
 
 Clean settings tabs refresh automatically. If another tab changes settings while you edit, review the saved values and choose whether to load them or keep your draft. Saving your draft after review replaces those saved settings. Oversized drafts remain editable.
 

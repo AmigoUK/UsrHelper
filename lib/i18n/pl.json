@@ -1,4 +1,6 @@
 {
+  "privacy.defaults": "Domyślnie pomijaj w tym projekcie",
+  "privacy.hint": "Zmień wykluczenia dla jednego raportu w podglądzie. Nie ukrywają pikseli, notatek ani dźwięku. Plik profilu nie zawiera tych ustawień.",
   "archive.again": "Zapisz kolejny ZIP",
   "mailto.manual": "Wiadomość przekracza limit odnośnika e-mail. Skopiuj dane poniżej i ręcznie załącz wymienione pliki.",
   "mailto.zipNote": "Wiadomość skrócona. Pełny raport znajdziesz w pliku report.json wewnątrz ZIP.",

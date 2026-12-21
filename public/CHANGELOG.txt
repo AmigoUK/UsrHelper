@@ -1,10 +1,11 @@
-UsrHelper 0.41.0
+UsrHelper 0.42.0
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.41.0
-From history choose Open report JSON or ZIP. Select an original UsrHelper screenshot ZIP up to 40 MiB to see the report, ordered PNGs and captions together. For repacked files extract report.json first.
+WHAT'S NEW IN 0.42.0
+Select fields to exclude in project settings. Review each report before sharing and adjust the exclusions as needed. Reopened drafts keep earlier exclusions. Shared project files omit these settings.
 
 RECENT UPDATES
+0.41.0  From history choose Open report JSON or ZIP. Select an original UsrHelper screenshot ZIP up to 40 MiB to see the report, ordered PNGs and captions together. For repacked files extract report.json first.
 0.40.4  After saving a ZIP, choose Save another ZIP to repeat the reviewed package. Separate files switches to PNG and JSON. Copy and email reuse the saved attachment.
 0.40.3  Long email drafts keep the build, customer number when included and the final attachment names. A ZIP reminder points to report.json inside the archive. If essential details exceed the link limit, copy the message manually.
 0.40.2  The reader checks the report format separately from the extension version. An unsupported format now has its own warning. Older readers may still need updating.
@@ -33,14 +34,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.41.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.42.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.41.0
-W historii wybierz Otwórz raport JSON lub ZIP. Oryginalny ZIP UsrHelper do 40 MiB pokaże raport, obrazy PNG i podpisy w ustalonej kolejności. Z przepakowanego archiwum najpierw wypakuj report.json.
+CO NOWEGO W 0.42.0
+W ustawieniach projektu wybierz pomijane pola. Przed udostępnieniem sprawdź raport i w razie potrzeby zmień wykluczenia. Wznowione szkice zachowują wcześniejsze wykluczenia. Plik profilu nie zawiera tych ustawień.
 
 OSTATNIE ZMIANY
+0.41.0  W historii wybierz Otwórz raport JSON lub ZIP. Oryginalny ZIP UsrHelper do 40 MiB pokaże raport, obrazy PNG i podpisy w ustalonej kolejności. Z przepakowanego archiwum najpierw wypakuj report.json.
 0.40.4  Po zapisaniu ZIP wybierz Zapisz kolejny ZIP, aby ponownie pobrać sprawdzoną paczkę. Opcja Osobne pliki zapisuje PNG i JSON. Kopiowanie i e-mail korzystają z zapisanego załącznika.
 0.40.3  Długie wiadomości zachowują wersję aplikacji, dołączony numer klienta i końcowe nazwy załączników. Dla ZIP wskazują report.json wewnątrz archiwum. Gdy dane przekraczają limit odnośnika, skopiuj wiadomość ręcznie.
 0.40.2  Czytnik sprawdza format raportu niezależnie od numeru wersji rozszerzenia. Nieobsługiwany format ma własny komunikat. Starszy czytnik może wymagać aktualizacji.

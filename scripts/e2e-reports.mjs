@@ -41,6 +41,8 @@ try {
   const notes = await updated;
   await notes.waitForFunction(() => document.body.textContent.includes('CO NOWEGO'));
   await notes.close();
+  const privacy = opts.locator('fieldset').filter({ has: opts.getByText('Exclude by default for this project') });
+  await privacy.getByLabel('Title and page URL').check();
   await opts.getByLabel('Affected build', { exact: true }).check();
   await opts.getByRole('button', { name: 'Save settings' }).first().click();
   await opts.waitForFunction(async () => (await chrome.storage.sync.get('settings')).settings?.profiles[0].reportFields?.includes('build'));
@@ -67,6 +69,16 @@ try {
   await ed.getByText('Fit', { exact: true }).click();
   assert(!await dirty(ed));
   console.log('PASS pixel zoom and pan leave report clean');
+  await ed.getByText('Preview export', { exact: true }).click();
+  const pageToggle = ed.locator('dialog').getByLabel('Title and page URL');
+  assert(await pageToggle.isChecked());
+  assert.equal(JSON.parse(await ed.locator('dialog pre').innerText()).pageUrl, '');
+  await pageToggle.uncheck();
+  assert.match(JSON.parse(await ed.locator('dialog pre').innerText()).pageUrl, /qa.invalid/);
+  await pageToggle.check();
+  await ed.keyboard.press('Escape');
+  assert(!await dirty(ed));
+  console.log('PASS project privacy default and one-report override');
   await input.fill('Synthetic draft');
   let warned = false;
   ed.once('dialog', async dialog => {

@@ -5,7 +5,7 @@ import { fieldKeys, reportAnswers, type Answers } from '@/lib/reportFields';
 import { cleanImage } from '@/lib/imageImport';
 import { useReportGuard } from '@/lib/reportGuard';
 import { Review } from '@/components/Review';
-import { reviewed, type Exclusions } from '@/lib/reportContext';
+import { privacyKeys, projectPrivacy, reviewed, type Exclusions } from '@/lib/reportContext';
 import { Attachments } from '@/components/Attachments';
 import { alignBounds, alignments, groupBounds, groupOffsets, markerOffsets, type Bounds } from '@/lib/annotations/alignment';
 import { ReportDescription } from '@/components/ReportDescription';
@@ -230,9 +230,11 @@ export function EditorApp() {
   const revision = () => JSON.stringify([description, first().index, first().layers,
     other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
     omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced]);
+  const defaults = projectPrivacy(profile?.privacy);
+  const activePrivacy = privacyKeys.filter(key => key === 'details' ? omitDetails : omit[key]);
   const guard = useReportGuard((baseline) => !!record && (label.trim() !== (record.draft?.label ?? '') || !!cropRect || !!textAnchor.current ||
     revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [], null, record?.mode,
-      false, false, false, false, false, null, false]))));
+      defaults.omitDetails, !!defaults.omit.page, !!defaults.omit.errors, !!defaults.omit.clicks, !!defaults.omit.reporter, null, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -255,6 +257,9 @@ export function EditorApp() {
       const s = await loadSettings();
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
+      const privacy = projectPrivacy(p.privacy, rec.draft?.omit, rec.draft?.omitDetails);
+      setOmit(privacy.omit);
+      setOmitDetails(privacy.omitDetails);
       if (rec.draft && (rec.profileId !== p.id || rec.draft.projectContext !== projectContext(s, p) ||
            rec.draft.fingerprint !== await recipientFingerprint(p))) {
         setChoose(true);
@@ -271,11 +276,10 @@ export function EditorApp() {
       bases.current = [base];
       if (rec.draft) {
         setLabel(rec.draft.label ?? '');
-        const { layers, description, omit, omitDetails } = rec.draft;
+        const { layers, description } = rec.draft;
+        const { omit, omitDetails } = privacy;
         annotations.current = layers;
         setDescription(description);
-        setOmit(omit);
-        setOmitDetails(omitDetails);
         const restored = reportAnswers(p.reportFields, rec.draft.fields ?? {});
         setAnswers(rec.draft.fields ?? {});
         const pair = rec.draft.pair;
@@ -1008,6 +1012,9 @@ export function EditorApp() {
         if (!window.confirm([t('recipient.switch'), p.name, reporterFor(settings.reporter, p)?.customerNo].join('\n'))) return;
         setAnswers({});
       }
+      const privacy = projectPrivacy(p.privacy, omit, omitDetails);
+      setOmit(privacy.omit);
+      setOmitDetails(privacy.omitDetails);
       setProfile(p);
       setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       setChoose(false);
@@ -1234,6 +1241,8 @@ export function EditorApp() {
             onChange={e => { invalidateExport(); setOmitDetails(e.currentTarget.checked); }} />
           {t('editor.omitUrl')}
         </label>
+        {!!activePrivacy.length && <div class="hint">{t('review.exclude')} · {activePrivacy.map(k =>
+          t(k === 'details' ? 'editor.omitUrl' : 'review.' + k)).join(', ')}</div>}
         <button disabled={sidebarDisabled} onClick={() => save('preview')}>{t('editor.preview')}</button>
         {previewError && <div role="alert">{t('editor.previewError')}</div>}
         {conflict && <div role="alert" class="card">

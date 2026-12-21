@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.41.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.42.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -36,6 +36,8 @@ Dalsza część tego rozdziału opisuje instalację ręczną — potrzebujesz je
 **Aktualizacja:** pobierz nowy zip, podmień zawartość folderu i kliknij ⟳ (Odśwież) przy wtyczce na `chrome://extensions`.
 
 ## 2. Pierwsza konfiguracja
+
+W ustawieniach projektu wybierz pomijane pola. Przed udostępnieniem sprawdź raport i w razie potrzeby zmień wykluczenia. Wznowione szkice zachowują wcześniejsze wykluczenia. Plik profilu nie zawiera tych ustawień.
 
 Karty bez zmian odświeżają się automatycznie. Jeśli podczas edycji ustawienia zmienią się w innej karcie, porównaj zapisane wartości ze szkicem. Możesz je wczytać lub zachować szkic. Zapis szkicu po porównaniu zastąpi te ustawienia. Zbyt duży szkic można dalej edytować.
 

@@ -1,3 +1,4 @@
+import { privacyKeys } from '@/lib/reportContext';
 import { fieldKeys } from '@/lib/reportFields';
 import { retentionDays } from '@/lib/captureRetention';
 import { sendToBackground } from '@/lib/messages';
@@ -469,6 +470,17 @@ export function OptionsApp() {
         </div>
         <div class="hint">{t('options.folder.hint')}</div>
 
+        <fieldset>
+          <legend>{t('privacy.defaults')}</legend>
+          {privacyKeys.map(key => <label class="toggle" key={key}>
+            <input type="checkbox" checked={profile.privacy?.includes(key) ?? false} onChange={e => {
+              const keys = privacyKeys.filter(k => k === key ? e.currentTarget.checked : profile.privacy?.includes(k));
+              updateProfile(profile.id, { privacy: keys.length ? keys : undefined });
+            }} />
+            {t(key === 'details' ? 'editor.omitUrl' : 'review.' + key)}
+          </label>)}
+          <p class="hint">{t('privacy.hint')}</p>
+        </fieldset>
         <label for="project-template">{t('options.template.label')}</label>
         <textarea
           id="project-template"

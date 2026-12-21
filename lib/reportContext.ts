@@ -35,3 +35,15 @@ export function reviewed(meta: import('./types').ReportMetadata, omit: Exclusion
   if (omit.errors) result.consoleErrors = [];
   return result;
 }
+
+export const privacyKeys = ['reporter', 'page', 'details', 'clicks', 'errors'] as const;
+export type PrivacyKey = typeof privacyKeys[number];
+
+// Resuming or moving a draft must never undo a previous exclusion.
+export function projectPrivacy(keys: PrivacyKey[] = [], previous: Exclusions = {}, details = false) {
+  const omit = { ...previous };
+  for (const key of privacyKeys) {
+    if (key !== 'details' && keys.includes(key)) omit[key] = true;
+  }
+  return { omit, omitDetails: details || keys.includes('details') };
+}

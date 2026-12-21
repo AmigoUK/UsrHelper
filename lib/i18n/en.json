@@ -1,4 +1,6 @@
 {
+  "privacy.defaults": "Exclude by default for this project",
+  "privacy.hint": "Change exclusions for one report in Preview. They do not hide pixels, notes or audio. Shared profile files omit these preferences.",
   "archive.again": "Save another ZIP",
   "mailto.manual": "This message exceeds the email link limit. Copy the details below and attach the listed files manually.",
   "mailto.zipNote": "Shortened message. The full report is in report.json inside the ZIP.",
