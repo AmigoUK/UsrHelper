@@ -1,3 +1,4 @@
+import { templateAction } from '@/lib/reportTemplate';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { ListField } from '@/components/ListField';
@@ -78,6 +79,7 @@ export function OptionsApp() {
   const { settings, bubblePosition } = draft;
   const cameraCorner = cornerOf(bubblePosition) ?? 'custom';
   const profile = resolveProfile(settings, tabId);
+  const template = templateAction(profile.descriptionTemplate ?? '', lang);
   const edit = (patch: Partial<OptionsState>) => {
     setState(current => current && ({ ...current, draft: { ...current.draft, ...patch } }));
     setSavedToast(false);
@@ -393,15 +395,25 @@ export function OptionsApp() {
         </div>
         <div class="hint">{t('options.folder.hint')}</div>
 
-        <label>{t('options.template.label')}</label>
+        <label for="project-template">{t('options.template.label')}</label>
         <textarea
-          rows={3}
+          id="project-template"
+          aria-describedby="template-hint"
+          rows={template.remove ? 6 : 3}
           value={profile.descriptionTemplate}
           onInput={(e) =>
             updateProfile(profile.id, { descriptionTemplate: e.currentTarget.value })
           }
         />
-        <div class="hint">{t('options.template.hint')}</div>
+        <button type="button" disabled={template.value === null}
+          onClick={() => {
+            if (template.value !== null) updateProfile(profile.id, { descriptionTemplate: template.value });
+          }}>
+          {t(template.remove ? 'options.template.remove' : 'options.template.add')}
+        </button>
+        <div class="hint" id="template-hint">
+          {t(template.value === null ? 'options.template.tooLong' : 'options.template.hint')}
+        </div>
 
         <label>
           <input type="checkbox" checked={!!profile.annotationStyle}

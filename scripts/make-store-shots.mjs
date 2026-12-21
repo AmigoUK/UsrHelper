@@ -24,7 +24,7 @@ const main = (name, top = 0, bg = '#fff') =>
 const whole = (name) => `<div class="shot whole"><img src="${img(name)}"></div>`;
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const str = (v) => `<span class="s">"${esc(v)}"</span>`;
+const str = (v) => `<span class="s">${esc(JSON.stringify(v))}</span>`;
 const key = (k) => `<span class="k">"${k}"</span>: `;
 
 /** An excerpt of the real report file the docs run saved (docs/store-assets/report-sample.json). */
@@ -80,7 +80,7 @@ const SLIDES = [
   {
     file: '05-profiles.png',
     title: 'One setup for the whole team',
-    sub: 'Share recipients, project domains and a customer number in one file. Testers can review the profile before saving.',
+    sub: 'Share recipients, domains and a report template in one project file. Testers can edit the template or write freely.',
     body: whole('settings.png'),
   },
 ];

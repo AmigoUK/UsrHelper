@@ -1,3 +1,4 @@
+import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
@@ -691,13 +692,8 @@ export function EditorApp() {
         )}
 
         <div style="flex: 1; display: flex; flex-direction: column;">
-          <label>{t('editor.description.label')}</label>
-          <textarea
-            style="flex: 1; min-height: 120px; resize: vertical;"
-            value={description}
-            placeholder={t('editor.description.placeholder')}
-            onInput={(e) => { invalidateExport(); setDescription(e.currentTarget.value); }}
-          />
+          <ReportDescription value={description} template={profile?.descriptionTemplate}
+            onChange={text => { invalidateExport(); setDescription(text); }} />
         </div>
 
         <label>

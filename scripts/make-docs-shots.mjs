@@ -142,6 +142,7 @@ await setField('CC', 'pm@yourcompany.com');
 await setField('Subfolder in Downloads', 'UsrHelper/my-project');
 await setField('Profile name', 'ACME');
 await setField('Customer no. for this project', 'QA-42');
+await options.getByRole('button', { name: 'Add bug report template' }).click();
 await options.getByTitle('Add profile').click();
 await setField('Profile name', 'Staging');
 await options.getByRole('tab').first().click();
@@ -149,6 +150,7 @@ await options.getByRole('button', { name: 'Save settings' }).first().click();
 await options.evaluate(() => window.scrollTo(0, 0));
 await options.waitForTimeout(1800); // let the "saved" toast disappear
 await shot(options, 'settings.png');
+await options.getByRole('tabpanel').screenshot({ path: join(OUT, 'project-template.png') });
 // The recording card: toggles and the camera bubble's corner.
 const recCard = options.locator('h2', { hasText: 'Record screencast' }).locator('xpath=following-sibling::div[1]');
 await recCard.scrollIntoViewIfNeeded();
@@ -201,7 +203,7 @@ await editor.waitForTimeout(200);
 await tool('Redact');
 await drag(at(0.252, 0.36), at(0.345, 0.393));
 await editor.getByLabel('Remove queries').check();
-await editor.locator('.editor-sidebar textarea').last().fill('Order #1043 shows a negative total after applying the discount.');
+await editor.locator('#report-description').fill('Steps: Discount order #1043.\n\nExpected: £320 total.\n\nActual: −£320 total.');
 await editor.waitForTimeout(300);
 await shot(editor, 'editor.png');
 

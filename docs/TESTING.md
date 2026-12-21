@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, four Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer.
+This runs TypeScript, Vitest, npm audit, ZIP creation, four Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0.
 
 ```bash
 npm run compile
@@ -66,12 +66,22 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.16.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.17.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Guided reports
+
+The main Chromium suite checks EN and PL presets, draft changes, switching projects, profile export and import, plain text, screenshot JSON and Markdown, and the recording description.
+
+For a human comparison use the [sample invoice report](https://attv.uk/projects/usrhelper.html#sample-report) as the scoring reference. Give testers the invoice scenario without showing them the finished report. Use a second similar invoice with different figures and alternate which mode comes first. Keep the project, device and capture method the same.
+
+1. Time each attempt from opening the description to a report ready to share. Exclude one-time settings changes.
+2. Give one point each for reproducible steps, an explicit expected result and the observed result. Empty headings earn no points.
+3. Record time, score out of three and any unwanted edits for each mode. Compare paired results before drawing conclusions about writing speed.
 
 ## Screenshot sharing
 

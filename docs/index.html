@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.16.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.17.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -114,6 +114,10 @@
 <p><img src="manual/images/settings-recording.png" alt="Recording settings — toggles and the camera bubble&#39;s corner"></p>
 <p>Click <strong>Save settings</strong> at the top or bottom of the page. Both buttons become available when a value changes. Chrome warns before closing or reloading with unsaved changes. Language switches immediately.</p>
 <p>Use <strong>+</strong> to add a project tab. <strong>Set as default</strong> moves the ★ to that project. The project customer number replaces your general number in reports, emails and copied text. Leave it blank to keep the general number. List project domains separated by commas, for example <code>app.example.com, *.staging.example.com</code>. With error capture enabled, the extension captures <code>console.error</code> on domains listed in any profile. Disabled click paths and errors stay out of temporary captures. Closing the editor discards the unsaved capture. All lists start empty.</p>
+<h3 id="optional-bug-report-template">Optional bug report template</h3>
+<p>Open a project tab and click <strong>Add bug report template</strong> under <strong>Description template</strong>. Steps, Expected and Actual appear below any existing text. Edit the wording as needed and click <strong>Save settings</strong>. To undo the insertion, click <strong>Remove bug report template</strong> while the added sections are unchanged. Leaving the field empty keeps free text as the default.</p>
+<p><img src="manual/images/project-template.png" alt="Project with the bug report template"></p>
+<p>New screenshots and recordings use the saved wording, even after you change the interface language. The project export includes it. To start one report from scratch, choose <strong>Use free text for this report</strong> before editing. Once you edit the description, you can still change or delete any text manually.</p>
 <h2 id="3-screenshots">3. Screenshots</h2>
 <p>Click the <strong>U</strong> icon in the toolbar:</p>
 <p><img src="manual/images/popup.png" alt="Extension popup"></p>
@@ -259,7 +263,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.16.0 · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.17.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -322,6 +326,10 @@
 <p><img src="manual/images/settings-recording.png" alt="Ustawienia nagrywania — przełączniki i róg dymka z kamerką"></p>
 <p>Kliknij <strong>Zapisz ustawienia</strong> u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.</p>
 <p>Przycisk <strong>+</strong> dodaje zakładkę projektu. Kliknij <strong>Ustaw jako domyślny</strong>, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. <code>app.example.com, *.staging.example.com</code>. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia <code>console.error</code> na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.</p>
+<h3 id="opcjonalny-szablon-błędu">Opcjonalny szablon błędu</h3>
+<p>W zakładce projektu kliknij <strong>Dodaj szablon błędu</strong> pod polem <strong>Szablon opisu</strong>. Pod dotychczasową treścią pojawią się trzy sekcje — kroki do odtworzenia, oczekiwany wynik i rzeczywisty wynik. Dostosuj tekst i kliknij <strong>Zapisz ustawienia</strong>. Dopóki dodane sekcje pozostają bez zmian, możesz cofnąć ich dodanie przyciskiem <strong>Usuń szablon błędu</strong>. Pozostaw puste pole, jeśli wolisz domyślnie pisać własny opis.</p>
+<p><img src="manual/images/project-template.png" alt="Projekt z szablonem błędu"></p>
+<p>Nowe zrzuty i nagrania korzystają z zapisanej treści także po zmianie języka interfejsu. Szablon trafia do eksportu profilu. Aby zacząć pojedynczy opis od zera, przed edycją kliknij <strong>Pisz bez szablonu w tym zgłoszeniu</strong>. Po rozpoczęciu edycji nadal możesz ręcznie zmienić lub usunąć dowolny fragment.</p>
 <h2 id="3-zrzuty-ekranu">3. Zrzuty ekranu</h2>
 <p>Kliknij ikonę <strong>U</strong> na pasku:</p>
 <p><img src="manual/images/popup.png" alt="Popup wtyczki"></p>

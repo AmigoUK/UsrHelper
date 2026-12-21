@@ -127,10 +127,17 @@ check('Default language is EN', (await options.textContent('h1')).includes('UsrH
 await options.selectOption('select', 'pl');
 await options.waitForTimeout(300);
 check('Switch to PL translates UI', (await options.textContent('h1')).includes('Ustawienia UsrHelper'));
+const projectTemplate = options.locator('#project-template');
+await options.getByRole('button', { name: 'Dodaj szablon błędu' }).click();
+check('Polish template is inserted into the existing field',
+  await projectTemplate.inputValue() === 'Kroki do odtworzenia:\n\nOczekiwany wynik:\n\nRzeczywisty wynik:');
 await options.selectOption('select', 'en');
 await options.waitForTimeout(300);
 check('Switch back to EN works', (await options.textContent('h1')).includes('UsrHelper Settings'));
 
+await options.getByRole('button', { name: 'Remove bug report template' }).click();
+const preset = 'Steps:\n\nExpected:\n\nActual:';
+const addTemplate = options.getByRole('button', { name: 'Add bug report template' });
 const footer = await options.textContent('.app-footer').catch(() => '');
 check('Credit footer with version', footer.includes('attv.uk') && /v\d+\.\d+\.\d+/.test(footer), footer.trim().slice(0, 80));
 
@@ -161,6 +168,14 @@ const saveOptions = async (button = saveButtons.first()) => {
 };
 check('Both Save buttons start disabled', await saveButtons.count() === 2 &&
   await saveButtons.first().isDisabled() && await saveButtons.last().isDisabled());
+await projectTemplate.fill('Customer reference:');
+await addTemplate.click();
+check('Adding a template preserves the custom draft and does not save it',
+  await projectTemplate.inputValue() === 'Customer reference:\n\n' + preset &&
+  !(await currentSettings())?.profiles[0].descriptionTemplate);
+await options.getByRole('button', { name: 'Remove bug report template' }).click();
+check('Removing the preset restores the custom text', await projectTemplate.inputValue() === 'Customer reference:');
+await projectTemplate.fill('');
 await setField('Company', 'temporary');
 check('Editing enables Save without persisting', await saveButtons.last().isEnabled() &&
   !(await currentSettings())?.reporter.company);
@@ -202,6 +217,11 @@ await saveOptions();
 const tabs = options.getByRole('tab');
 const initialDefault = (await currentSettings()).activeProfileId;
 await options.getByTitle('Add profile').click();
+await addTemplate.click();
+await tabs.first().click();
+check('A template stays in its own project', await projectTemplate.inputValue() === '');
+await tabs.last().click();
+check('Switching tabs keeps the draft preset', await projectTemplate.inputValue() === preset);
 await setField('Customer no. for this project', 'TEMP');
 await saveOptions();
 check('New tab selected, default unchanged', await tabs.count() === 2 &&
@@ -226,6 +246,7 @@ await setField('CC', 'boss@example.com');
 await setField('Subfolder in Downloads', 'UsrHelper/e2e');
 await setField('Clip length (minutes)', '1');
 await setField('Maximum total recording (minutes)', '2');
+await addTemplate.click();
 await saveOptions();
 const stored = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings))));
 const prof = stored?.profiles?.[0];
@@ -426,7 +447,13 @@ const hasClickPath = (await clickPathBtn.count()) > 0;
 if (hasClickPath) await clickPathBtn.click();
 check('Click path can be stamped onto the screenshot', hasClickPath);
 
-await editor.locator('.editor-sidebar textarea').last().fill('E2E report description');
+const descriptionField = editor.getByLabel('Description', { exact: true });
+check('Screenshot inherits the saved project template', await descriptionField.inputValue() === preset);
+await editor.getByText('Use free text for this report').click();
+check('Free text leaves project settings unchanged', await descriptionField.inputValue() === '' &&
+  (await currentSettings()).profiles[0].descriptionTemplate === preset);
+const filledReport = 'Steps: Save invoice 42.\n\nExpected: Total includes VAT.\n\nActual: VAT omitted.';
+await descriptionField.fill(filledReport);
 const beforeSave = idsOf(await completedDownloads());
 await editor.locator('button:has-text("💾")').click();
 await editor.waitForSelector('text=Saved to Downloads/', { timeout: 15000 }).catch(() => {});
@@ -440,7 +467,7 @@ if (jsonItem && existsSync(jsonItem.filename)) {
   const meta = JSON.parse(readFileSync(jsonItem.filename, 'utf8'));
   check(
     'JSON has description/url/environment/clickPath',
-    meta.description === 'E2E report description' && meta.pageUrl.includes('short.html') && !!meta.environment?.userAgent && meta.clickPath.length >= 2,
+    meta.description === filledReport && meta.pageUrl.includes('short.html') && !!meta.environment?.userAgent && meta.clickPath.length >= 2,
     `clicks=${meta.clickPath?.length} errors=${meta.consoleErrors?.length}`,
   );
   check('JSON captured the synthetic console error', meta.consoleErrors?.some((e) => e.message.includes('E2E synthetic error')), meta.consoleErrors?.[0]?.message?.slice(0, 60));
@@ -495,13 +522,13 @@ const clipboard = await pasteBox.inputValue();
 check(
   'Save + Copy puts the Markdown report in the clipboard',
   clipboard.startsWith('## ') &&
-    clipboard.includes('E2E report description') &&
+    clipboard.includes(filledReport) &&
     clipboard.includes('| Environment |') &&
     /- `UsrHelper\/e2e\/UsrHelper_[\d-_]+\.png`/.test(clipboard),
   clipboard.split('\n')[0]?.slice(0, 60),
 );
 // Leave the description as the later checks found it.
-await pasteBox.fill('E2E report description');
+await pasteBox.fill(filledReport);
 
 // Rate / request-a-feature calls to action, where the user has just finished a
 // report. A typo in either URL would silently send people nowhere.
@@ -769,7 +796,9 @@ try {
 check('Camera burned into the recording bottom-left while no page shows the bubble', camOk, camDetail);
 
 const beforeRecJson = idsOf(await completedDownloads());
+check('Recording inherits the same preset', await recorder.locator('.card textarea').inputValue() === preset);
 await recorder.locator('.card textarea').fill('E2E screencast description');
+check('Editing removes the one-click reset', await recorder.getByText('Use free text for this report').count() === 0);
 await recorder.locator('button:has-text("💾")').click();
 const recJson = (await waitNewDownloads(beforeRecJson, 1, 15000)).filter((d) => d.mime === 'application/json');
 check('Screencast companion JSON saved', recJson.length > 0);
@@ -819,7 +848,7 @@ check(
 const original = await currentSettings();
 const second = {
   ...original.profiles[0], id: 'second', name: 'Second', domains: ['localhost'],
-  emailTo: ['second@example.com'], customerNo: 'P-2', clipMinutes: 17,
+  emailTo: ['second@example.com'], customerNo: 'P-2', clipMinutes: 17, descriptionTemplate: '',
 };
 await sw.evaluate(settings => chrome.storage.sync.set({ settings }), {
   ...original, profiles: [{ ...original.profiles[0], domains: [] }, second],
@@ -840,6 +869,8 @@ const nextEditor = context.waitForEvent('page', { predicate: p => p.url().includ
 await choice.locator('button.primary').evaluate(button => button.click());
 const projectEditor = await nextEditor;
 await projectEditor.waitForSelector('canvas');
+check('Project without a preset opens in free text mode', await projectEditor.locator('#report-description').inputValue() === '' &&
+  await projectEditor.getByText('Use free text for this report').count() === 0);
 await projectEditor.evaluate(() => { window.open = url => { window.testMail = url; }; });
 const previousFiles = idsOf(await completedDownloads());
 await projectEditor.getByText('Save + Email', { exact: false }).click();
@@ -919,6 +950,7 @@ if (exportedFile && existsSync(exportedFile.filename)) {
   }, 'imported profile stored');
   const after = await sw.evaluate(() => new Promise((r) => chrome.storage.sync.get('settings', (v) => r(v.settings))));
   const added = after?.profiles?.[after.profiles.length - 1];
+  check('The shared profile retains the preset', added?.descriptionTemplate === preset);
   check(
     'Saving adds the imported profile without changing the default',
     after?.profiles?.length === profilesBefore + 1 &&

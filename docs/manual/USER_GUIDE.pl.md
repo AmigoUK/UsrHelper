@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.16.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.17.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -56,6 +56,14 @@ Ustaw kolejno:
 Kliknij **Zapisz ustawienia** u góry lub na dole strony. Oba przyciski uaktywniają się po zmianie wartości. Jeśli zamkniesz lub odświeżysz kartę przed zapisem, Chrome poprosi o potwierdzenie. Język zmienia się od razu.
 
 Przycisk **+** dodaje zakładkę projektu. Kliknij **Ustaw jako domyślny**, by przenieść ★ na ten projekt. Numer klienta w projekcie zastępuje numer ogólny w raporcie, wiadomości i skopiowanym tekście. Zostaw pole puste, by korzystać z numeru ogólnego. Domeny projektu oddziel przecinkami, np. `app.example.com, *.staging.example.com`. Po włączeniu przechwytywania błędów rozszerzenie uwzględnia `console.error` na domenach ze wszystkich profili. Wyłączone ścieżki kliknięć i błędy nie trafiają do tymczasowej kopii zrzutu. Zamknięcie karty edytora usuwa niezapisany zrzut. Początkowo wszystkie listy są puste.
+
+### Opcjonalny szablon błędu
+
+W zakładce projektu kliknij **Dodaj szablon błędu** pod polem **Szablon opisu**. Pod dotychczasową treścią pojawią się trzy sekcje — kroki do odtworzenia, oczekiwany wynik i rzeczywisty wynik. Dostosuj tekst i kliknij **Zapisz ustawienia**. Dopóki dodane sekcje pozostają bez zmian, możesz cofnąć ich dodanie przyciskiem **Usuń szablon błędu**. Pozostaw puste pole, jeśli wolisz domyślnie pisać własny opis.
+
+![Projekt z szablonem błędu](images/project-template.png)
+
+Nowe zrzuty i nagrania korzystają z zapisanej treści także po zmianie języka interfejsu. Szablon trafia do eksportu profilu. Aby zacząć pojedynczy opis od zera, przed edycją kliknij **Pisz bez szablonu w tym zgłoszeniu**. Po rozpoczęciu edycji nadal możesz ręcznie zmienić lub usunąć dowolny fragment.
 
 ## 3. Zrzuty ekranu
 

@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Add Steps, Expected and Actual to a project's description template in English or Polish. Existing text stays above the new sections. Save settings to use the template for new screenshots and recordings.
+- Choose free text for a single report before editing. The project template stays intact and travels with profile exports.
 
 ## [0.16.0] — 2026-12-21
 

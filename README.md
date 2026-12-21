@@ -44,6 +44,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 - **Markdown hand-off:** one click copies the same report as Markdown — heading, metadata table, sticky notes, console errors, file names — ready to paste into Jira, GitHub/GitLab issues or Teams instead of retyping it.
 - Report history in the popup (thumbnails, show file, re-email).
 - **Settings** have Save buttons at the top and bottom. Chrome warns before you leave with unsaved changes. Each project has a tab and can override your general customer number.
+- **Guided reports** are optional. In a project tab, click **Add bug report template** and save settings. New screenshots and recordings start with Steps, Expected and Actual. Edit the wording or use free text for one report.
 - **Project profiles** control recipients, folder, template and recording limits. The popup suggests the first profile matching the page domain or the starred default. Your choice applies to one capture or recording. Export shares the open project, including its project customer number and optional annotation defaults. Review imported settings and click **Save settings** to keep them.
 - UI in **English** (default) and **Polish**.
 

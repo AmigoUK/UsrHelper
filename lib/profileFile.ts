@@ -1,3 +1,4 @@
+import { MAX_TEMPLATE } from './reportTemplate';
 import { readStyle } from './annotations/style';
 import { parseDomainList } from './domainScope';
 import { sanitizeSubfolder } from './filenames';
@@ -17,7 +18,6 @@ const VERSION = 1;
 
 const MAX_NAME = 60;
 const MAX_PREFIX = 60;
-const MAX_TEMPLATE = 2000;
 const MAX_RECIPIENTS = 20;
 const MAX_DOMAINS = 20;
 

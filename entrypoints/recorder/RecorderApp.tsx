@@ -1,3 +1,4 @@
+import { ReportDescription } from '@/components/ReportDescription';
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { buildBaseName, clipFilename, companionFilename } from '@/lib/filenames';
@@ -633,13 +634,8 @@ export function RecorderApp() {
             ))}
           </ul>
 
-          <label>{t('editor.description.label')}</label>
-          <textarea
-            rows={4}
-            value={description}
-            placeholder={t('editor.description.placeholder')}
-            onInput={(e) => setDescription(e.currentTarget.value)}
-          />
+          <ReportDescription value={description} template={profile?.descriptionTemplate}
+            onChange={setDescription} />
           <div class="row" style="margin-top: 10px;">
             <button class="primary" disabled={phase !== 'done'} onClick={() => void saveReport('none')}>
               💾 {t('common.save')}
