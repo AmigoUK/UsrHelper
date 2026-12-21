@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.15.0] — 2026-12-21
+
 ### Added
 - Text size and step diameter have separate controls. Choose a local sans serif, serif or monospace font and toggle the contrast outline.
 - Rectangles, ellipses and arrows support solid, dashed and dotted lines. Solid remains the default.
@@ -256,7 +260,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.2...v0.13.0
