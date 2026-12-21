@@ -7,9 +7,7 @@ sessions.
 
 ## Release queue
 
-Approved releases in order.
-
-- v0.50.0 Print a reviewed report or save it as PDF from Chrome
+All seven releases through v0.50.0 have shipped.
 
 ## Under review
 
@@ -22,6 +20,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Print a reviewed report or save it as PDF** in v0.50.0.
 - **Finish a report for completed recording clips** in v0.49.0.
 - **Annotate a paused video frame** in v0.48.0.
 - **Play clips without recording markers** in v0.47.0.

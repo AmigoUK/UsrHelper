@@ -41,7 +41,11 @@ UsrHelper has one purpose: **capturing deployment feedback** — annotated scree
 
 **Decision (2026-07-17):** keep `<all_urls>` and accept the likely in-depth manual review (1–2 weeks). Downgrading to `activeTab`+on-demand injection would silently break the click-path, pre-capture console context, and cross-tab recording overlays — core product value.
 
-## Verified compliance state (v0.4.2)
+## Package checks for v0.50.0
+
+Use [the current submission pack](SUBMISSION.md) for the listing, screenshots, reviewer notes and changelog. Compared with v0.45.0 the manifest keeps the same permissions, host access, commands and web-accessible resources. The package includes English and Polish release notes. The user can select a WebM, send a paused frame to the local editor, create a report from completed clips or open Chrome’s print dialog. Review the destination and browser headers when printing.
+
+## Historical compliance checks (v0.4.2)
 
 - [x] Manifest V3, `background.service_worker`, `action.default_popup`, `host_permissions` separated.
 - [x] **No remote code, no `eval`/`new Function`** — verified by grep over sources and the built bundle.

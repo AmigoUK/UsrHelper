@@ -1,4 +1,10 @@
 {
+  "print.preview": "Podgląd wydruku",
+  "print.action": "Drukuj lub zapisz jako PDF",
+  "print.back": "Wróć do raportu",
+  "print.hint": "Sprawdź tekst i obrazy. W Chrome wybierz Zapisz jako PDF lub drukarkę. Sprawdź podział stron i wyłącz nagłówki i stopki przeglądarki, aby pominąć adres strony.",
+  "print.noImages": "JSON zawiera tylko odwołania do obrazów. Aby je dołączyć, otwórz oryginalny ZIP.",
+  "print.noVideo": "Wydruk zawiera odwołania do klipów i dostępne znaczniki. Film i dźwięk pozostają osobno.",
   "recover.create": "Utwórz raport",
   "recover.project": "Wybierz projekt",
   "recover.hint": "Lista zawiera tylko zapisane klipy. Ostatniej części może brakować. Dodaj nowy opis. Zapis nie wysyła e-maila ani danych zgłaszającego.",

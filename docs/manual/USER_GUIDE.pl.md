@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.49.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.50.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -260,6 +260,8 @@ Popup pokazuje **ostatnie zgłoszenia** z miniaturami:
 
 ## 7. Co zawiera raport
 
+Otwórz oryginalny ZIP ze zrzutami w czytniku i wybierz Podgląd wydruku. Sprawdź tekst i obrazy, następnie wybierz Drukuj lub zapisz jako PDF. Długie obrazy zajmują kilka stron. Sam JSON zawiera nazwy plików. Nagrania pozostają osobno. Sprawdź nagłówki i stopki Chrome.
+
 W ustawieniach projektu wpisz opcjonalny limit pojedynczego pliku lub sumy w MB. Przed wysłaniem lub skopiowaniem sprawdź nazwy, rozmiary i ostrzeżenia. Anulowanie zachowuje pliki. Limity nie trafiają do eksportu profilu i nie gwarantują dostarczenia.
 
 Przed utworzeniem ZIP sprawdź limit pikseli. Przytnij duży obraz lub zapisz osobne pliki PNG. Gdy dane przekraczają limit czytnika, skróć opis lub zachowaj sprawdzone dane w osobnym pliku tekstowym.
@@ -270,7 +272,7 @@ Długie wiadomości zachowują wersję aplikacji, dołączony numer klienta i ko
 
 Czytnik sprawdza format raportu niezależnie od numeru wersji rozszerzenia. Nieobsługiwany format ma własny komunikat. Starszy czytnik może wymagać aktualizacji.
 
-W podglądzie eksportu sprawdź raport i wykluczenia, a następnie wybierz Przygotuj ZIP. Przed zapisem sprawdź nazwy, rozmiar i JSON. Rozpakuj obrazy PNG, report.json oraz report.md lokalnie. Użyj osobnych plików dla nagrań lub gdy obrazy przekraczają łącznie 32 MiB albo JSON przekracza 2 MiB.
+W podglądzie eksportu sprawdź raport i wykluczenia, a następnie wybierz Przygotuj ZIP. Przed zapisem sprawdź nazwy, rozmiar i JSON. Rozpakuj obrazy PNG, report.json oraz report.md lokalnie. Zapisz osobne pliki dla nagrań lub gdy obrazy przekraczają łącznie 32 MiB. Jeśli JSON przekracza 2 MiB, skróć raport lub zapisz kopię tekstową.
 
 Ponowny e-mail korzysta ze skrótu w historii. Wybierz Otwórz raport JSON, aby odczytać plik do 2 MiB wraz z polami, podpisami, notatkami i znacznikami nagrania. Kopiuj jako Markdown umieszcza tekst w bloku kodu.
 

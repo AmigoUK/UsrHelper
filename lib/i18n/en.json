@@ -1,4 +1,10 @@
 {
+  "print.preview": "Print preview",
+  "print.action": "Print or save as PDF",
+  "print.back": "Back to report",
+  "print.hint": "Check the text and images. In Chrome choose Save as PDF or a printer. Check page breaks and turn off browser headers and footers to omit the page address.",
+  "print.noImages": "This JSON contains references only. Open the original ZIP to include images.",
+  "print.noVideo": "Only clip references and available markers are printed. Video and audio stay separate.",
   "recover.create": "Create report",
   "recover.project": "Choose project",
   "recover.hint": "Only completed clips are listed. The final part may be incomplete. Add a fresh description. No reporter details or email are sent.",

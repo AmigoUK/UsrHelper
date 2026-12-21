@@ -72,6 +72,18 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - Record through a clip split with markers on both sides of a pause. Load the JSON and associate each local clip. Check rejection of a known wrong filename, explicit confirmation of a renamed file, no autoplay and offsets within one second.
 - Review the [coverage table](ROADMAP-v0.40-v0.45.md#test-coverage-to-add-alongside-the-releases). Missing summaries or failed suites mean an incomplete release run.
 
+## Regression checks for 0.45.1 through 0.50.0
+
+Use the [synthetic reproduction cases](ROADMAP.md#reproduction-notes) with disposable profiles and a trusted release ZIP. Record the actual build, browser, devices and results.
+
+- Restore a draft from 0.45.0 and check the build field, then save and reopen the report as a ZIP.
+- A 1600 × 15000 screenshot must open. At 1600 × 15500 expect a pixel warning before downloading a ZIP. Save an oversized UTF-8 description as text and retry with a shorter description. Check that only the successful report enters history.
+- On an 18000 CSS pixel page, check the warning after saving and restoring a draft, cancel the partial export and confirm no download occurred.
+- Set per-file and combined attachment limits of 1 and 2 MB. Simulate two files of 1,000,001 bytes each. Check individual and total warnings, cancel and verify both files remain.
+- Open a recording without markers, select the second part and pause twice. Compare both editor previews to the decoded frames. Verify timestamps and absence of original report data.
+- Remove the middle download from a three-part session. Cancel recovery once, simulate a failed JSON download and retry. Reopen the single history entry and check original parts 1 and 3.
+- Print a pair of masked images with Polish captions and a long description to A4 and Letter. Verify redaction in rendered pages and absence of unreviewed text in extracted PDF text. The round-trip suite checks ten slices for a 15000 pixel image and one summary page on both paper sizes.
+
 ## Release verification for 0.45.0
 
 The Linux Chromium run passed 301 unit tests, 114 main browser checks and 53 resilience checks. A separate upgrade from 0.40.0 preserved a saved draft and the new reader opened a ZIP produced after the upgrade. The recording checks used simulated media devices. Physical cameras, microphones and pasting into a live issue tracker still need manual checks.
@@ -86,7 +98,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, ten Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
+This runs TypeScript, Vitest, npm audit, ZIP creation, twelve Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -103,6 +115,8 @@ xvfb-run -a node scripts/e2e-roadmap.mjs
 xvfb-run -a node scripts/e2e-reports.mjs
 xvfb-run -a node scripts/e2e-keys.mjs
 xvfb-run -a node scripts/repro-throttle.mjs
+xvfb-run -a node scripts/e2e-roundtrip.mjs
+xvfb-run -a node scripts/e2e-recovery.mjs
 npm run test:resilience
 ```
 
@@ -110,7 +124,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.49.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.50.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

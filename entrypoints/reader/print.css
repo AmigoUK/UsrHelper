@@ -1,0 +1,30 @@
+.print-review header { margin-bottom: 1rem; }
+.paper {
+  color: #182435;
+  background: white;
+  padding: 6%;
+  overflow-wrap: anywhere;
+}
+.paper h2 { margin: 0 0 1rem; color: #193858; }
+.paper pre {
+  background: transparent;
+  color: inherit;
+  font: 11pt/1.45 system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+}
+.paper figure { margin: 1.5rem 0 0; break-inside: avoid; }
+.paper figcaption { font-weight: 600; margin-bottom: 0.5rem; }
+.print-slice { position: relative; overflow: hidden; }
+.print-slice img { width: 100%; height: auto; display: block; position: absolute; left: 0; }
+@media print {
+  @page { margin: 16mm; }
+  body, main { background: white; padding: 0 !important; margin: 0; }
+  main { max-width: none !important; }
+  .print-review header { display: none; }
+  .paper { max-width: 166mm; margin: 0 auto; padding: 0; }
+  .paper figure { break-before: page; margin: 0; }
+}

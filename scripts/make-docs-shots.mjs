@@ -239,7 +239,8 @@ await editor.locator('dialog img').evaluate(img => img.decode());
 await shot(editor, 'export-preview.png');
 
 // Save so the popup history has an entry.
-await editor.locator('button:has-text("💾")').click();
+await editor.keyboard.press('Escape');
+await editor.getByRole('button', { name: /💾 Save$/ }).click();
 await editor.waitForSelector('text=Saved to Downloads/', { timeout: 15000 }).catch(() => {});
 await editor.getByRole('button', { name: 'Copy image' }).scrollIntoViewIfNeeded();
 await shot(editor, 'editor-saved.png');

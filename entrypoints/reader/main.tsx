@@ -1,3 +1,4 @@
+import { PrintReport } from './PrintReport';
 import { ClipPlayer } from '@/components/ClipPlayer';
 import { ImagePair } from '@/components/ImagePair';
 import { render } from 'preact';
@@ -11,6 +12,7 @@ import { copyText } from '@/lib/clipboard';
 
 function Reader() {
   const { t } = useT();
+  const [printing, setPrinting] = useState(false);
   const [report, setReport] = useState<ReportMetadata>();
   const [images, setImages] = useState<string[]>([]);
   useEffect(() => () => images.forEach(url => URL.revokeObjectURL(url)), [images]);
@@ -40,6 +42,9 @@ function Reader() {
     }
   }
   return <main style="max-width:820px;margin:auto;padding:24px">
+    {printing && report && body && <PrintReport report={report} body={body} images={images}
+      close={() => { setPrinting(false); window.scrollTo(0, 0); }} />}
+    <div hidden={printing}>
     <h1>{t('reader.open')}</h1>
     <p>{t('reader.hint')}</p>
     <input type="file" accept=".json,.zip,application/json,application/zip" aria-label={t('reader.open')}
@@ -60,11 +65,17 @@ function Reader() {
           const ok = await copyText(safeMarkdown(body));
           if (id === generation.current) setStatus(ok ? 'reader.copied' : 'clipboard.error');
         }}>{t('reader.copy')}</button>
+        <button onClick={() => {
+          document.querySelector('video')?.pause();
+          setPrinting(true);
+          window.scrollTo(0, 0);
+        }}>{t('print.preview')}</button>
         <button onClick={() => open()}>{t('reader.clear')}</button>
       </div>
       {status === 'clipboard.error' && <textarea readOnly value={safeMarkdown(body)} />}
     </section>}
     {status && <p role="status">{t(status)}</p>}
+    </div>
   </main>;
 }
 

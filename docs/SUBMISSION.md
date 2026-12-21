@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.49.0
+# Chrome Web Store update · UsrHelper 0.50.0
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.49.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.49.0/usrhelper-0.49.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.49.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.50.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.50.0/usrhelper-0.50.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.50.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,41 +15,19 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.49.0
+WHAT'S NEW IN 0.50.0
 
-In Clips without a report choose Create report. Select a project and check the original part numbers and recipients. Describe what happened and confirm any missing parts. Save creates a JSON report for available clips only. Lost video and previous answers cannot be restored.
+Open an original screenshot ZIP in the reader and choose Print preview. Check the text and each image, then choose Print or save as PDF. Tall images span several pages. JSON alone lists filenames. Recordings remain separate. Check Chrome headers and footers before sharing.
 
 RECENT UPDATES
 
-• Pause a local WebM, optionally include the clip time and choose Annotate paused frame. Select a project. The editor starts without reporter details in the export. Redact visible personal information, including the camera image. The video stays separate.
-
-• Open a recording JSON and select any part, including recordings without markers. Check the expected name, choose the local WebM and press Play. Switching clips closes the previous file.
-
-• In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
-
-• Pages taller than 16,000 CSS pixels show the captured and original height. The warning stays in drafts, Preview and the report. Confirm before saving or scroll to the missing section and capture that region separately.
-
-• Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
-
-• Open a recording report and choose a local WebM clip to jump to a marker. Playback stays paused until you start it. When seeking is unavailable the report still shows the expected filename and time.
-
-• Use separate fields for steps and results with the built-in bug report template.
-• Compare two screenshots side by side or with a keyboard-accessible slider.
-• Save default privacy exclusions per project and review them for each report.
-• Read original UsrHelper screenshot ZIPs locally with their images and captions.
-• Keep draft answers across project changes and retain attachment names in long emails.
-• Send a screenshot report as one ZIP. Check the images, file names and size before saving. The archive contains one or two final PNGs, the reviewed JSON and a Markdown summary. Separate downloads are still available.
-• Read a saved JSON report offline and copy the summary as Markdown.
-• Assign optional keyboard shortcuts for visible or selected areas.
-• Zoom and pan to place annotations and masks precisely.
-• Name local drafts and find them by project. Save conflicting edits separately.
-• Copy or email a saved report without downloading it twice. Verify changed recipients.
-• Choose optional project fields for severity, reproducibility and affected build.
-• Compare two screenshots in one report. Redact each separately and add captions.
-• Mark a moment while recording so the recipient knows which clip and time to check.
-• Open or paste a PNG or JPEG to annotate a screenshot from another device.
-• Save an editable local draft for 24 hours or seven days.
-• Get a warning before leaving unsaved edits. Retry partial saves without duplicate downloads.
+• Finish a report for saved clips after interruption. Review gaps and original part numbers.
+• Play recordings without markers or annotate a paused frame as a new screenshot.
+• Choose optional project limits for individual attachments and the total size.
+• Review incomplete full-page captures and check report compatibility before saving.
+• Open a screenshot ZIP offline. Compare two images, read captions and copy a Markdown summary.
+• Choose project privacy defaults and use separate fields for steps and results.
+• Save local drafts and find them by project. Verify changed recipients before email.
 
 WHAT IT IS FOR
 
@@ -74,7 +52,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.49.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.50.0/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper
@@ -90,11 +68,11 @@ https://github.com/AmigoUK/UsrHelper
 | Promotional video | `https://youtu.be/UESEtxdViBM` (unchanged; it predates the live camera bubble) |
 
 
-These assets show an earlier interface. Verify the images against this version before reuse.
+The five screenshots were regenerated from v0.50.0 with synthetic project data and simulated camera input. The promotional video is older.
 
 ## 4. Privacy and reviewer notes
 
-Review [permission justifications](STORE_LISTING.md), the dashboard data disclosures and the [published privacy policy](https://amigouk.github.io/UsrHelper/privacy.html) before submitting. Confirm the hosted policy contains the draft, import, marker, privacy defaults, ZIP reader and local playback disclosures.
+Review [permission justifications](STORE_LISTING.md), the dashboard data disclosures and the [published privacy policy](https://amigouk.github.io/UsrHelper/privacy.html) before submitting. Confirm the hosted policy contains the draft, import, marker, privacy defaults, ZIP reader, local playback, paused frame, recovery and printing disclosures.
 
 Suggested reviewer note
 

@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.49.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.50.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -260,6 +260,8 @@ The popup lists your **recent reports** with thumbnails:
 
 ## 7. What a report contains
 
+Open an original screenshot ZIP in the reader and choose Print preview. Check the text and each image, then choose Print or save as PDF. Tall images span several pages. JSON alone lists filenames. Recordings remain separate. Check Chrome headers and footers before sharing.
+
 In project settings enter an optional per-file or total limit in decimal MB. Review final filenames, byte counts and warnings before email or copy. Cancel keeps saved files. Limits stay out of shared profile files and do not guarantee delivery.
 
 Large images show their pixel limits before packaging. Crop or save separate PNGs. If report data exceeds the reader limits, shorten the description or keep the reviewed data as a separate text file.
@@ -270,7 +272,7 @@ Long email drafts keep the build, customer number when included and the final at
 
 The reader checks the report format separately from the extension version. An unsupported format now has its own warning. Older readers may still need updating.
 
-In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.
+In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. Use separate files for recordings or when images exceed 32 MiB combined. If JSON exceeds 2 MiB, shorten the report or save a plain text copy.
 
 Email again uses a history summary. Choose Open report JSON to read the companion file up to 2 MiB, including fields, captions, notes and recording markers. Copy as Markdown keeps the text inside a code block.
 
