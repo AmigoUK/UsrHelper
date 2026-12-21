@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.28.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.29.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -155,6 +155,8 @@ Choose a save action in the preview or directly in the editor.
 ![Save confirmation with the attach reminder](images/editor-saved.png)
 
 ## 5. Recording screencasts
+
+Mute or unmute the microphone from the recorder or the extension popup, even while paused. Shared tab audio continues during microphone mute. A skipped or disconnected microphone cannot be enabled with this control.
 
 Click **🎥 Record screencast** in the popup. The recording panel opens:
 

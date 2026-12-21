@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.29.0] — 2026-12-21
+
+### Added
+- **Mute narration during recording.** Mute or unmute the microphone from the recorder or the extension popup, even while paused. Shared tab audio continues during microphone mute. A skipped or disconnected microphone cannot be enabled with this control.
+
 ## [0.28.0] — 2026-12-21
 
 ### Added
@@ -347,7 +352,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.25.0...v0.26.0

@@ -1,4 +1,8 @@
 {
+  "mic.mute": "Wycisz mikrofon",
+  "mic.unmute": "Włącz dźwięk mikrofonu",
+  "mic.silent": "Mikrofon wyciszony przez Ciebie",
+  "mic.tabLive": "Mikrofon wyciszony przez Ciebie. Dźwięk karty włączony.",
   "delay.title": "Opóźnienie zrzutu widoku",
   "delay.now": "Teraz",
   "delay.cancel": "Anuluj zrzut",

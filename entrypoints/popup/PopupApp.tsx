@@ -51,7 +51,7 @@ export function PopupApp() {
     return () => clearInterval(id);
   }, [hasRec, until]);
 
-  const command = async (c: 'pause' | 'resume' | 'stop') => {
+  const command = async (c: 'pause' | 'resume' | 'stop' | 'mute' | 'unmute') => {
     try {
       await sendToBackground({ type: 'recording:command', command: c });
     } finally {
@@ -158,8 +158,11 @@ export function PopupApp() {
               </span>
               <strong>{formatElapsed(elapsedAt(rec, Date.now()))}</strong>
             </div>
-            {rec.mic && <div class="hint" role="status">{t(audioLabel(rec.mic, rec.tabAudio ?? 'off'))}</div>}
+            {rec.mic && <div class="hint" role="status">{t(audioLabel(rec.mic, rec.tabAudio ?? 'off', rec.micMuted))}</div>}
             <div class="row" style="margin-top: 6px;">
+              {rec.mic === 'ready' && <button onClick={() => command(rec.micMuted ? 'unmute' : 'mute')}>
+                {t(rec.micMuted ? 'mic.unmute' : 'mic.mute')}
+              </button>}
               <button onClick={() => command(rec.phase === 'paused' ? 'resume' : 'pause')}>
                 {rec.phase === 'paused' ? t('popup.record.resume') : t('popup.record.pause')}
               </button>

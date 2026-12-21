@@ -23,7 +23,11 @@ export function tabTrack(display: MediaStream, requested: boolean): MediaStreamT
   return accepted;
 }
 
-export function audioLabel(mic: MicStatus, tab: TabAudio): string {
+export function audioLabel(mic: MicStatus, tab: TabAudio, muted = false): string {
+  if (mic === 'ready' && muted && (tab === 'off' || tab === 'live')) {
+    return tab === 'live' ? 'mic.tabLive' : 'mic.silent';
+  }
+  if (mic === 'ready' && muted) mic = 'muted';
   if (tab === 'off') return `recorder.mic.${mic}`;
   if (tab === 'ended' || tab === 'muted') {
     return mic === 'ready' ? `recorder.tab.${tab}Mic` : `recorder.tab.${tab}Silent`;

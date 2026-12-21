@@ -45,6 +45,7 @@ export function RecorderApp() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
   const [mic, setMic] = useState<MicStatus>('pending');
+  const [muted, setMuted] = useState(false);
   const micRef = useRef<MicStatus>('pending');
   const micRequest = useRef(0);
   const micStream = useRef<MediaStream | null>(null);
@@ -126,7 +127,7 @@ export function RecorderApp() {
   function publishState(next: RecordingPhase, elapsedMs: number) {
     const tabId = tabIdRef.current;
     if (tabId === null) return;
-    const state: RecordingState = { mic: micRef.current, tabAudio: tabAudioRef.current, phase: next, elapsedMs, updatedAt: Date.now(), recorderTabId: tabId };
+    const state: RecordingState = { mic: micRef.current, micMuted: stateRef.current?.micMuted ?? false, tabAudio: tabAudioRef.current, phase: next, elapsedMs, updatedAt: Date.now(), recorderTabId: tabId };
     stateRef.current = state;
     void chrome.storage.session.set({ [RECORDING_STATE_KEY]: state }).catch(() => {});
     applyBadge();
@@ -172,7 +173,8 @@ export function RecorderApp() {
     const onMessage = (message: BackgroundMessage) => {
       if (message?.type !== 'recording:command') return;
       const h = handlersRef.current;
-      if (message.command === 'stop') h.stop();
+      if (message.command === 'mute' || message.command === 'unmute') setMicMuted(message.command === 'mute');
+      else if (message.command === 'stop') h.stop();
       else if (message.command === 'pause') h.pause();
       else if (message.command === 'resume') h.resume();
     };
@@ -228,6 +230,16 @@ export function RecorderApp() {
       stateRef.current = { ...current, tabAudio: status };
       void chrome.storage.session.set({ [RECORDING_STATE_KEY]: stateRef.current }).catch(() => {});
     }
+  }
+
+  function setMicMuted(value: boolean) {
+    const current = stateRef.current;
+    const track = micStream.current?.getAudioTracks()[0];
+    if (!current || current.phase === 'countdown' || current.mic !== 'ready' || track?.readyState !== 'live') return;
+    track.enabled = !value;
+    setMuted(value);
+    stateRef.current = { ...current, micMuted: value };
+    void chrome.storage.session.set({ [RECORDING_STATE_KEY]: stateRef.current }).catch(console.error);
   }
 
   function updateMic(status: MicStatus) {
@@ -651,7 +663,7 @@ export function RecorderApp() {
   const audioPanel = (
     <div style="margin-bottom: 12px;">
       <div role="status" style={tabAudio === 'ended' || tabAudio === 'muted' || mic === 'lost' ? 'color: var(--danger);' : ''}>
-        {t(audioLabel(mic, phase === 'setup' && shareAudio ? 'live' : tabAudio))}
+        {t(audioLabel(mic, phase === 'setup' && shareAudio ? 'live' : tabAudio, muted))}
       </div>
       {mic === 'ready' && audioCtxRef.current && (
         <div role="meter" aria-label={t('recorder.mic.label')} aria-valuemin={0} aria-valuemax={100}
@@ -732,6 +744,9 @@ export function RecorderApp() {
           {cameraBurned && <div class="hint camera-burned">{t('recorder.camera.burned')}</div>}
           {audioPanel}
           <div class="row">
+            {mic === 'ready' && <button onClick={() => setMicMuted(!muted)}>
+              {t(muted ? 'mic.unmute' : 'mic.mute')}
+            </button>}
             {!paused ? (
               <button onClick={() => { recorderRef.current?.pause(); }}>⏸ {t('recorder.pause')}</button>
             ) : (

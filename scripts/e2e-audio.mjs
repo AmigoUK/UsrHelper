@@ -108,6 +108,18 @@ try {
     const popup = await context.newPage();
     await popup.goto(ext('popup.html'));
     await popup.getByText(label, { exact: true }).waitFor();
+    const mute = popup.getByText('Mute microphone', { exact: true });
+    if (mix) {
+      await popup.waitForTimeout(1400);
+      await mute.click();
+      await recorder.getByText('Microphone muted by you. Tab audio on.').waitFor();
+      assert.equal(await recorder.evaluate(() => window.mic.enabled), false);
+      await popup.waitForTimeout(2000);
+      await recorder.bringToFront();
+      await recorder.getByText('Unmute microphone', { exact: true }).click();
+      await popup.getByText(label, { exact: true }).waitFor();
+      assert.equal(await recorder.evaluate(() => window.mic.enabled), true);
+    } else assert.equal(await mute.count(), 0);
     await popup.close();
     await site.bringToFront();
     await site.waitForTimeout(2300);
@@ -131,6 +143,23 @@ try {
     assert.equal(tracks, 'audio');
     const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', path, '-vn', '-ac', '1', '-ar', '8000', '-f', 'f32le', '-']);
     const samples = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.byteLength / 4);
+    if (mix) {
+      const levels = [];
+      for (let i = 0; i + 800 <= samples.length; i += 800) {
+        const block = samples.subarray(i, i + 800);
+        levels.push([toneLevel(block, 440), toneLevel(block, 880)]);
+      }
+      const first = levels.findIndex(([m]) => m > 0.05);
+      const last = levels.findLastIndex(([m]) => m > 0.05);
+      assert(first >= 0 && last > first);
+      let consecutive = 0, best = 0;
+      for (const [m, t] of levels.slice(first, last)) {
+        consecutive = m < 0.01 && t > 0.025 ? consecutive + 1 : 0;
+        best = Math.max(best, consecutive);
+      }
+      assert(best >= 8, 'Expected sustained tab-only audio between spoken intervals: ' + best);
+      console.log('PASS microphone muted independently between two live intervals');
+    }
     const micLevel = toneLevel(samples, 440);
     const tabLevel = toneLevel(samples, 880);
     // Reject broadband noise even if the recording exceeds the amplitude floor.

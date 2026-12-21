@@ -46,3 +46,10 @@ it('reports microphone loss separately from tab loss', () => {
   expect(audioLabel('skipped', 'muted')).toBe('recorder.tab.mutedSilent');
   expect(audioLabel('ready', 'off')).toBe('recorder.mic.ready');
 });
+
+it('distinguishes deliberate mute from unavailable input and tab loss', () => {
+  expect(audioLabel('ready', 'live', true)).toBe('mic.tabLive');
+  expect(audioLabel('ready', 'off', true)).toBe('mic.silent');
+  expect(audioLabel('lost', 'live', true)).toBe('recorder.tab.lost');
+  expect(audioLabel('ready', 'ended', true)).toBe('recorder.tab.endedSilent');
+});

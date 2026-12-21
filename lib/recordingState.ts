@@ -11,6 +11,7 @@ export function micFailure(name: string): MicStatus {
 /** Shared recording state; `elapsedMs` is the total at `updatedAt` (epoch ms). */
 export interface RecordingState {
   mic: MicStatus;
+  micMuted?: boolean;
   tabAudio?: import('./tabAudio').TabAudio;
   phase: RecordingPhase;
   elapsedMs: number;

@@ -1,4 +1,8 @@
 {
+  "mic.mute": "Mute microphone",
+  "mic.unmute": "Unmute microphone",
+  "mic.silent": "Microphone muted by you",
+  "mic.tabLive": "Microphone muted by you. Tab audio on.",
   "delay.title": "Visible screenshot delay",
   "delay.now": "Now",
   "delay.cancel": "Cancel screenshot",
