@@ -21,7 +21,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ### Screenshots
 - **Three capture modes:** visible area, full page (auto-scroll & stitch), selected region.
-- **Annotation editor:** freehand marker, rectangle/ellipse, arrow, text, numbered step markers (1-2-3…), crop, full undo/redo.
+- **Annotation editor:** freehand marker, rectangle/ellipse, arrow, text, numbered step markers (1-2-3…), crop, full undo/redo. Set text size and step diameter independently, choose a local font and contrast outline, and distinguish shapes and arrows with solid, dashed or dotted lines.
 - **Yellow sticky notes** for a reviewer's comment: numbered on the image, sized to stay readable on anything from a small region crop to a retina capture, and repeated as text in the companion `.json` so the developer can quote them.
 - **Anonymization brush:** paint a pixel mosaic over sensitive data — irreversibly baked into the exported image.
 - **Click path:** the last clicks on the page can be stamped onto the screenshot as numbered markers.
@@ -42,7 +42,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 - **Markdown hand-off:** one click copies the same report as Markdown — heading, metadata table, sticky notes, console errors, file names — ready to paste into Jira, GitHub/GitLab issues or Teams instead of retyping it.
 - Report history in the popup (thumbnails, show file, re-email).
 - **Settings** have Save buttons at the top and bottom. Chrome warns before you leave with unsaved changes. Each project has a tab and can override your general customer number.
-- **Project profiles** control recipients, folder, template and recording limits. The popup suggests the first profile matching the page domain or the starred default. Your choice applies to one capture or recording. Export shares the open project, including its project customer number. Review imported settings and click **Save settings** to keep them.
+- **Project profiles** control recipients, folder, template and recording limits. The popup suggests the first profile matching the page domain or the starred default. Your choice applies to one capture or recording. Export shares the open project, including its project customer number and optional annotation defaults. Review imported settings and click **Save settings** to keep them.
 - UI in **English** (default) and **Polish**.
 
 ## Documentation

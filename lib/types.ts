@@ -1,6 +1,9 @@
+import type { AnnotationStyle } from './annotations/style';
+
 export type ReportKind = 'screenshot' | 'screencast';
 
 export interface ProjectProfile {
+  annotationStyle?: AnnotationStyle;
   /** Overrides the general customer number for reports from this project. */
   customerNo?: string;
   id: string;

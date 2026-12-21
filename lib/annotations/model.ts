@@ -1,3 +1,5 @@
+import type { AnnotationStyle } from './style';
+
 export type Tool =
   | 'select'
   | 'pen'
@@ -27,6 +29,7 @@ export interface PenAnnotation extends AnnotationBase {
 }
 
 export interface ShapeAnnotation extends AnnotationBase {
+  line: AnnotationStyle['line'];
   kind: 'rect' | 'ellipse';
   x: number;
   y: number;
@@ -35,6 +38,7 @@ export interface ShapeAnnotation extends AnnotationBase {
 }
 
 export interface ArrowAnnotation extends AnnotationBase {
+  line: AnnotationStyle['line'];
   kind: 'arrow';
   x1: number;
   y1: number;
@@ -42,8 +46,10 @@ export interface ArrowAnnotation extends AnnotationBase {
   y2: number;
 }
 
-export interface TextAnnotation extends AnnotationBase {
+export interface TextAnnotation extends AnnotationBase, Pick<AnnotationStyle, 'font' | 'outline'> {
   kind: 'text';
+  /** Preserve line breaks when cropping the image. */
+  originalWidth: number;
   x: number;
   y: number;
   text: string;
@@ -57,7 +63,7 @@ export interface NoteAnnotation extends AnnotationBase {
   text: string;
 }
 
-export interface StepAnnotation extends AnnotationBase {
+export interface StepAnnotation extends AnnotationBase, Pick<AnnotationStyle, 'font' | 'outline'> {
   kind: 'step';
   x: number;
   y: number;

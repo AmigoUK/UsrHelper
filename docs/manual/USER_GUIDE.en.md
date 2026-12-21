@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.4.1+ · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.15.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -93,7 +93,11 @@ Tools (right-hand panel):
 | **Anonymize (mosaic)** | Paint over sensitive data (names, amounts, tokens) — the area is **irreversibly** turned into a pixel mosaic in the saved file. |
 | **Crop** | Drag a rectangle and click "Apply crop". |
 
-Plus: **color** and **size** pickers, full **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`), and the **"Add click path"** button — it stamps orange numbered markers where you clicked on the page before capturing.
+Choose **Text** or **Step marker** to set the text size or circle diameter in image pixels. Both tools share a local font and an optional contrast outline. Rectangles, ellipses and arrows offer solid, dashed and dotted lines. Changes apply to the next annotation on this screenshot.
+
+To reuse a style, open the project tab in Settings, enable **Use custom annotation defaults for this project** and click **Save settings** after choosing the defaults. Profile exports include these choices.
+
+Use **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) to restore previous annotations. **Add click path** stamps orange numbered markers at your clicks before capture.
 
 Describe the issue in the **Description** field, then:
 

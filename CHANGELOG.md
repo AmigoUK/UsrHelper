@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Text size and step diameter have separate controls. Choose a local sans serif, serif or monospace font and toggle the contrast outline.
+- Rectangles, ellipses and arrows support solid, dashed and dotted lines. Solid remains the default.
+- Project profiles can store and share annotation defaults. Editor changes apply only to new annotations in the open screenshot.
+
+### Fixed
+- Text selection uses the same font metrics as PNG export. Applying or cancelling a crop clears the shading immediately.
 
 ## [0.14.1] — 2026-12-21
 

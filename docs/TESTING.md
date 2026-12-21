@@ -48,7 +48,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg and ImageMagick. 
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, both Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. Run the current tests against v0.14.1 or newer.
+This runs TypeScript, Vitest, npm audit, ZIP creation, three Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer.
 
 ```bash
 npm run compile
@@ -57,6 +57,7 @@ npm audit
 npm run zip
 xvfb-run -a node scripts/e2e.mjs
 xvfb-run -a node scripts/e2e-tabcapture.mjs
+xvfb-run -a node scripts/e2e-annotations.mjs
 npm run test:resilience
 ```
 
@@ -64,12 +65,20 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.14.1-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.15.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
 
 The resilience suite intercepts the history email action and injects API failures only in its own browser profile. A nonzero status with a summary means a check failed. A crash or timeout without a summary is an incomplete run. Investigate the last completed step before drawing conclusions.
+
+## Annotation readability check
+
+Regenerate the sample from the built extension with `xvfb-run -a node scripts/e2e-annotations.mjs --sample`.
+
+- [ ] Use the [sample PNG](manual/images/readability.png) or place ten short, unfamiliar labels on light, dark and busy backgrounds. Include Polish characters, all three font families and a two-digit step. Export the PNG and show it at normal ticket width to a recipient who has not seen the source text. Record the width and number transcribed correctly without zooming. Target at least 9/10.
+- [ ] Check solid, dashed and dotted shapes in grayscale. Move a label near an edge, crop and undo. Compare the PNG to the canvas.
+- [ ] Save different styles in two projects. Capture with each, change a color in the editor and confirm the next capture still uses its saved project style.
 
 ## Release-day checks with real devices
 

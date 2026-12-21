@@ -1,3 +1,4 @@
+import { readStyle } from './annotations/style';
 import { parseDomainList } from './domainScope';
 import { sanitizeSubfolder } from './filenames';
 import type { ProjectProfile } from './types';
@@ -35,6 +36,7 @@ export function buildProfileFile(profile: ProjectProfile): ProfileFile {
     version: VERSION,
     profile: {
       name: profile.name,
+      ...(profile.annotationStyle && { annotationStyle: readStyle(profile.annotationStyle) }),
       customerNo: profile.customerNo ?? '',
       emailTo: [...profile.emailTo],
       emailCc: [...profile.emailCc],
@@ -91,6 +93,7 @@ export function parseProfileFile(raw: string): ParseResult {
     unknown
   >;
 
+  const annotationStyle = readStyle(source.annotationStyle);
   const name = text(source.name, MAX_NAME).trim();
   const domains = Array.isArray(source.domains)
     ? parseDomainList(source.domains.filter((d): d is string => typeof d === 'string').join(',')).slice(0, MAX_DOMAINS)
@@ -100,6 +103,7 @@ export function parseProfileFile(raw: string): ParseResult {
     ok: true,
     profile: {
       name: name || 'Imported profile',
+      ...(annotationStyle && { annotationStyle }),
       customerNo: text(source.customerNo, 40).trim(),
       emailTo: recipients(source.emailTo),
       emailCc: recipients(source.emailCc),

@@ -101,9 +101,9 @@ describe('collectNotes', () => {
 
   it('ignores other annotation kinds, including step markers', () => {
     const mixed: Annotation[] = [
-      { id: 's1', kind: 'step', x: 0, y: 0, n: 1, color: '#ef4444', size: 4 },
+      { id: 's1', kind: 'step', font: 'sans', outline: true, x: 0, y: 0, n: 1, color: '#ef4444', size: 4 },
       note('a', 'only note'),
-      { id: 's2', kind: 'step', x: 0, y: 0, n: 2, color: '#ef4444', size: 4 },
+      { id: 's2', kind: 'step', font: 'sans', outline: true, x: 0, y: 0, n: 2, color: '#ef4444', size: 4 },
     ];
     expect(collectNotes(mixed)).toEqual([{ index: 1, text: 'only note' }]);
   });

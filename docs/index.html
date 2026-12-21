@@ -51,7 +51,7 @@
 <main>
   <article id="lang-en"><h1>UsrHelper — User Guide</h1>
 <blockquote>
-<p>Extension version: 0.4.1+ · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
+<p>Extension version: 0.15.0 · <a href="USER_GUIDE.pl.md">Wersja polska</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.</p>
 <hr>
@@ -175,7 +175,9 @@
 <td>Drag a rectangle and click &quot;Apply crop&quot;.</td>
 </tr>
 </tbody></table>
-<p>Plus: <strong>color</strong> and <strong>size</strong> pickers, full <strong>Undo / Redo</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>), and the <strong>&quot;Add click path&quot;</strong> button — it stamps orange numbered markers where you clicked on the page before capturing.</p>
+<p>Choose <strong>Text</strong> or <strong>Step marker</strong> to set the text size or circle diameter in image pixels. Both tools share a local font and an optional contrast outline. Rectangles, ellipses and arrows offer solid, dashed and dotted lines. Changes apply to the next annotation on this screenshot.</p>
+<p>To reuse a style, open the project tab in Settings, enable <strong>Use custom annotation defaults for this project</strong> and click <strong>Save settings</strong> after choosing the defaults. Profile exports include these choices.</p>
+<p>Use <strong>Undo / Redo</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) to restore previous annotations. <strong>Add click path</strong> stamps orange numbered markers at your clicks before capture.</p>
 <p>Describe the issue in the <strong>Description</strong> field, then:</p>
 <ul>
 <li><strong>💾 Save</strong> — a PNG plus a <code>.json</code> metadata file land in <code>Downloads/&lt;subfolder&gt;/</code> with a timestamp in the name (e.g. <code>UsrHelper_2026-07-17_14-32-05.png</code>);</li>
@@ -250,7 +252,7 @@
 </article>
   <article id="lang-pl" class="hidden"><h1>UsrHelper — Instrukcja użytkownika</h1>
 <blockquote>
-<p>Wersja wtyczki: 0.4.1+ · <a href="USER_GUIDE.en.md">English version</a></p>
+<p>Wersja wtyczki: 0.15.0 · <a href="USER_GUIDE.en.md">English version</a></p>
 </blockquote>
 <p><strong>UsrHelper</strong> to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.</p>
 <hr>
@@ -374,7 +376,9 @@
 <td>Przeciągnij prostokąt i kliknij „Zastosuj kadr&quot;.</td>
 </tr>
 </tbody></table>
-<p>Dodatkowo: wybór <strong>koloru</strong> i <strong>grubości</strong>, pełne <strong>Cofnij / Ponów</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) oraz przycisk <strong>„Nanieś ścieżkę kliknięć&quot;</strong> — stawia pomarańczowe numerowane znaczniki w miejscach, które klikałeś na stronie przed zrobieniem zrzutu.</p>
+<p>Wybierz <strong>Tekst</strong> lub <strong>Znacznik kroku</strong>, aby ustawić rozmiar tekstu lub średnicę kółka w pikselach obrazu. Oba narzędzia korzystają ze wspólnego kroju pisma i opcjonalnego kontrastowego obrysu. Dla prostokąta, elipsy i strzałki możesz wybrać linię ciągłą, kreskowaną lub kropkowaną. Zmiany dotyczą kolejnych adnotacji na bieżącym zrzucie.</p>
+<p>Aby używać tego samego stylu na kolejnych zrzutach, w ustawieniach otwórz zakładkę projektu i zaznacz <strong>Ustaw własny styl adnotacji dla tego projektu</strong>. Wybierz domyślny wygląd i kliknij <strong>Zapisz ustawienia</strong>. Eksport profilu zawiera te ustawienia.</p>
+<p>Przyciski <strong>Cofnij / Ponów</strong> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) przywracają wcześniejsze adnotacje. <strong>Nanieś ścieżkę kliknięć</strong> dodaje pomarańczowe znaczniki w miejscach kliknięć sprzed zrzutu.</p>
 <p>W polu <strong>Opis</strong> opisz problem lub instrukcję, następnie:</p>
 <ul>
 <li><strong>💾 Zapisz</strong> — plik PNG + plik <code>.json</code> z metadanymi lądują w <code>Pobrane/&lt;podfolder&gt;/</code> z timestampem w nazwie (np. <code>UsrHelper_2026-07-17_14-32-05.png</code>);</li>

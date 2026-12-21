@@ -1,10 +1,11 @@
 import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profiles';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
 import { collectNotes, layoutNote, NOTE_PAPER, noteFontSize } from '@/lib/annotations/note';
-import { buildMosaic, renderScene, stampTimestamp } from '@/lib/annotations/render';
-import { wrapText } from '@/lib/annotations/wrapText';
+import { buildMosaic, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
+import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
+import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
 import { deleteCapture, getCapture } from '@/lib/captureStore';
 import { buildBaseName, companionFilename, screenshotFilename } from '@/lib/filenames';
@@ -20,7 +21,6 @@ import { saveBlob, saveJson, type SavedFile } from '@/lib/save';
 import { addHistoryEntry, loadSettings, newId } from '@/lib/storage';
 import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
-const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#2563eb', '#a855f7', '#0f172a', '#ffffff'];
 const TOOLS: Tool[] = ['select', 'pen', 'rect', 'ellipse', 'arrow', 'text', 'note', 'step', 'pixelate', 'crop'];
 
 /** Classic mouse-pointer arrow — clearer than an abstract glyph for "Select". */
@@ -59,8 +59,8 @@ export function EditorApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [record, setRecord] = useState<CaptureRecord | null>(null);
   const [tool, setTool] = useState<Tool>('pen');
-  const [color, setColor] = useState(COLORS[0]);
-  const [size, setSize] = useState(4);
+  const [style, setStyle] = useState(DEFAULT_STYLE);
+  const { color, width: size, font, outline } = style;
   const [description, setDescription] = useState('');
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
@@ -107,6 +107,7 @@ export function EditorApp() {
       setSettings(s);
       const p = resolveProfile(s, rec.profileId);
       setProfile(p);
+      setStyle(readStyle(p.annotationStyle) ?? DEFAULT_STYLE);
       if (p.descriptionTemplate) setDescription(p.descriptionTemplate);
 
       const bitmap = await createImageBitmap(rec.blob);
@@ -143,6 +144,9 @@ export function EditorApp() {
     return mosaics.current[idx]!;
   };
 
+  // Repaint overlays after Preact commits the new selection or crop coordinates.
+  useLayoutEffect(() => redraw(), [cropRect, selectedId]);
+
   function redraw(extra?: Annotation | null) {
     const canvas = canvasRef.current;
     const base = currentBase();
@@ -171,7 +175,7 @@ export function EditorApp() {
     if (selectedId) {
       const a = annotations.current.find((x) => x.id === selectedId);
       if (a) {
-        const box = annotationBounds(a, base.width);
+        const box = annotationBounds(a, ctx);
         ctx.save();
         ctx.strokeStyle = '#38bdf8';
         ctx.setLineDash([6, 4]);
@@ -255,10 +259,9 @@ export function EditorApp() {
     dragStart.current = p;
 
     if (tool === 'select') {
-      const hit = [...annotations.current].reverse().find((a) => hitTest(a, p, currentBase().width));
+      const hit = [...annotations.current].reverse().find((a) => hitTest(a, p, canvasRef.current!.getContext('2d')!));
       setSelectedId(hit?.id ?? null);
       if (hit) snapshot();
-      redraw();
       return;
     }
     if (tool === 'text' || tool === 'note') {
@@ -285,8 +288,8 @@ export function EditorApp() {
         x: p.x,
         y: p.y,
         n: nextStepNumber(annotations.current),
-        color,
-        size: scaledSize(),
+        color, font, outline,
+        size: style.stepSize,
       });
       redraw();
       return;
@@ -301,9 +304,9 @@ export function EditorApp() {
     if (tool === 'pen' || tool === 'pixelate') {
       drawing.current = { id, kind: tool, points: [p], color, size: s };
     } else if (tool === 'rect' || tool === 'ellipse') {
-      drawing.current = { id, kind: tool, x: p.x, y: p.y, w: 0, h: 0, color, size: s };
+      drawing.current = { id, kind: tool, line: style.line, x: p.x, y: p.y, w: 0, h: 0, color, size: s };
     } else if (tool === 'arrow') {
-      drawing.current = { id, kind: 'arrow', x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, size: s };
+      drawing.current = { id, kind: 'arrow', line: style.line, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, size: s };
     }
   }
 
@@ -328,7 +331,6 @@ export function EditorApp() {
         w: Math.abs(p.x - start.x),
         h: Math.abs(p.y - start.y),
       });
-      redraw();
       return;
     }
     const d = drawing.current;
@@ -378,24 +380,16 @@ export function EditorApp() {
       });
     } else if (anchor && value.trim()) {
       snapshot();
-      // Clamp the anchor so the wrapped block stays inside the image.
       const base = currentBase();
-      const size_ = scaledSize();
-      const fontSize = size_ * 6;
-      const estimate = (s: string) => s.length * fontSize * 0.55;
-      const maxWidth = Math.max(fontSize * 4, base.width * 0.4);
-      const lines = wrapText(value, maxWidth, estimate);
-      const blockWidth = Math.min(Math.max(...lines.map(estimate)), maxWidth);
-      const blockHeight = lines.length * fontSize * 1.25;
-      annotations.current.push({
-        id: newId(),
-        kind: 'text',
-        x: Math.max(0, Math.min(anchor.x, base.width - blockWidth)),
-        y: Math.max(0, Math.min(anchor.y, base.height - blockHeight)),
-        text: value,
-        color,
-        size: size_,
-      });
+      const label = {
+        id: newId(), kind: 'text' as const, x: anchor.x, y: anchor.y,
+        text: value, color, font, outline, size: style.textSize, originalWidth: base.width,
+      };
+      const { w, h } = textLayout(canvasRef.current!.getContext('2d')!, label);
+      // Clamp only at insertion. Cropping must not pull excluded text back into view.
+      const x = Math.max(0, Math.min(anchor.x, base.width - w));
+      const y = Math.max(0, Math.min(anchor.y, base.height - h));
+      annotations.current.push({ ...label, x, y });
     }
     setTextInput(null);
     redraw();
@@ -423,7 +417,6 @@ export function EditorApp() {
     for (const a of annotations.current) moveAnnotation(a, -cropRect.x, -cropRect.y);
     setCropRect(null);
     setTool('select');
-    redraw();
   }
 
   function addClickPath() {
@@ -451,8 +444,8 @@ export function EditorApp() {
         x,
         y,
         n: n++,
-        color: '#f97316',
-        size: scaledSize(),
+        color: '#f97316', font, outline,
+        size: style.stepSize,
       });
     }
     redraw();
@@ -614,6 +607,7 @@ export function EditorApp() {
               title={t(`editor.tool.${tl}`)}
               onClick={() => {
                 setTool(tl);
+                setSelectedId(null);
                 if (tl !== 'crop') setCropRect(null);
               }}
             >
@@ -639,7 +633,6 @@ export function EditorApp() {
             <button
               onClick={() => {
                 setCropRect(null);
-                redraw();
               }}
             >
               {t('editor.crop.cancel')}
@@ -647,33 +640,7 @@ export function EditorApp() {
           </div>
         )}
 
-        <div>
-          <label>{t('editor.color')}</label>
-          <div class="color-row">
-            {COLORS.map((c) => (
-              <button
-                key={c}
-                class={`color-swatch ${color === c ? 'active' : ''}`}
-                style={`background: ${c};`}
-                onClick={() => setColor(c)}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label>
-            {t('editor.size')}: {size}
-          </label>
-          <input
-            type="range"
-            min={1}
-            max={12}
-            value={size}
-            style="width: 100%;"
-            onInput={(e) => setSize(Number(e.currentTarget.value))}
-          />
-        </div>
+        <AnnotationControls tool={tool} value={style} onChange={setStyle} />
 
         {record && record.clickPath.length > 0 && (
           <button onClick={addClickPath}>🖱 {t('editor.clickPath.add')}</button>
@@ -737,7 +704,7 @@ export function EditorApp() {
   );
 }
 
-function annotationBounds(a: Annotation, imageWidth: number): { x: number; y: number; w: number; h: number } {
+function annotationBounds(a: Annotation, ctx: CanvasRenderingContext2D): { x: number; y: number; w: number; h: number } {
   switch (a.kind) {
     case 'pen':
     case 'pixelate': {
@@ -755,30 +722,23 @@ function annotationBounds(a: Annotation, imageWidth: number): { x: number; y: nu
       const y = Math.min(a.y1, a.y2);
       return { x, y, w: Math.abs(a.x2 - a.x1), h: Math.abs(a.y2 - a.y1) };
     }
-    case 'text': {
-      // Mirror the renderer's wrapping with a cheap width estimator.
-      const fontSize = a.size * 6;
-      const estimate = (s: string) => s.length * fontSize * 0.55;
-      const maxWidth = fontSize * 20;
-      const lines = wrapText(a.text, maxWidth, estimate);
-      const w = Math.min(Math.max(...lines.map(estimate)), maxWidth);
-      return { x: a.x, y: a.y, w, h: lines.length * fontSize * 1.25 };
-    }
+    case 'text':
+      return textLayout(ctx, a);
     case 'note': {
       // Same layout rules the renderer uses, measured with a cheap estimator.
-      const font = noteFontSize(imageWidth);
-      const layout = layoutNote(a.text, imageWidth, (s) => s.length * font * 0.55);
+      const font = noteFontSize(ctx.canvas.width);
+      const layout = layoutNote(a.text, ctx.canvas.width, (s) => s.length * font * 0.55);
       return { x: a.x, y: a.y, w: layout.width, h: layout.height };
     }
     case 'step': {
-      const r = Math.max(14, a.size * 5);
+      const r = a.size / 2;
       return { x: a.x - r, y: a.y - r, w: r * 2, h: r * 2 };
     }
   }
 }
 
-function hitTest(a: Annotation, p: { x: number; y: number }, imageWidth: number): boolean {
-  const b = annotationBounds(a, imageWidth);
+function hitTest(a: Annotation, p: { x: number; y: number }, ctx: CanvasRenderingContext2D): boolean {
+  const b = annotationBounds(a, ctx);
   const pad = 8;
   return p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad;
 }

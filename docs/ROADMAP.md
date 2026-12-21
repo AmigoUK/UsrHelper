@@ -2,7 +2,7 @@
 
 Research snapshot · 21 December 2026 · baseline [v0.14.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.14.0)
 
-**The three fixes in 0.14.1 have shipped. The next proposal is more readable annotations.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.14.1 describe possible scope without release dates.
+**The three fixes in 0.14.1 have shipped. Version 0.15.0 is in development. Recipient readability testing is pending.** Keep creation local, preserve the fast path for a single project and avoid a mandatory account. Versions after 0.14.1 describe possible scope without release dates.
 
 ## What users actually asked for
 

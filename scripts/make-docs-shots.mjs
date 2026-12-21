@@ -176,17 +176,18 @@ const drag = async (from, to) => {
 };
 const tool = (name) => editor.locator(`.toolbar button[title="${name}"]`).click();
 
-// Coordinates are fractions of the captured viewport; the demo table rows sit
-// at y≈0.22/0.26/0.30, amount column x≈0.46-0.55, customer column x≈0.14-0.24.
+// Coordinates are fractions of the captured viewport. Mark the total in row 1043.
 await tool('Rectangle');
-await drag(at(0.44, 0.295), at(0.56, 0.335)); // around the wrong amount
+await editor.getByTitle('Dashed').click();
+await drag(at(0.58, 0.352), at(0.66, 0.399)); // around the wrong amount
 await tool('Arrow');
-await drag(at(0.63, 0.42), at(0.545, 0.335));
+await editor.getByTitle('Solid', { exact: true }).click();
+await drag(at(0.71, 0.448), at(0.655, 0.399));
 await tool('Step marker');
-await editor.mouse.click(at(0.125, 0.225).x, at(0.125, 0.225).y);
-await editor.mouse.click(at(0.125, 0.3).x, at(0.125, 0.3).y);
+await editor.mouse.click(at(0.125, 0.273).x, at(0.125, 0.273).y);
+await editor.mouse.click(at(0.125, 0.377).x, at(0.125, 0.377).y);
 await tool('Text');
-await editor.mouse.click(at(0.575, 0.435).x, at(0.575, 0.435).y);
+await editor.mouse.click(at(0.655, 0.46).x, at(0.655, 0.46).y);
 await editor.waitForSelector('.editor-text-input');
 await editor.keyboard.type('Negative total?!');
 await editor.keyboard.press('Enter');
@@ -198,7 +199,8 @@ await editor.keyboard.type('Discount is applied twice — reproduced on 3 orders
 await editor.keyboard.press('Control+Enter');
 await editor.waitForTimeout(200);
 await tool('Anonymize (mosaic)');
-await drag(at(0.15, 0.3), at(0.25, 0.3));
+await drag(at(0.285, 0.377), at(0.35, 0.377));
+await tool('Text');
 await editor.locator('.editor-sidebar textarea').last().fill('Order #1043 shows a negative total after applying the discount.');
 await editor.waitForTimeout(300);
 await shot(editor, 'editor.png');

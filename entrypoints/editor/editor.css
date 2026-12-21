@@ -49,25 +49,6 @@
   border-color: var(--accent);
 }
 
-.color-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.color-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  cursor: pointer;
-  padding: 0;
-}
-
-.color-swatch.active {
-  border-color: #fff;
-}
-
 .editor-text-box {
   position: fixed;
   z-index: 10;

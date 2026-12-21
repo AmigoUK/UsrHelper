@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.4.1+ · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.15.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -93,7 +93,11 @@ Narzędzia (pasek po prawej):
 | **Anonimizuj (mozaika)** | Zamaluj dane wrażliwe (nazwiska, kwoty, tokeny) — obszar zostaje **nieodwracalnie** zamieniony w mozaikę pikselową w zapisanym pliku. |
 | **Kadruj** | Przeciągnij prostokąt i kliknij „Zastosuj kadr". |
 
-Dodatkowo: wybór **koloru** i **grubości**, pełne **Cofnij / Ponów** (`Ctrl+Z` / `Ctrl+Y`) oraz przycisk **„Nanieś ścieżkę kliknięć"** — stawia pomarańczowe numerowane znaczniki w miejscach, które klikałeś na stronie przed zrobieniem zrzutu.
+Wybierz **Tekst** lub **Znacznik kroku**, aby ustawić rozmiar tekstu lub średnicę kółka w pikselach obrazu. Oba narzędzia korzystają ze wspólnego kroju pisma i opcjonalnego kontrastowego obrysu. Dla prostokąta, elipsy i strzałki możesz wybrać linię ciągłą, kreskowaną lub kropkowaną. Zmiany dotyczą kolejnych adnotacji na bieżącym zrzucie.
+
+Aby używać tego samego stylu na kolejnych zrzutach, w ustawieniach otwórz zakładkę projektu i zaznacz **Ustaw własny styl adnotacji dla tego projektu**. Wybierz domyślny wygląd i kliknij **Zapisz ustawienia**. Eksport profilu zawiera te ustawienia.
+
+Przyciski **Cofnij / Ponów** (`Ctrl+Z` / `Ctrl+Y`) przywracają wcześniejsze adnotacje. **Nanieś ścieżkę kliknięć** dodaje pomarańczowe znaczniki w miejscach kliknięć sprzed zrzutu.
 
 W polu **Opis** opisz problem lub instrukcję, następnie:
 

@@ -1,3 +1,5 @@
+import { AnnotationControls } from '@/components/AnnotationControls';
+import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { ListField } from '@/components/ListField';
 import { isDirty, type OptionsState } from '@/lib/settingsDraft';
 import { resolveProfile } from '@/lib/profiles';
@@ -400,6 +402,17 @@ export function OptionsApp() {
           }
         />
         <div class="hint">{t('options.template.hint')}</div>
+
+        <label>
+          <input type="checkbox" checked={!!profile.annotationStyle}
+            onChange={e => updateProfile(profile.id, { annotationStyle: e.currentTarget.checked ? DEFAULT_STYLE : undefined })} />
+          {t('style.project')}
+        </label>
+        {profile.annotationStyle && (
+          <AnnotationControls value={readStyle(profile.annotationStyle) ?? DEFAULT_STYLE}
+            onChange={annotationStyle => updateProfile(profile.id, { annotationStyle })} />
+        )}
+        <div class="hint">{t('style.hint')}</div>
 
         <div class="row">
           <div>

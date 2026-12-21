@@ -1,4 +1,5 @@
-import type { Annotation, PixelateAnnotation } from './model';
+import { contrastInk, FONTS } from './style';
+import type { Annotation, PixelateAnnotation, TextAnnotation } from './model';
 import { layoutNote, NOTE_EDGE, NOTE_INK, NOTE_PAPER, noteFontSize } from './note';
 import { mosaicBlockSize, pixelateBuffer } from './pixelate';
 import { wrapText } from './wrapText';
@@ -81,6 +82,23 @@ function strokePath(ctx: Ctx, points: { x: number; y: number }[], size: number):
   ctx.stroke();
 }
 
+/** Selection, preview and PNG export share the same font metrics. */
+export function textLayout(ctx: Ctx, a: TextAnnotation) {
+  const font = `700 ${a.size}px ${FONTS[a.font]}`;
+  const pad = Math.ceil(a.size * 0.15);
+  const lineHeight = a.size * 1.3;
+  const maxWidth = Math.min(a.originalWidth - pad * 2, Math.max(a.size * 4, a.originalWidth * TEXT_MAX_WIDTH_FRACTION));
+  ctx.save();
+  ctx.font = font;
+  const measure = (s: string) => ctx.measureText(s).width;
+  const lines = wrapText(a.text, maxWidth, measure);
+  const w = Math.max(...lines.map(measure)) + pad * 2;
+  const h = lines.length * lineHeight + pad * 2;
+  ctx.restore();
+  const { x, y } = a;
+  return { font, pad, lineHeight, lines, x, y, w, h };
+}
+
 function drawAnnotation(ctx: Ctx, a: Annotation, noteNumber = 1): void {
   ctx.save();
   ctx.strokeStyle = a.color;
@@ -88,6 +106,11 @@ function drawAnnotation(ctx: Ctx, a: Annotation, noteNumber = 1): void {
   ctx.lineWidth = a.size;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+
+  if ('line' in a) {
+    if (a.line === 'dashed') ctx.setLineDash([4 * a.size, 3 * a.size]);
+    if (a.line === 'dotted') ctx.setLineDash([0, 2.5 * a.size]);
+  }
 
   switch (a.kind) {
     case 'pen':
@@ -106,17 +129,16 @@ function drawAnnotation(ctx: Ctx, a: Annotation, noteNumber = 1): void {
       break;
     }
     case 'text': {
-      const fontSize = a.size * 6;
-      ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
-      ctx.textBaseline = 'top';
-      const maxWidth = Math.max(fontSize * 4, ctx.canvas.width * TEXT_MAX_WIDTH_FRACTION);
-      const lines = wrapText(a.text, maxWidth, (s) => ctx.measureText(s).width);
-      // Keep the whole block inside the image, even when anchored near an edge.
-      const blockWidth = Math.max(...lines.map((l) => ctx.measureText(l).width));
-      const blockHeight = lines.length * fontSize * 1.25;
-      const x = Math.max(0, Math.min(a.x, ctx.canvas.width - blockWidth - fontSize * 0.3));
-      const y = Math.max(0, Math.min(a.y, ctx.canvas.height - blockHeight));
-      lines.forEach((line, i) => ctx.fillText(line, x, y + i * fontSize * 1.25));
+      const { font, pad, lineHeight, lines, x, y } = textLayout(ctx, a);
+      ctx.font = font;
+      ctx.textBaseline = 'alphabetic';
+      ctx.strokeStyle = contrastInk(a.color);
+      ctx.lineWidth = Math.max(2, a.size * 0.16);
+      lines.forEach((line, i) => {
+        const baseline = y + pad + a.size + i * lineHeight;
+        if (a.outline) ctx.strokeText(line, x + pad, baseline);
+        ctx.fillText(line, x + pad, baseline);
+      });
       break;
     }
     case 'note': {
@@ -151,18 +173,20 @@ function drawAnnotation(ctx: Ctx, a: Annotation, noteNumber = 1): void {
       break;
     }
     case 'step': {
-      const r = Math.max(14, a.size * 5);
+      const r = a.size / 2;
       ctx.beginPath();
       ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(2, r / 8);
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${Math.round(r * 1.1)}px system-ui, sans-serif`;
+      ctx.fillStyle = contrastInk(a.color);
+      if (a.outline) {
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = Math.max(2, r / 8);
+        ctx.stroke();
+      }
+      ctx.font = `700 ${Math.round(r * 1.1)}px ${FONTS[a.font]}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(a.n), a.x, a.y + r * 0.05);
+      ctx.fillText(String(a.n), a.x, a.y + r * 0.05, r * 1.6);
       break;
     }
   }
