@@ -749,8 +749,56 @@ check(
 );
 
 // ============================================ 6. Profile export / import
-// A developer prepares one profile and sends the file to every tester. It runs
-// last because importing switches the active profile.
+// Per-capture selection. Keep the site active while the popup loads in a background tab.
+const readSettings = () => sw.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
+const original = await readSettings();
+const second = {
+  ...original.profiles[0], id: 'second', name: 'Second', domains: ['localhost'],
+  emailTo: ['second@example.com'], customerNo: 'P-2', clipMinutes: 17,
+};
+await sw.evaluate(settings => chrome.storage.sync.set({ settings }), {
+  ...original, profiles: [...original.profiles, second],
+});
+const choice = await context.newPage();
+const target = await context.newPage();
+await target.goto(`http://localhost:${PORT}/`);
+check('Console scope includes a non-default project', await waitFor(() =>
+  target.evaluate(() => !console.error.toString().includes('[native code]')), 'secondary console scope'));
+await choice.goto(extUrl('popup.html'));
+const selector = choice.locator('select');
+check('Popup preselects by domain', await selector.inputValue() === second.id);
+await target.goto(`http://127.0.0.1:${PORT}/short.html`);
+await choice.reload();
+check('Popup uses the default on other pages', await selector.inputValue() === original.activeProfileId);
+await selector.selectOption(second.id);
+const nextEditor = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
+await choice.locator('button.primary').evaluate(button => button.click());
+const projectEditor = await nextEditor;
+await projectEditor.waitForSelector('canvas');
+await projectEditor.evaluate(() => { window.open = url => { window.testMail = url; }; });
+const previousFiles = idsOf(await completedDownloads());
+await projectEditor.getByText('Save + Email', { exact: false }).click();
+const report = (await waitNewDownloads(previousFiles, 2)).find(d => d.mime === 'application/json');
+const email = await projectEditor.evaluate(() => window.testMail);
+check('Selected project supplies recipients and customer number',
+  email?.startsWith('mailto:second@example.com?') && email.includes('P-2') &&
+  report && JSON.parse(readFileSync(report.filename, 'utf8')).reporter.customerNo === 'P-2');
+check('Popup leaves the default unchanged', (await readSettings()).activeProfileId === original.activeProfileId);
+await projectEditor.close();
+await target.bringToFront();
+const recordChoice = await context.newPage();
+await target.bringToFront();
+await recordChoice.goto(extUrl('popup.html'));
+await recordChoice.selectOption('select', second.id);
+const nextRecorder = context.waitForEvent('page', { predicate: p => p.url().includes('recorder.html') });
+await recordChoice.locator('button:has-text("🎥")').evaluate(button => button.click());
+const projectRecorder = await nextRecorder;
+await projectRecorder.getByText('Clip length (minutes): 17', { exact: false }).waitFor();
+check('Recorder receives the selected project', new URL(projectRecorder.url()).searchParams.get('profile') === second.id);
+await projectRecorder.close();
+await target.close();
+await sw.evaluate(settings => chrome.storage.sync.set({ settings }), original);
+
 console.log('— Profile export & import —');
 await options.bringToFront();
 const beforeExport = idsOf(await completedDownloads());

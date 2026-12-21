@@ -5,13 +5,15 @@ import type { CaptureMode } from '@/lib/messages';
 import { isRestrictedUrl, sendToBackground } from '@/lib/messages';
 import type { RecordingState } from '@/lib/recordingState';
 import { RECORDING_STATE_KEY, elapsedAt, formatElapsed } from '@/lib/recordingState';
-import { loadSettings, saveSettings } from '@/lib/storage';
+import { profileForUrl } from '@/lib/profiles';
+import { loadSettings } from '@/lib/storage';
 import type { Settings } from '@/lib/types';
 import { HistoryList } from './HistoryList';
 
 export function PopupApp() {
   const { t } = useT();
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [profileId, setProfileId] = useState('');
   const [restricted, setRestricted] = useState(false);
   const [rec, setRec] = useState<RecordingState | null>(null);
   const [, setTick] = useState(0);
@@ -47,27 +49,22 @@ export function PopupApp() {
   };
 
   useEffect(() => {
-    void loadSettings().then(setSettings);
-    void chrome.tabs
-      .query({ active: true, currentWindow: true })
-      .then(([tab]) => setRestricted(isRestrictedUrl(tab?.url)));
+    void Promise.all([loadSettings(), chrome.tabs.query({ active: true, currentWindow: true })])
+      .then(([prefs, [tab]]) => {
+        setProfileId(profileForUrl(prefs, tab?.url));
+        setRestricted(isRestrictedUrl(tab?.url));
+        setSettings(prefs);
+      });
   }, []);
 
   const capture = async (mode: CaptureMode) => {
-    await sendToBackground({ type: 'capture', mode });
+    await sendToBackground({ type: 'capture', mode, profileId });
     window.close();
   };
 
   const startRecording = async () => {
-    await chrome.tabs.create({ url: chrome.runtime.getURL('/recorder.html') });
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`/recorder.html?profile=${encodeURIComponent(profileId)}`) });
     window.close();
-  };
-
-  const switchProfile = (id: string) => {
-    if (!settings) return;
-    const next = { ...settings, activeProfileId: id };
-    setSettings(next);
-    void saveSettings(next);
   };
 
   return (
@@ -90,8 +87,8 @@ export function PopupApp() {
         <div style="margin-bottom: 10px;">
           <label>{t('popup.profile.label')}</label>
           <select
-            value={settings.activeProfileId}
-            onChange={(e) => switchProfile(e.currentTarget.value)}
+            value={profileId}
+            onChange={(e) => setProfileId(e.currentTarget.value)}
           >
             {settings.profiles.map((p) => (
               <option key={p.id} value={p.id}>
@@ -105,17 +102,17 @@ export function PopupApp() {
       {restricted && <div class="hint" style="margin-bottom: 8px;">{t('popup.pageNotSupported')}</div>}
 
       <div style="display: grid; gap: 6px;">
-        <button class="primary" disabled={restricted} onClick={() => capture('visible')}>
+        <button class="primary" disabled={!settings || restricted} onClick={() => capture('visible')}>
           📷 {t('popup.screenshot.visible')}
         </button>
-        <button disabled={restricted} onClick={() => capture('fullpage')}>
+        <button disabled={!settings || restricted} onClick={() => capture('fullpage')}>
           📜 {t('popup.screenshot.fullpage')}
         </button>
-        <button disabled={restricted} onClick={() => capture('region')}>
+        <button disabled={!settings || restricted} onClick={() => capture('region')}>
           ✂ {t('popup.screenshot.region')}
         </button>
         {rec === null ? (
-          <button onClick={startRecording}>🎥 {t('popup.record.start')}</button>
+          <button disabled={!settings} onClick={startRecording}>🎥 {t('popup.record.start')}</button>
         ) : rec.phase === 'countdown' ? (
           <div class="rec-panel">
             <span class="rec-dot" />
