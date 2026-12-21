@@ -160,10 +160,22 @@ const setField = async (label, value) => {
 const saveButtons = options.getByRole('button', { name: 'Save settings', exact: true });
 const currentSettings = () => sw.evaluate(async () => (await chrome.storage.sync.get('settings')).settings);
 const saveOptions = async (button = saveButtons.first()) => {
+  // Observe the transient success toast before clicking. A delayed Playwright
+  // round trip can otherwise miss it even when storage and the UI both updated.
+  await options.evaluate(() => {
+    window.saveConfirmed = false;
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('.toast')) {
+        window.saveConfirmed = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await button.click();
   await options.waitForFunction(() => {
     const buttons = [...document.querySelectorAll('button')].filter(b => b.textContent === 'Save settings');
-    return buttons.length === 2 && buttons.every(b => b.disabled) && document.querySelector('.toast');
+    return buttons.length === 2 && buttons.every(b => b.disabled) && window.saveConfirmed;
   });
 };
 check('Both Save buttons start disabled', await saveButtons.count() === 2 &&

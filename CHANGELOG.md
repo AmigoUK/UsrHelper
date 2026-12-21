@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.24.2] — 2026-12-21
+
+### Fixed
+- **Protect settings across tabs.** Clean settings tabs refresh automatically. If another tab changes settings while you edit, review the saved values and choose whether to load them or keep your draft. Saving your draft after review replaces those saved settings. Oversized drafts remain editable.
+
 ## [0.24.1] — 2026-12-21
 
 ### Fixed
@@ -322,7 +327,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.1...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.2...HEAD
+[0.24.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.1...v0.24.2
 [0.24.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.22.0...v0.23.0

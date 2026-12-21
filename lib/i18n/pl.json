@@ -1,4 +1,11 @@
 {
+  "options.conflict": "Ustawienia zmieniono w innym miejscu. Zapis szkicu zastąpi nowsze dane.",
+  "options.compare": "Porównaj ustawienia",
+  "options.mine": "Twój szkic",
+  "options.theirs": "Zapisane ustawienia",
+  "options.keepDraft": "Zachowaj mój szkic",
+  "options.loadNew": "Wczytaj zapisane ustawienia",
+  "options.oversized": "Przekroczono limit synchronizacji Chrome. Skróć szablon lub usuń nieużywane profile i ponów próbę.",
   "popup.captureFailed": "Zrzut anulowany. Wróć do właściwej strony i wybierz tryb zrzutu, aby spróbować ponownie.",
   "app.name": "UsrHelper",
   "app.tagline": "Feedback wdrożeniowy bez wysiłku",

@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.24.2 · Saving an older settings tab cannot silently reverse another save.
 - v0.25.0 · Find every saved attachment and see which files are missing.
 - v0.26.0 · Choose what personal and diagnostic details leave the editor.
 - v0.27.0 · Capture a disappearing menu or tooltip without opening the popup again.
@@ -23,6 +22,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Protect settings across tabs** in v0.24.2.
 - **Keep screenshots on the original page** in v0.24.1.
 - **Record shared tab audio** in v0.24.0.
 - **Space numbered markers evenly** in v0.23.0.

@@ -6,7 +6,7 @@ import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { ListField } from '@/components/ListField';
 import { isDirty, type OptionsState } from '@/lib/settingsDraft';
 import { resolveProfile } from '@/lib/profiles';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AppFooter } from '@/components/AppFooter';
 import { AppVersion } from '@/components/AppVersion';
 import { useT, type Language } from '@/lib/i18n';
@@ -39,7 +39,11 @@ export function OptionsApp() {
   const [state, setState] = useState<{ saved: OptionsState; draft: OptionsState } | null>(null);
   const [tabId, setTabId] = useState('');
   const [saving, setSaving] = useState(false);
+  const [incoming, setIncoming] = useState<Settings | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [oversized, setOversized] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const toastTimer = useRef<number | undefined>(undefined);
   const [savedToast, setSavedToast] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
   const [pending, setPending] = useState<SharedProfile | null>(null);
@@ -52,6 +56,10 @@ export function OptionsApp() {
       setTabId(settings.activeProfileId);
     });
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'sync' && changes.settings) {
+        void loadSettings().then(setIncoming);
+        return;
+      }
       if (area !== 'local' || !(BUBBLE_POSITION_KEY in changes)) return;
       const bubblePosition = parsePosition(changes[BUBBLE_POSITION_KEY].newValue);
       setState(current => {
@@ -76,6 +84,27 @@ export function OptionsApp() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  const changedSettings = !!state && isDirty(state.saved, { ...state.saved, settings: state.draft.settings });
+  const conflict = state && incoming && isDirty(state.saved, { ...state.saved, settings: incoming });
+  function review(latest: Settings, keepDraft: boolean) {
+    setState(current => current && ({
+      saved: { ...current.saved, settings: latest },
+      draft: keepDraft ? current.draft : { ...current.draft, settings: latest },
+    }));
+    if (!keepDraft) {
+      setTabId(latest.activeProfileId);
+      setRevision(n => n + 1);
+    }
+    setIncoming(null);
+    setSaveFailed(false);
+    setSavedToast(false);
+  }
+  useEffect(() => {
+    if (!state || saving || !incoming) return;
+    if (!conflict) setIncoming(null);
+    else if (!changedSettings) review(incoming, false);
+  }, [incoming, saving, changedSettings, conflict, !!state]);
+
   if (!state) return null;
   const { draft, saved } = state;
   const { settings, bubblePosition } = draft;
@@ -90,11 +119,27 @@ export function OptionsApp() {
   const update = (settings: Settings) => edit({ settings });
 
   const save = async () => {
+    setOversized(false);
     setSaving(true);
     setSaveFailed(false);
     try {
       if (isDirty(saved, { ...saved, settings })) {
-        await saveSettings(settings);
+        const written = await navigator.locks.request('usrhelper-settings', async () => {
+          const current = await loadSettings();
+          if (isDirty(saved, { ...saved, settings: current })) {
+            setIncoming(current);
+            return false;
+          }
+          if (new TextEncoder().encode(JSON.stringify(settings)).length + 'settings'.length >
+            chrome.storage.sync.QUOTA_BYTES_PER_ITEM) {
+            setOversized(true);
+            setSaveFailed(true);
+            return false;
+          }
+          await saveSettings(settings);
+          return true;
+        });
+        if (!written) return;
         if (settings.captureRetentionDays && settings.captureRetentionDays !== saved.settings.captureRetentionDays) {
           void sendToBackground({ type: 'captures:cleanup' }).catch(console.error);
         }
@@ -105,7 +150,8 @@ export function OptionsApp() {
         await chrome.storage.local.set({ [BUBBLE_POSITION_KEY]: bubblePosition });
       }
       setSavedToast(true);
-      setTimeout(() => setSavedToast(false), 1500);
+      clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setSavedToast(false), 1500);
     } catch {
       setSaveFailed(true);
     } finally {
@@ -114,8 +160,8 @@ export function OptionsApp() {
   };
   const saveButton = () => (
     <div style="margin: 12px 0;">
-      <button class="primary" disabled={!dirty || saving} onClick={save}>{t('options.save')}</button>
-      {saveFailed && <span role="alert" style="margin-left: 10px;">{t('options.saveFailed')}</span>}
+      <button class="primary" disabled={!dirty || saving || !!conflict} onClick={save}>{t('options.save')}</button>
+      {saveFailed && <span role="alert" style="margin-left: 10px;">{t(oversized ? 'options.oversized' : 'options.saveFailed')}</span>}
     </div>
   );
 
@@ -185,6 +231,20 @@ export function OptionsApp() {
         {t('options.title')}
         <AppVersion />
       </h1>
+      {conflict && incoming && !saving && (
+        <section role="alert" class="card">
+          <strong>{t('options.conflict')}</strong>
+          <details>
+            <summary>{t('options.compare')}</summary>
+            {[incoming, settings].map((data, i) => <div>
+              <b>{t(i ? 'options.mine' : 'options.theirs')}</b>
+              <pre style="white-space:pre-wrap; overflow-wrap:anywhere">{JSON.stringify(data, null, 2)}</pre>
+            </div>)}
+          </details>
+          <button onClick={() => review(incoming, false)}>{t('options.loadNew')}</button>
+          <button onClick={() => review(incoming, true)}>{t('options.keepDraft')}</button>
+        </section>
+      )}
       {saveButton()}
 
       <div class="card">
@@ -323,7 +383,7 @@ export function OptionsApp() {
         </div>
       )}
 
-      <div class="card" key={profile.id} role="tabpanel" id="project-panel" aria-labelledby={`tab-${profile.id}`}>
+      <div class="card" key={profile.id + revision} role="tabpanel" id="project-panel" aria-labelledby={`tab-${profile.id}`}>
         <div class="row">
           <div>
             <label>{t('options.profiles.name')}</label>

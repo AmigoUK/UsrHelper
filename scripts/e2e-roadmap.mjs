@@ -52,6 +52,23 @@ try {
     document.querySelector('canvas').getContext('2d').getImageData(300, y, 1, 1).data[0] === 255)));
   console.log('PASS clean retry after source changes');
   await editor.close();
+
+  const other = await extensionPage('options');
+  const field = (p, label) => p.locator('label:has-text("' + label + '") + input').first();
+  const save = p => p.getByRole('button', { name: 'Save settings' }).first();
+  await field(other, 'First name').fill('Tester');
+  await field(options, 'Company').fill('Changed');
+  await save(options).click();
+  await other.getByText('Settings changed elsewhere.', { exact: false }).waitFor();
+  assert(await save(other).isDisabled());
+  assert.equal(await field(other, 'First name').inputValue(), 'Tester');
+  await other.getByText('Load saved settings').click();
+  assert.equal(await field(other, 'Company').inputValue(), 'Changed');
+  await field(other, 'First name').fill('Retained');
+  await save(other).click();
+  await options.waitForFunction(() => [...document.querySelectorAll('input')].some(i => i.value === 'Retained'));
+  assert.equal(await field(options, 'Company').inputValue(), 'Changed');
+  console.log('PASS blocked stale settings and refreshed clean tab');
 } finally {
   await context.close();
 }

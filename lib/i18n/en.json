@@ -1,4 +1,11 @@
 {
+  "options.conflict": "Settings changed elsewhere. Saving your draft will replace the newer settings.",
+  "options.compare": "Compare settings",
+  "options.mine": "Your draft",
+  "options.theirs": "Saved settings",
+  "options.keepDraft": "Keep my draft",
+  "options.loadNew": "Load saved settings",
+  "options.oversized": "Settings exceed the Chrome sync limit. Shorten a template or remove unused profiles and retry.",
   "popup.captureFailed": "Capture cancelled. Return to the original page and select a capture mode to retry.",
   "app.name": "UsrHelper",
   "app.tagline": "Deployment feedback made easy",
