@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.39.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.40.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -111,7 +111,7 @@ Gdy inna karta zmieni szkic, możesz wczytać najnowszą wersję, kontynuować e
 
 W edytorze dodaj drugi obraz z dysku. Wybierz kolejno oba obrazy i osobno nałóż adnotacje oraz maski. Dodaj podpisy, odwróć kolejność lub usuń aktywny obraz. Sprawdź oba obrazy w podglądzie. Para ma wspólny projekt i jeden raport JSON.
 
-W sekcji Lokalne szkice wybierz 24 godziny lub siedem dni i kliknij Zapisz szkic. Wznów lub usuń szkic w oknie rozszerzenia. Szkice zachowują lokalnie piksele pod maskami. Otwarcie okna rozszerzenia usuwa wygasłe szkice z wyjątkiem otwartych. Eksport usuwa szkic.
+W sekcji Lokalne szkice wybierz 24 godziny lub siedem dni i kliknij Zapisz szkic. Wznów lub usuń szkic w oknie rozszerzenia. Szkice zachowują lokalnie piksele pod maskami. Otwarcie okna rozszerzenia usuwa wygasłe szkice z wyjątkiem otwartych. Eksport usuwa szkic, chyba że jest otwarty w innym edytorze lub zmieniła się zapisana wersja.
 
 Jeśli zapis JSON lub historii się nie powiedzie, ponów próbę w tym samym edytorze. Rozszerzenie użyje dostępnych plików, jeśli treść się nie zmieniła. Edycja tworzy nowy eksport. Poprzednie pliki pozostają na dysku.
 
@@ -232,13 +232,15 @@ Po zapisie sprawdź nazwy i rozmiary plików. W historii rozwiń Załączniki, a
 Popup pokazuje **ostatnie zgłoszenia** z miniaturami:
 
 - **Pokaż plik** — otwiera menedżer plików z zaznaczonym plikiem;
-- **Wyślij ponownie** — otwiera nową wiadomość email z danymi zgłoszenia.
+- **Wyślij ponownie (skrót)** otwiera wiadomość ze skrótem zgłoszenia.
 
 **Wyślij ponownie** korzysta z profilu przypisanego do raportu. Gdy brakuje projektu, wybierz go z listy. Przy starszych raportach lub po zmianie adresatów sprawdź pola Do i CC, a następnie kliknij **Otwórz szkic**. Wiadomość wysyłasz samodzielnie.
 
 **Udostępnianie profili.** Przycisk **Eksportuj** zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu **Importuj profil…** sprawdź adresatów, numer i domeny. Kliknij **Dodaj ten profil**, a następnie **Zapisz ustawienia**. Import pozostawia profil domyślny bez zmian.
 
 ## 7. Co zawiera raport
+
+W podglądzie eksportu sprawdź raport i wykluczenia, a następnie wybierz Przygotuj ZIP. Przed zapisem sprawdź nazwy, rozmiar i JSON. Rozpakuj obrazy PNG, report.json oraz report.md lokalnie. Użyj osobnych plików dla nagrań lub gdy obrazy przekraczają łącznie 32 MiB albo JSON przekracza 2 MiB.
 
 Ponowny e-mail korzysta ze skrótu w historii. Wybierz Otwórz raport JSON, aby odczytać plik do 2 MiB wraz z polami, podpisami, notatkami i znacznikami nagrania. Kopiuj jako Markdown umieszcza tekst w bloku kodu.
 

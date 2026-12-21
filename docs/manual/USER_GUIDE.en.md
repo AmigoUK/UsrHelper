@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.39.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.40.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -111,7 +111,7 @@ If another tab changed your draft, load the latest version, keep editing or save
 
 Add a second local image in the editor. Select each image to annotate and redact it separately. Add captions, reverse the order or remove the active image. Review both in Preview export. The pair shares one project and one JSON report.
 
-In Local drafts select 24 hours or seven days and choose Save draft. Resume or delete in the popup. Editable drafts keep original pixels under masks on this device. Opening the popup removes expired drafts except open editors. Export removes the draft.
+In Local drafts select 24 hours or seven days and choose Save draft. Resume or delete in the popup. Editable drafts keep original pixels under masks on this device. Opening the popup removes expired drafts except open editors. Export removes the draft unless another editor is open or the saved revision changed.
 
 If the companion file or history fails, use Retry in the same editor. The extension reuses available files for unchanged content. Editing creates a new export. Earlier downloads stay on disk.
 
@@ -232,13 +232,15 @@ After saving, check the file names and sizes. In history, expand Attachments to 
 The popup lists your **recent reports** with thumbnails:
 
 - **Show file** — opens the file manager with the file selected;
-- **Email again** — opens a new email message with the report details.
+- **Email again (summary)** opens an email with the saved summary.
 
 **Email again** uses the report’s project. If the project is missing, choose a project explicitly. For older reports or changes to To or CC, check the recipients and click **Open draft**. You still send the message yourself.
 
 **Sharing profiles.** **Export** saves the open tab to JSON, including unsaved edits and the project customer number. It excludes general reporter details and report history. Choose **Import profile…**, check the recipients, number and domains, then click **Add this profile** and **Save settings**. Import leaves the default unchanged.
 
 ## 7. What a report contains
+
+In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.
 
 Email again uses a history summary. Choose Open report JSON to read the companion file up to 2 MiB, including fields, captions, notes and recording markers. Copy as Markdown keeps the text inside a code block.
 

@@ -23,6 +23,11 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Preview a screenshot report and save one ZIP with rendered PNGs, reviewed JSON and a Markdown summary, or keep separate files.
+- Read a local report JSON from history without uploading it. Verify changed recipients before opening a message.
+- Assign optional Chrome shortcuts for visible and region captures. Zoom and pan while placing masks.
+- Label local drafts by project. Save conflicting edits as separate drafts.
+
 - Save a local screenshot draft for 24 hours or seven days. Editable drafts retain original pixels beneath masks.
 - Open or paste a PNG or JPEG. Add a second image, redact each separately and order them with captions.
 - Mark moments during recording and add labels afterwards. Reports identify the clip and offset.

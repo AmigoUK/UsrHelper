@@ -1,4 +1,10 @@
 {
+  "archive.prepare": "Przygotuj ZIP",
+  "archive.preparing": "Przygotowywanie ZIP…",
+  "archive.save": "Zapisz ZIP",
+  "archive.loose": "Osobne pliki",
+  "archive.failed": "Nie udało się utworzyć ZIP. Sprawdź wolną pamięć lub użyj osobnych plików. Limity wynoszą 32 MiB dla PNG i 2 MiB dla JSON.",
+  "archive.download": "Nie udało się zapisać ZIP. Ponów próbę lub zmień raport.",
   "reader.open": "Otwórz raport JSON",
   "reader.hint": "Wybierz lokalny raport UsrHelper do 2 MiB. Multimedia pozostaną zamknięte. Podsumowanie obejmuje do dziesięciu błędów konsoli.",
   "reader.invalid": "Nieprawidłowy, nieobsługiwany lub za duży raport. Wybierz JSON raportu zamiast profilu projektu.",

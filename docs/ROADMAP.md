@@ -1,6 +1,8 @@
 # UsrHelper roadmap after v0.35.0
 
-21 December 2026 · **Approved** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.35.0) · [Previous roadmap](ROADMAP-v0.30-v0.35.md) · [Backlog](BACKLOG.md)
+21 December 2026 · **Shipped through [v0.40.0](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.40.0)** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.35.0) · [Previous roadmap](ROADMAP-v0.30-v0.35.md) · [Backlog](BACKLOG.md)
+
+**Release decision.** The owner approved shipping the optional ZIP after automated verification without waiting for the pilot. The original criteria below remain questions for user research. No pilot results are claimed.
 
 **Start with recipient review.** An editor opened before an address change prepared a message for the previous recipient. The history screen already handles this case more carefully. Two other tests exposed conflicting draft writes and duplicate exports. Resolve these before investing in more ways to share reports.
 

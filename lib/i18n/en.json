@@ -1,4 +1,10 @@
 {
+  "archive.prepare": "Prepare ZIP",
+  "archive.preparing": "Preparing ZIP…",
+  "archive.save": "Save ZIP",
+  "archive.loose": "Separate files",
+  "archive.failed": "Cannot prepare ZIP. Check available memory or use separate files. Limits are 32 MiB of PNGs and 2 MiB of JSON.",
+  "archive.download": "Could not save ZIP. Retry or edit the report.",
   "reader.open": "Open report JSON",
   "reader.hint": "Select a local UsrHelper report up to 2 MiB. Media files stay closed. The summary includes up to ten console errors.",
   "reader.invalid": "Invalid, unsupported or oversized report. Choose a report JSON, not a project profile.",

@@ -1,4 +1,5 @@
 // Report editing and export in a disposable Chromium profile.
+import JSZip from 'jszip';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -284,6 +285,36 @@ try {
   await reopened.waitForFunction(() => !document.querySelector('.editor-layout').inert);
   assert.equal(await reopened.evaluate(async () => (await chrome.downloads.search({})).length), before + 3);
   console.log('PASS paired draft reopened, failed second image retried without duplication');
+  await reopened.getByText('Preview export', { exact: true }).click();
+  await reopened.getByText('Prepare ZIP', { exact: true }).click();
+  await reopened.getByText(/report.md · .* B/).waitFor();
+  const previewJSON = JSON.parse(await reopened.locator('dialog pre').innerText());
+  const rendered = await reopened.locator('dialog img').evaluateAll(images => Promise.all(images.map(async img =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())))));
+  const zipCount = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history.length);
+  await reopened.evaluate(() => {
+    const download = chrome.downloads.download.bind(chrome.downloads);
+    let fail = true;
+    chrome.downloads.download = async arg => {
+      if (fail) { fail = false; throw Error('simulate failed archive'); }
+      window.packageBytes = Array.from(new Uint8Array(await (await fetch(arg.url)).arrayBuffer()));
+      return download(arg);
+    };
+  });
+  await reopened.getByText('Save ZIP', { exact: true }).click();
+  await reopened.getByText('Retry', { exact: true }).click();
+  await reopened.waitForFunction(() => !document.querySelector('.editor-layout').inert && !!window.packageBytes);
+  await reopened.getByText(/\.zip/).first().waitFor();
+  const zipped = await reopened.evaluate(async () => (await chrome.storage.local.get('history')).history);
+  assert.equal(zipped.length, zipCount + 1);
+  assert.equal(zipped[0].files.length, 1);
+  const archive = await JSZip.loadAsync(Buffer.from(await reopened.evaluate(() => window.packageBytes)), { checkCRC32: true });
+  assert.deepEqual(Object.keys(archive.files), ['image-1.png','image-2.png','report.json','report.md']);
+  assert.deepEqual(JSON.parse(await archive.file('report.json').async('string')), previewJSON);
+  for (const [i, bytes] of rendered.entries()) {
+    assert.deepEqual(await archive.file(previewJSON.files[i]).async('nodebuffer'), Buffer.from(bytes));
+  }
+  console.log('PASS retried ZIP matches reviewed PNGs and JSON with one history entry');
   await reopened.getByText('Edit image 1').click();
   await reopened.getByText('Edit image 2').click();
   reopened.once('dialog', d => d.accept());

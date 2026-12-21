@@ -74,7 +74,7 @@ Pair two annotated PNGs with captions and a single JSON report.
 
 Add optional time markers to a recording report and review labels before sharing.
 
-Open a saved report JSON offline and copy the summary as Markdown. Label drafts locally and find them by project and edit time. Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.
+Save screenshots as separate files or a local ZIP with the rendered PNGs, reviewed JSON and Markdown. Open a saved report JSON offline and copy the summary as Markdown. Label drafts locally and find them by project and edit time. Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.
 
 Search up to 20 reports locally and check each attachment against Chrome downloads. Removing a report from the list keeps its files.
 

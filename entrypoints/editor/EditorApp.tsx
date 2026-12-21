@@ -1,3 +1,4 @@
+import { packageReport, type ReportPackage } from '@/lib/package';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
 import { reportAnswers, type Answers } from '@/lib/reportFields';
@@ -123,7 +124,7 @@ export function EditorApp() {
   const [discardError, setDiscardError] = useState(false);
   const [saveError, setSaveError] = useState('');
   const pending = useRef<{
-    complete?: boolean; key: string; prepared: ScreenshotExport; image?: SavedFile; second?: SavedFile; json?: SavedFile; id: string;
+    archive?: ReportPackage; complete?: boolean; key: string; prepared: ScreenshotExport; image?: SavedFile; second?: SavedFile; json?: SavedFile; id: string;
   } | null>(null);
   const [previewError, setPreviewError] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -855,6 +856,7 @@ export function EditorApp() {
       const tab = await chrome.tabs.getCurrent();
       if (tab?.id === undefined) throw new Error('Editor tab unavailable');
       await releaseEditor(record, tab.id);
+      setLabel(record.draft?.label ?? '');
       guard.saved.current = revision();
       await chrome.tabs.remove(tab.id);
     } catch (error) {
@@ -865,7 +867,7 @@ export function EditorApp() {
     }
   }
 
-  async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview') {
+  async function save(handoff: 'none' | 'email' | 'clipboard' | 'preview', archive?: ReportPackage) {
     if (!record || !profile || busy) return;
     setBusy(true);
     setSaveError('');
@@ -876,6 +878,10 @@ export function EditorApp() {
     try {
       const key = revision();
       let job = pending.current;
+      if (archive) {
+        invalidateExport();
+        job = null;
+      }
       if (job?.complete && job.key === key && handoff !== 'preview') {
         if (handoff === 'none') {
           invalidateExport();
@@ -885,10 +891,12 @@ export function EditorApp() {
           return;
         }
       }
-      if (job && !job.complete && (job.key !== key || (job.image && !await available(job.image)) || (job.second && !await available(job.second)))) {
-        job = pending.current = null;
-      }
       if (job && job.key !== key) job = pending.current = null;
+      if (job && !job.complete && ((job.image && !await available(job.image)) ||
+          (job.second && !await available(job.second)))) {
+        if (job.archive) job.image = undefined;
+        else job = pending.current = null;
+      }
       const prepared = job?.prepared ?? preview ?? await prepareExport();
       if (handoff === 'preview') {
         setPreview(prepared);
@@ -897,18 +905,25 @@ export function EditorApp() {
       setPreview(null);
       const { blob, thumbnail, base } = prepared;
       const meta = reviewed(prepared.meta, omit);
-      job ??= pending.current = { key, prepared, id: newId() };
-      const image = job.image ??= await saveBlob(blob, profile.subfolder,
-        screenshotFilename(prepared.second ? base + '_1' : base));
-      const media = [image];
-      if (prepared.second) {
-        job.second ??= await saveBlob(prepared.second, profile.subfolder, screenshotFilename(base + '_2'));
-        media.push(job.second);
+      job ??= pending.current = { key, prepared, id: newId(), archive };
+      let files: SavedFile[];
+      if (job.archive) {
+        stage = 'archive.download';
+        job.image ??= await saveBlob(job.archive.blob, profile.subfolder, base + '.zip');
+        files = [job.image];
+      } else {
+        const image = job.image ??= await saveBlob(blob, profile.subfolder,
+          screenshotFilename(prepared.second ? base + '_1' : base));
+        const media = [image];
+        if (prepared.second) {
+          job.second ??= await saveBlob(prepared.second, profile.subfolder, screenshotFilename(base + '_2'));
+          media.push(job.second);
+        }
+        stage = 'export.json';
+        if (!job.complete && job.json && !await available(job.json)) job.json = undefined;
+        const json = job.json ??= await saveJson({ ...meta, files: media.map(f => f.path) }, profile.subfolder, companionFilename(base));
+        files = [...media, json];
       }
-      stage = 'export.json';
-      if (!job.complete && job.json && !await available(job.json)) job.json = undefined;
-      const json = job.json ??= await saveJson({ ...meta, files: media.map(f => f.path) }, profile.subfolder, companionFilename(base));
-      const files = [...media, json];
       setSavedFiles(files);
       setSavedPng(blob);
       setImageStatus('');
@@ -928,6 +943,7 @@ export function EditorApp() {
           pageTitle: meta.pageTitle,
         });
         guard.saved.current = revision();
+        if (!record.draft) setLabel('');
         try {
           if (await releaseEditor(record, (await chrome.tabs.getCurrent())?.id) && record.draft) {
             setLabel('');
@@ -941,6 +957,11 @@ export function EditorApp() {
       }
       stage = 'export.share';
       const reported = { ...meta, files: files.map((f) => f.path) };
+      if (job.archive && meta.images) {
+        const captions = meta.images.map((image, i) => job.archive!.meta.files[i] + ' — ' + image.caption);
+        reported.description = [meta.description, ...captions].join('\n');
+        delete reported.images;
+      }
       if (handoff === 'email') {
         const recipient = await checkedRecipient(profile, reported.files);
         if (!recipient) return;
@@ -1002,7 +1023,7 @@ export function EditorApp() {
 
   return (
     <div class="editor-layout" inert={busy}>
-      {preview && <ExportPreview data={preview} omit={omit} change={next => { invalidateExport(); setOmit(next); }} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
+      {preview && <ExportPreview saveZip={archive => save('none', archive)} data={preview} omit={omit} change={next => { invalidateExport(); setOmit(next); }} onClose={() => setPreview(null)}>{actions}</ExportPreview>}
       <div ref={viewport} class="editor-canvas-area" style="position: relative;"
         onPointerDown={e => {
           if (!pan && e.button !== 1) return;
@@ -1072,7 +1093,7 @@ export function EditorApp() {
             onClick={() => setZoom(scale)}>{scale ? scale * 100 + '%' : t('zoom.fit')}</button>)}
           <button aria-pressed={pan} class={pan ? 'primary' : ''} onClick={() => setPan(!pan)}>{t('zoom.pan')}</button>
         </div>
-        {!other && profile && <div class="hint">{t('pair.project')} · {profile.name}</div>}
+        {!other && profile && <div class="hint">{t('popup.profile.label')} · {profile.name}</div>}
         <div class="toolbar">
           {TOOLS.map((tl) => (
             <button
@@ -1334,7 +1355,8 @@ function moveAnnotation(a: Annotation, dx: number, dy: number): void {
   }
 }
 
-function ExportPreview({ data, omit, change, onClose, children }: {
+function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
+  saveZip: (archive: ReportPackage) => void;
   omit: Exclusions;
   change: (value: Exclusions) => void;
   data: ScreenshotExport;
@@ -1343,6 +1365,17 @@ function ExportPreview({ data, omit, change, onClose, children }: {
 }) {
   const { t } = useT();
   const [zoom, setZoom] = useState(false);
+  const [archive, setArchive] = useState<ReportPackage>();
+  const [packing, setPacking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function prepareZip() {
+    setPacking(true);
+    setFailed(false);
+    try {
+      setArchive(await packageReport(reviewed(data.meta, omit), data.blob, data.second, t));
+    } catch { setFailed(true); }
+    finally { setPacking(false); }
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const secondImage = useRef<HTMLImageElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -1358,7 +1391,9 @@ function ExportPreview({ data, omit, change, onClose, children }: {
     <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
       <h2 id="preview-title">{t('editor.preview')}</h2>
       <p>{t('editor.previewHint')}</p>
-      <Review meta={data.meta} omit={omit} change={change} />
+      {archive ? <p role="status">{archive.names.join(' · ')} · {archive.blob.size.toLocaleString()} B</p>
+        : <fieldset disabled={packing}><Review meta={data.meta} omit={omit} change={change} /></fieldset>}
+      {failed && <p role="alert">{t('archive.failed')}</p>}
       <div class="preview-content">
         <div class="preview-scroll">
           <button class="preview-zoom" aria-pressed={zoom} title={t('editor.zoom')}
@@ -1367,11 +1402,17 @@ function ExportPreview({ data, omit, change, onClose, children }: {
             {data.second && <img ref={secondImage} alt={t('editor.previewImage') + ' 2'} />}
           </button>
         </div>
-        <pre>{JSON.stringify(reviewed(data.meta, omit), null, 2)}</pre>
+        <pre>{JSON.stringify(archive?.meta ?? reviewed(data.meta, omit), null, 2)}</pre>
       </div>
       <div class="row">
         <button onClick={onClose}>{t('editor.back')}</button>
-        {children}
+        {archive ? <>
+          <button onClick={() => setArchive(undefined)}>{t('archive.loose')}</button>
+          <button class="primary" onClick={() => saveZip(archive)}>{t('archive.save')}</button>
+        </> : <>
+          {!packing && children}
+          <button disabled={packing} onClick={prepareZip}>{t(packing ? 'archive.preparing' : 'archive.prepare')}</button>
+        </>}
       </div>
     </dialog>
   );

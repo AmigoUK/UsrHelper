@@ -56,6 +56,15 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 - With a physical microphone, test mute during pause, device loss, headphones and speakers. Check both sides of a clip boundary for continued tab audio.
 - Filter 20 reports including a deleted project and a legacy entry. Check recipient review after changing a project. Remove an entry and verify its downloads remain.
 
+## Regression checks through 0.40
+
+- Change To, CC and project while an editor is open. Cancel and confirm separately. Use synthetic addresses and intercept the handoff.
+- Edit one draft in two tabs. Verify both versions after saving a separate copy. Check labels, missing projects and expiry on the reports page.
+- Save, copy and email without changes. Expect one download set. Remove a download and check the warning.
+- Check both images at 100% and 200% with panning. Verify mask boundaries at high device pixel ratios. Assign and clear each capture shortcut in a disposable Chrome profile.
+- Read a companion report, then a profile and an oversized file. Confirm no external request, stale data or history entry.
+- Prepare ZIP with exclusions and two images. Retry an interrupted download. Extract offline and compare the reviewed files, order and captions. Test a duplicate name, a nearly full disk and a low-memory device.
+
 ## Automated
 
 Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprobe) and ImageMagick. Install dependencies with `npm ci` and Chromium with `npx playwright install chromium`. The suites use synthetic data and disposable browser profiles. Keep ports 8123 and 8124 free, and run the documentation screenshot generator separately.
@@ -86,7 +95,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.39.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.40.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```

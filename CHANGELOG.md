@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.40.0] — 2026-12-21
+
+### Added
+- **Package reviewed screenshots in one ZIP.** In Preview export check the report and exclusions, then choose Prepare ZIP. Check filenames, size and JSON before Save ZIP. Extract the PNG images, report.json and report.md offline. For images over 32 MiB combined, JSON over 2 MiB or recordings use separate files.
+
 ## [0.39.0] — 2026-12-21
 
 ### Added
@@ -436,7 +441,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.39.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.36.0...v0.37.0

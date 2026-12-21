@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.35.0
+# Chrome Web Store update · UsrHelper 0.40.0
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.35.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.35.0/usrhelper-0.35.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.35.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.40.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.40.0/usrhelper-0.40.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.40.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,12 +15,18 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.35.0
+WHAT'S NEW IN 0.40.0
 
-Choose which projects ask for severity, reproducibility and affected build. Fill in only the fields you need. Blank answers stay out of the report. Sharing a profile shares the field choices without your answers.
+Send a screenshot report as one ZIP. Check the images, file names and size before saving. The archive contains one or two final PNGs, the reviewed JSON and a Markdown summary. Separate downloads are still available.
 
 RECENT UPDATES
 
+• Read a saved JSON report offline and copy the summary as Markdown.
+• Assign optional keyboard shortcuts for visible or selected areas.
+• Zoom and pan to place annotations and masks precisely.
+• Name local drafts and find them by project. Save conflicting edits separately.
+• Copy or email a saved report without downloading it twice. Verify changed recipients.
+• Choose optional project fields for severity, reproducibility and affected build.
 • Compare two screenshots in one report. Redact each separately and add captions.
 • Mark a moment while recording so the recipient knows which clip and time to check.
 • Open or paste a PNG or JPEG to annotate a screenshot from another device.
@@ -50,7 +56,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.35.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.40.0/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper
