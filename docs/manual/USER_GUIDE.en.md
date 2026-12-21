@@ -51,6 +51,8 @@ Configure top to bottom:
 | **Toggles** | Click/keystroke visualization on recordings, timestamp overlay, camera bubble, click-path tracking, console error capture. |
 | **Camera bubble position** | The corner the camera bubble starts in. Dragging the bubble on a page also moves it; the setting then shows "Where you last dragged it". |
 
+![Recording settings — toggles and the camera bubble's corner](images/settings-recording.png)
+
 Every change saves automatically (green "Settings saved" toast).
 
 ## 3. Screenshots

@@ -51,6 +51,8 @@ Ustaw kolejno:
 | **Przełączniki** | Wizualizacja kliknięć i klawiszy na nagraniu, znacznik czasu, dymek z kamerką, śledzenie ścieżki kliknięć, przechwytywanie błędów konsoli. |
 | **Pozycja dymka z kamerką** | Róg, w którym dymek startuje. Przeciągnięcie dymka na stronie też go przesuwa; ustawienie pokazuje wtedy „Tam, gdzie ostatnio go przeciągnięto”. |
 
+![Ustawienia nagrywania — przełączniki i róg dymka z kamerką](images/settings-recording.png)
+
 Każda zmiana zapisuje się automatycznie (zielony komunikat „Zapisano ustawienia").
 
 ## 3. Zrzuty ekranu

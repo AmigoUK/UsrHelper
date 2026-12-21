@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.13.0] — 2026-12-21
+
 ### Added
 - **The camera stays in the recording on pages that block it.** Facebook, Instagram and other sites forbid cameras in embedded frames, so the live camera bubble could not open there and the recording had no camera. The bubble now says the site blocks the camera, and the recorder burns the camera into the video at the bubble's place until you are back on a page that can show the bubble. The same applies on pages that can never show the bubble: browser pages and the recorder panel itself.
 - **Camera bubble position in Settings:** pick the corner the bubble starts in. Dragging the bubble on a page still works and is remembered.
@@ -228,7 +232,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.11.0...v0.12.0

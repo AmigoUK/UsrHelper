@@ -102,7 +102,12 @@
 <td><strong>Toggles</strong></td>
 <td>Click/keystroke visualization on recordings, timestamp overlay, camera bubble, click-path tracking, console error capture.</td>
 </tr>
+<tr>
+<td><strong>Camera bubble position</strong></td>
+<td>The corner the camera bubble starts in. Dragging the bubble on a page also moves it; the setting then shows &quot;Where you last dragged it&quot;.</td>
+</tr>
 </tbody></table>
+<p><img src="manual/images/settings-recording.png" alt="Recording settings — toggles and the camera bubble&#39;s corner"></p>
 <p>Every change saves automatically (green &quot;Settings saved&quot; toast).</p>
 <h2 id="3-screenshots">3. Screenshots</h2>
 <p>Click the <strong>U</strong> icon in the toolbar:</p>
@@ -182,7 +187,8 @@
 <li>A <strong>3-2-1</strong> countdown runs in the recorder panel; when you share a tab (or a Chrome window), it also appears on that page. It is never part of the video. Then the recording starts — switch freely between tabs and applications.</li>
 </ol>
 <p><img src="manual/images/recording-countdown.png" alt="The countdown on the page being recorded, with the live camera bubble"></p>
-<p><strong>The camera bubble</strong> is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. Browser-internal pages (<code>chrome://…</code>, Chrome Web Store) and the recorder panel cannot show it, so there is no bubble while you are on them. When the recording ends, the bubble disappears and the camera turns off.</p>
+<p><strong>The camera bubble</strong> is live on the page itself: it appears with the countdown on the page you record (sharing a tab — that tab; a window — the active tab in it; the entire screen — whichever tab you are looking at) and ends up in the video exactly where you see it. Drag it anywhere, before the recording starts and while it runs; it remembers its place for the next recording and keeps it when the page reloads. When the recording ends, the bubble disappears and the camera turns off.</p>
+<p>Some pages cannot show the bubble: browser-internal pages (<code>chrome://…</code>, Chrome Web Store), the recorder panel, and sites that forbid cameras in embedded frames, such as Facebook and Instagram (the bubble says &quot;This site blocks the camera here&quot; and then hides). There, the camera is <strong>burned into the video</strong> instead, at the bubble&#39;s place, and the recorder panel shows a note. You do not see yourself on those pages, but you are in the recording. Back on an ordinary page, the live bubble returns.</p>
 <p><img src="manual/images/recorder-recording.png" alt="Panel while recording — elapsed timer and clip number"></p>
 <p>While recording, pages show: <strong>yellow ripples</strong> on clicks (blue for right-click), <strong>key captions</strong> (e.g. <code>Ctrl + S</code> — plain typing is never shown, for privacy), and the camera bubble, if you turned it on. The recorded video also carries a <strong>clock</strong> in the corner (burned into the frames, not drawn on the page):</p>
 <p><img src="manual/images/recording-overlay.png" alt="A page during recording — camera bubble, click ripple and key caption"></p>
@@ -292,7 +298,12 @@
 <td><strong>Przełączniki</strong></td>
 <td>Wizualizacja kliknięć i klawiszy na nagraniu, znacznik czasu, dymek z kamerką, śledzenie ścieżki kliknięć, przechwytywanie błędów konsoli.</td>
 </tr>
+<tr>
+<td><strong>Pozycja dymka z kamerką</strong></td>
+<td>Róg, w którym dymek startuje. Przeciągnięcie dymka na stronie też go przesuwa; ustawienie pokazuje wtedy „Tam, gdzie ostatnio go przeciągnięto”.</td>
+</tr>
 </tbody></table>
+<p><img src="manual/images/settings-recording.png" alt="Ustawienia nagrywania — przełączniki i róg dymka z kamerką"></p>
 <p>Każda zmiana zapisuje się automatycznie (zielony komunikat „Zapisano ustawienia&quot;).</p>
 <h2 id="3-zrzuty-ekranu">3. Zrzuty ekranu</h2>
 <p>Kliknij ikonę <strong>U</strong> na pasku:</p>
@@ -372,7 +383,8 @@
 <li><strong>Odliczanie 3-2-1</strong> widać w panelu nagrywania; gdy udostępniasz kartę (lub okno Chrome), pojawia się ono także na tej stronie. Nigdy nie trafia do filmu. Potem nagranie startuje — możesz swobodnie przełączać się na inne karty i aplikacje.</li>
 </ol>
 <p><img src="manual/images/recording-countdown.png" alt="Odliczanie na nagrywanej stronie, z działającym na żywo dymkiem kamerki"></p>
-<p><strong>Dymek z kamerką</strong> działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Strony wewnętrzne przeglądarki (<code>chrome://…</code>, Chrome Web Store) i panel nagrywania nie mogą go pokazać, więc gdy na nich jesteś, dymka nie ma. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.</p>
+<p><strong>Dymek z kamerką</strong> działa na żywo na samej stronie: pojawia się razem z odliczaniem na nagrywanej stronie (udostępniona karta — ta karta; okno — aktywna karta w tym oknie; cały ekran — karta, na którą właśnie patrzysz) i trafia do filmu dokładnie tam, gdzie go widzisz. Przeciągnij go w dowolne miejsce, przed startem nagrania i w jego trakcie; zapamiętuje swoje miejsce na kolejne nagrania i zostaje na nim po odświeżeniu strony. Po zakończeniu nagrania dymek znika, a kamera się wyłącza.</p>
+<p>Niektóre strony nie mogą pokazać dymka: strony wewnętrzne przeglądarki (<code>chrome://…</code>, Chrome Web Store), panel nagrywania oraz serwisy, które zabraniają kamery w osadzonych ramkach, np. Facebook i Instagram (dymek pokazuje wtedy „Ta strona blokuje tu kamerę” i znika). Tam kamera jest <strong>wtapiana w film</strong> w miejscu dymka, a panel nagrywania pokazuje o tym informację. Na takich stronach nie widzisz siebie, ale jesteś w nagraniu. Po powrocie na zwykłą stronę dymek na żywo wraca.</p>
 <p><img src="manual/images/recorder-recording.png" alt="Panel podczas nagrywania — licznik czasu i numer klipu"></p>
 <p>Podczas nagrania na stronach widoczne są: <strong>żółte kręgi</strong> przy kliknięciach (niebieskie dla prawego przycisku), <strong>podpisy klawiszy</strong> (np. <code>Ctrl + S</code> — zwykłe pisanie nie jest pokazywane, prywatność!) oraz dymek kamerki, jeśli go włączono. Samo nagranie ma też <strong>zegar</strong> w rogu (wypalony w klatkach, nie rysowany na stronie):</p>
 <p><img src="manual/images/recording-overlay.png" alt="Strona podczas nagrywania — dymek kamerki, ripple kliknięcia i podpis klawisza"></p>

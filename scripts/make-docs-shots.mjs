@@ -143,6 +143,10 @@ await setField('CC', 'pm@yourcompany.com');
 await setField('Subfolder in Downloads', 'UsrHelper/my-project');
 await options.waitForTimeout(1800); // let the "saved" toast disappear
 await shot(options, 'settings.png');
+// The recording card: toggles and the camera bubble's corner.
+const recCard = options.locator('h2', { hasText: 'Record screencast' }).locator('xpath=following-sibling::div[1]');
+await recCard.scrollIntoViewIfNeeded();
+await recCard.screenshot({ path: join(OUT, 'settings-recording.png') });
 
 // ---- 3. Demo page + visible capture → editor with annotations
 const site = await context.newPage();
