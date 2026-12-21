@@ -248,6 +248,21 @@ try {
   await reports.goto(ext('reports.html'));
   await reports.getByText('Default · Pair QA').waitFor();
   await reports.getByText(/Last edited/).waitFor();
+  const reading = context.waitForEvent('page', { predicate: p => p.url().includes('reader.html') });
+  await reports.getByText('Open report JSON').click();
+  const reader = await reading;
+  const pick = obj => reader.locator('input').setInputFiles({
+    name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)),
+  });
+  await pick({ ...pair, description: '<img src=https://qa.invalid/never>', fields: { build: 'QA-97' } });
+  await reader.getByText(/QA-97/).waitFor();
+  assert.equal(await reader.locator('img,a').count(), 0);
+  assert.match(await reader.locator('pre').innerText(), /After/);
+  await pick({ emailTo: ['invalid'] });
+  await reader.getByText(/Invalid, unsupported/).waitFor();
+  assert.equal(await reader.locator('pre').count(), 0);
+  await reader.close();
+  console.log('PASS offline report as text, invalid file clears prior report');
   await reports.close();
   const resume = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
   await popup.getByText('Resume', { exact: true }).click();

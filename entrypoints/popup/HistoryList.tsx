@@ -85,6 +85,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
   return (
     <div style="margin-top: 14px;">
       <h2 style="margin: 0 0 6px;">{t('popup.history.title')}</h2>
+      <button onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL('/reader.html') })}>{t('reader.open')}</button>
       {history.length === 0 && <div class="hint">{t('popup.history.empty')}</div>}
       {!full && !!history.length && <button onClick={() => void chrome.tabs.create({
         url: chrome.runtime.getURL('/reports.html'),

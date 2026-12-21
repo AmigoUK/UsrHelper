@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.39.0 · Read and reuse a saved report from its JSON file
 - v0.40.0 · Attach one ZIP containing reviewed screenshot evidence
 
 ## Under review
@@ -21,6 +20,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Open a saved report offline** in v0.39.0.
 - **Assign optional capture shortcuts** in v0.38.0.
 - **Zoom and pan while editing** in v0.37.0.
 - **Find local drafts by project and label** in v0.36.0.
