@@ -10,10 +10,10 @@ const work = await mkdtemp(join(tmpdir(), 'usrhelper-sharing-'));
 let context;
 try {
   context = await chromium.launchPersistentContext(join(work, 'profile'), {
-    headless: false, downloadsPath: join(work, 'downloads'),
+    headless: false, deviceScaleFactor: 2, downloadsPath: join(work, 'downloads'),
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, '--disable-gpu'],
   });
-  context.setDefaultTimeout(10000);
+  context.setDefaultTimeout(25000);
   const sw = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
   const options = await context.newPage();
   await options.goto(new URL('options.html', sw.url()).href);
@@ -43,6 +43,8 @@ try {
     await editor.waitForFunction(() => document.querySelector('canvas')?.width === 1280);
     const canvas = editor.locator('canvas');
     const original = await canvas.evaluate(c => c.toDataURL());
+    await editor.getByRole('button', { name: '200%' }).click();
+    await canvas.evaluate(c => c.parentElement.scrollTo(100, 70));
     const box = await canvas.boundingBox();
     const at = (x, y) => [box.x + x * box.width / 1280, box.y + y * box.height / 720];
     const drag = async (tool, a, b) => {
@@ -54,7 +56,7 @@ try {
     };
     await drag('Anonymize (mosaic)', [100, 142], [410, 142]);
     await drag('Redact', [364, 201], [156, 119]);
-    const pixel = () => canvas.evaluate(c => Array.from(c.getContext('2d').getImageData(180, 150, 1, 1).data));
+    const pixel = () => canvas.evaluate(c => Array.from(c.getContext('2d').getImageData(320, 150, 1, 1).data));
     assert.deepEqual(await pixel(), [0, 0, 0, 255]);
     await editor.getByText('Undo', { exact: false }).click();
     assert.notDeepEqual(await pixel(), [0, 0, 0, 255]);

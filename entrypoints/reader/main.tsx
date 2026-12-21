@@ -1,3 +1,4 @@
+import { ImagePair } from '@/components/ImagePair';
 import { render } from 'preact';
 import { readPackage } from '@/lib/archive';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -44,7 +45,8 @@ function Reader() {
       onChange={e => { void open(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
     {report && body && <section class="card">
       <h2>{t('mailto.subject.' + report.kind)} · UsrHelper {report.extensionVersion}</h2>
-      {images.map((url, i) => <figure key={url}>
+      {images.length === 2 ? <ImagePair key={images[0]} urls={images}
+        captions={images.map((_, i) => report.images?.[i]?.caption || report.files[i])} /> : images.map((url, i) => <figure key={url}>
         <img style="max-width:100%" src={url} alt={report.images?.[i].caption || report.files[i]} />
         <figcaption>{report.files[i]} · {report.images?.[i].caption}</figcaption>
       </figure>)}

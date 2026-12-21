@@ -266,6 +266,7 @@ try {
   await imported.getByText('Reverse order').click();
   await imported.getByText('Preview export', { exact: true }).click();
   const pair = JSON.parse(await imported.locator('dialog pre').innerText());
+  await imported.getByText(/Different dimensions/).waitFor();
   assert.deepEqual(pair.images.map(i => i.caption), ['After', 'Before']);
   assert.equal(await imported.locator('dialog img').count(), 2);
   await imported.keyboard.press('Escape');
@@ -404,6 +405,18 @@ try {
   assert(!(await reopened.locator('dialog pre').innerText()).includes('Before'));
   assert.equal(await reopened.locator('canvas').evaluate(c => c.width), 300);
   console.log('PASS ordered pair, captions and removal of original');
+  await reopened.keyboard.press('Escape');
+  await reopened.locator('input[type=file]').setInputFiles({
+    name: 'equal.png', mimeType: 'image/png', buffer: await site.screenshot({ clip: { x: 0, y: 0, width: 300, height: 200 } }),
+  });
+  await reopened.getByLabel('Caption 1').waitFor();
+  await reopened.getByText('Preview export', { exact: true }).click();
+  await reopened.getByText('Compare with slider').click();
+  const divider = reopened.getByRole('slider', { name: 'Image divider' });
+  await divider.press('ArrowRight');
+  assert.equal(await divider.inputValue(), '51');
+  await reopened.getByText('Side by side', {exact: true}).click();
+  console.log('PASS equal-size keyboard comparison');
 } finally {
   await context?.close();
   await rm(work, { recursive: true, force: true });

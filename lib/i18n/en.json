@@ -1,4 +1,8 @@
 {
+  "compare.side": "Side by side",
+  "compare.slide": "Compare with slider",
+  "compare.size": "Different dimensions. Images keep their proportions.",
+  "compare.position": "Image divider",
   "privacy.defaults": "Exclude by default for this project",
   "privacy.hint": "Change exclusions for one report in Preview. They do not hide pixels, notes or audio. Shared profile files omit these preferences.",
   "archive.again": "Save another ZIP",

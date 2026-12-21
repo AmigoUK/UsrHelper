@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.43.0] — 2026-12-21
+
+### Added
+- **Compare two rendered screenshots.** Preview and the local ZIP reader show a pair side by side with captions. For matching dimensions choose Compare with slider. Drag the divider or use arrow keys. Comparing leaves the exported images unchanged.
+
 ## [0.42.0] — 2026-12-21
 
 ### Added
@@ -471,7 +476,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.4...v0.41.0
 [0.40.4]: https://github.com/AmigoUK/UsrHelper/compare/v0.40.3...v0.40.4

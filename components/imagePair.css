@@ -1,0 +1,14 @@
+.image-pair { padding: 8px; min-width: 0; }
+.pair-labels, .pair-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.pair-labels { margin-block: 8px; }
+.pair-images img { display: block; width: 100%; height: auto; }
+.pair-images.sliding { position: relative; grid-template-columns: 1fr; overflow: hidden; }
+.sliding img { grid-area: 1 / 1; }
+.pair-divider { position: absolute; inset-block: 0; width: 2px; background: white; box-shadow: 0 0 2px black; }
+.image-pair input[type=range] { width: 100%; accent-color: #2563eb; }

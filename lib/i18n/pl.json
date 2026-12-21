@@ -1,4 +1,8 @@
 {
+  "compare.side": "Obok siebie",
+  "compare.slide": "Porównaj suwakiem",
+  "compare.size": "Różne wymiary. Obrazy zachowują proporcje.",
+  "compare.position": "Położenie podziału",
   "privacy.defaults": "Domyślnie pomijaj w tym projekcie",
   "privacy.hint": "Zmień wykluczenia dla jednego raportu w podglądzie. Nie ukrywają pikseli, notatek ani dźwięku. Plik profilu nie zawiera tych ustawień.",
   "archive.again": "Zapisz kolejny ZIP",

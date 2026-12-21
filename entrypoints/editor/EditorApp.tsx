@@ -1,3 +1,4 @@
+import { ImagePair } from '@/components/ImagePair';
 import { packageReport, type ReportPackage } from '@/lib/package';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
@@ -1406,14 +1407,14 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
     finally { setPacking(false); }
   }
   const dialog = useRef<HTMLDialogElement>(null);
-  const secondImage = useRef<HTMLImageElement>(null);
+  const [urls, setUrls] = useState<string[]>([]);
   const image = useRef<HTMLImageElement>(null);
   useLayoutEffect(() => {
     const url = URL.createObjectURL(data.blob);
-    image.current!.src = url;
+    if (image.current) image.current.src = url;
     dialog.current!.showModal();
     const extra = data.second && URL.createObjectURL(data.second);
-    if (extra) secondImage.current!.src = extra;
+    if (extra) setUrls([url, extra]);
     return () => { URL.revokeObjectURL(url); if (extra) URL.revokeObjectURL(extra); };
   }, [data]);
   return (
@@ -1425,11 +1426,12 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
       {failed && <p role="alert">{t('archive.failed')}</p>}
       <div class="preview-content">
         <div class="preview-scroll">
-          <button class="preview-zoom" aria-pressed={zoom} title={t('editor.zoom')}
+          {data.second ? urls.length === 2 && <ImagePair urls={urls}
+            captions={data.meta.images?.map((item,i) => item.caption || data.meta.files[i]) ?? data.meta.files} />
+            : <button class="preview-zoom"  aria-pressed={zoom} title={t('editor.zoom')}
             aria-label={t('editor.zoom')} onClick={() => setZoom(!zoom)}>
             <img ref={image} alt={t('editor.previewImage')} />
-            {data.second && <img ref={secondImage} alt={t('editor.previewImage') + ' 2'} />}
-          </button>
+          </button>}
         </div>
         <pre>{JSON.stringify(archive?.meta ?? reviewed(data.meta, omit), null, 2)}</pre>
       </div>
