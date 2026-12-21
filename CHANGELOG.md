@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.18.0] — 2026-12-21
+
 ### Added
 - Try optional alignment guides under Select. Drag annotations to align edges and centers with other annotations or the screenshot. Hold Shift for free movement. Each screenshot starts with snapping off. Redaction and mosaic strokes always move freely.
 
@@ -277,7 +281,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.14.1...v0.15.0
