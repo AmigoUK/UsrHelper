@@ -1,4 +1,9 @@
 {
+  "draft.label": "Local label (optional)",
+  "draft.edited": "Last edited",
+  "draft.expires": "Expires",
+  "draft.all": "All drafts",
+  "draft.unavailable": "Could not access local drafts.",
   "editor.newCopy": "Save new copy",
   "editor.emailReport": "Email report",
   "editor.copyReport": "Copy report",

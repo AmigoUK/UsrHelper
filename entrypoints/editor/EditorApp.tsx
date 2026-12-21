@@ -116,6 +116,7 @@ export function EditorApp() {
   const [imageStatus, setImageStatus] = useState('');
   const [retention, setRetention] = useState(1);
   const [conflict, setConflict] = useState(false);
+  const [label, setLabel] = useState('');
   const [draftStatus, setDraftStatus] = useState('');
   const [choose, setChoose] = useState(false);
   const [missing, setMissing] = useState(false);
@@ -212,7 +213,7 @@ export function EditorApp() {
   const revision = () => JSON.stringify([description, first().index, first().layers,
     other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
     omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced]);
-  const guard = useReportGuard((baseline) => !!record && (!!cropRect || !!textAnchor.current ||
+  const guard = useReportGuard((baseline) => !!record && (label.trim() !== (record.draft?.label ?? '') || !!cropRect || !!textAnchor.current ||
     revision() !== (baseline ?? JSON.stringify([profile?.descriptionTemplate || '', 0, [], null, record?.mode,
       false, false, false, false, false, null, false]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -251,6 +252,7 @@ export function EditorApp() {
       bitmap.close();
       bases.current = [base];
       if (rec.draft) {
+        setLabel(rec.draft.label ?? '');
         const { layers, description, omit, omitDetails } = rec.draft;
         annotations.current = layers;
         setDescription(description);
@@ -817,7 +819,7 @@ export function EditorApp() {
       const blob = await sheetBlob(first());
       const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
-        revision: newId(), fields: reportAnswers(profile.reportFields, answers),
+        label: label.trim(), edited: Date.now(), revision: newId(), fields: reportAnswers(profile.reportFields, answers),
         until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
       } };
@@ -917,7 +919,8 @@ export function EditorApp() {
         guard.saved.current = revision();
         try {
           if (await releaseEditor(record, (await chrome.tabs.getCurrent())?.id) && record.draft) {
-            setRecord({ ...record, draft: undefined });
+            setLabel('');
+          setRecord({ ...record, draft: undefined });
           }
         } catch (error) {
           if (error instanceof DraftConflict) setConflict(true);
@@ -1171,6 +1174,9 @@ export function EditorApp() {
         <details>
           <summary>{t('draft.title')}</summary>
           <p class="hint">{t('draft.notice')}</p>
+          <label>{t('draft.label')}
+            <input value={label} maxLength={80} onInput={e => setLabel(e.currentTarget.value)} />
+          </label>
           <label>{t('draft.expiry')}
             <select value={retention} onChange={e => setRetention(Number(e.currentTarget.value))}>
               <option value="1">24 h</option><option value="7">{t('draft.week')}</option>

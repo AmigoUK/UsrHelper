@@ -1,4 +1,9 @@
 {
+  "draft.label": "Lokalna etykieta (opcjonalna)",
+  "draft.edited": "Ostatnia zmiana",
+  "draft.expires": "Wygasa",
+  "draft.all": "Wszystkie szkice",
+  "draft.unavailable": "Nie można uzyskać dostępu do lokalnych szkiców.",
   "editor.newCopy": "Zapisz nową kopię",
   "editor.emailReport": "Wyślij raport e-mailem",
   "editor.copyReport": "Kopiuj raport",

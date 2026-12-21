@@ -218,11 +218,17 @@ try {
   assert.equal(await imported.locator('dialog img').count(), 2);
   await imported.keyboard.press('Escape');
   await imported.getByText('Local drafts', { exact: true }).click();
+  await imported.getByLabel('Local label').fill('Pair QA');
   await imported.getByText('Save draft', { exact: true }).click();
   await imported.getByText('Draft saved until', { exact: false }).waitFor();
   await imported.close();
   const popup = await context.newPage();
   await popup.goto(ext('popup.html'));
+  const reports = await context.newPage();
+  await reports.goto(ext('reports.html'));
+  await reports.getByText('Default · Pair QA').waitFor();
+  await reports.getByText(/Last edited/).waitFor();
+  await reports.close();
   const resume = context.waitForEvent('page', { predicate: p => p.url().includes('editor.html') });
   await popup.getByText('Resume', { exact: true }).click();
   const reopened = await resume;

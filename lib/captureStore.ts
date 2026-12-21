@@ -13,6 +13,8 @@ const DB_VERSION = 1;
 
 export interface CaptureRecord {
   draft?: {
+    label?: string;
+    edited?: number;
     revision?: string;
     fields?: import('./reportFields').Answers;
     pair?: { blob: Blob; layers: import('./annotations/model').Annotation[]; captions: string[]; reversed: boolean };
@@ -163,7 +165,7 @@ export async function cleanupCaptures(days: unknown): Promise<void> {
 }
 
 
-export interface DraftSummary { revision?: string; id: string; until: number; bytes: number; open: boolean }
+export interface DraftSummary { label?: string; edited?: number; profileId?: string; revision?: string; id: string; until: number; bytes: number; open: boolean }
 
 export async function listDrafts(remove?: DraftSummary) {
   const active = await activeEditors();
@@ -178,15 +180,15 @@ export async function listDrafts(remove?: DraftSummary) {
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) return;
-        const { id, draft, blob } = cursor.value as CaptureRecord;
+        const { id, draft, blob, profileId } = cursor.value as CaptureRecord;
         const open = active.has(id);
         if (draft) {
           if (!open && ((id === remove?.id && draft.revision === remove.revision) || draft.until <= Date.now())) cursor.delete();
-          else drafts.push({ id, revision: draft.revision, until: draft.until, bytes: blob.size + (draft.pair?.blob.size ?? 0), open });
+          else drafts.push({ id, profileId, label: draft.label, edited: draft.edited, revision: draft.revision, until: draft.until, bytes: blob.size + (draft.pair?.blob.size ?? 0), open });
         }
         cursor.continue();
       };
     });
-    return drafts.sort((a, b) => a.until - b.until);
+    return drafts.sort((a, b) => (b.edited ?? 0) - (a.edited ?? 0) || a.until - b.until);
   } finally { db.close(); }
 }

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.36.0] — 2026-12-21
+
+### Added
+- **Find local drafts by project and label.** Add an optional label when saving a draft. The popup shows up to three drafts. All drafts opens the full list with projects, edit times, expiry and open editors. Labels stay on this device.
+
 ## [0.35.3] — 2026-12-21
 
 ### Fixed
@@ -416,7 +421,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.3...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.3...v0.36.0
 [0.35.3]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.2...v0.35.3
 [0.35.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.1...v0.35.2
 [0.35.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.35.0...v0.35.1

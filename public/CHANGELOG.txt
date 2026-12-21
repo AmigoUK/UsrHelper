@@ -1,10 +1,11 @@
-UsrHelper 0.35.3
+UsrHelper 0.36.0
 Release notes for Chrome Web Store · 21 December 2026
 
-WHAT'S NEW IN 0.35.3
-Use Copy report or Email report after saving. Save new copy deliberately creates another set. Editing the report or losing a download requires a new export.
+WHAT'S NEW IN 0.36.0
+Add an optional label when saving a draft. The popup shows up to three drafts. All drafts opens the full list with projects, edit times, expiry and open editors. Labels stay on this device.
 
 RECENT UPDATES
+0.35.3  Use Copy report or Email report after saving. Save new copy deliberately creates another set. Editing the report or losing a download requires a new export.
 0.35.2  If another tab changed your draft, load the latest version, keep editing or save a separate draft. A stale tab cannot replace or remove the newer saved revision.
 0.35.1  Check the current project and addresses when prompted. Cancel to keep the exported files without opening email. Resuming the same project retains enabled answers.
 0.35.0  Choose which projects ask for severity, reproducibility and affected build. Fill in only the fields you need. Blank answers stay out of the report. Sharing a profile shares the field choices without your answers.
@@ -23,14 +24,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.35.3/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.36.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.35.3
-Po zapisie użyj opcji Kopiuj raport lub Wyślij raport e-mailem. Zapisz nową kopię tworzy kolejny zestaw. Zmiana raportu lub brak pobranego pliku wymaga ponownego eksportu.
+CO NOWEGO W 0.36.0
+Przy zapisie szkicu możesz podać etykietę. Okno rozszerzenia pokazuje do trzech szkiców. Wszystkie szkice otwiera listę z projektami, czasem edycji, terminem ważności i stanem edytora. Etykiety pozostają na urządzeniu.
 
 OSTATNIE ZMIANY
+0.35.3  Po zapisie użyj opcji Kopiuj raport lub Wyślij raport e-mailem. Zapisz nową kopię tworzy kolejny zestaw. Zmiana raportu lub brak pobranego pliku wymaga ponownego eksportu.
 0.35.2  Gdy inna karta zmieni szkic, możesz wczytać najnowszą wersję, kontynuować edycję albo zapisać osobny szkic. Starsza karta nie zastąpi ani nie usunie nowszej wersji.
 0.35.1  Sprawdź projekt i adresy w oknie potwierdzenia. Anulowanie zachowuje pliki bez otwierania poczty. Po wznowieniu tego samego projektu odpowiedzi na aktywne pytania pozostają w szkicu.
 0.35.0  Wybierz, w których projektach zgłaszający może podać wagę błędu, powtarzalność i wersję aplikacji. Wypełnij tylko potrzebne pola. Puste odpowiedzi nie trafiają do raportu. Udostępniany profil zawiera wybór pól bez Twoich odpowiedzi.

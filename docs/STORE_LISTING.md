@@ -74,7 +74,7 @@ Pair two annotated PNGs with captions and a single JSON report.
 
 Add optional time markers to a recording report and review labels before sharing.
 
-Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.
+Label drafts locally and find them by project and edit time. Save editable drafts locally for 24 hours or seven days. Drafts retain pixels under masks until cleanup.
 
 Search up to 20 reports locally and check each attachment against Chrome downloads. Removing a report from the list keeps its files.
 
