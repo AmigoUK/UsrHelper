@@ -239,7 +239,7 @@ export function RecorderApp() {
   /** Turns the burned-in camera on or off to match the recording session. Calls run one at a time. */
   function syncBurnedCamera() {
     const burn = burnRef.current;
-    burn.chain = burn.chain.then(async () => {
+    const job = async () => {
       const composed = burn.composed;
       if (!composed?.composited) return;
       const stored = await chrome.storage.session.get(RECORDING_SESSION_KEY).catch(() => ({}));
@@ -261,16 +261,33 @@ export function RecorderApp() {
           burn.camera = undefined;
           return;
         }
+        // A camera that goes away mid-recording (unplugged, taken by another app) is dropped,
+        // so the next sync opens it again instead of burning in its last frame.
+        const opened = burn.camera;
+        opened?.getVideoTracks()[0]?.addEventListener('ended', () => {
+          if (burn.camera !== opened) return;
+          burn.camera = undefined;
+          if (burn.on) {
+            burn.on = false;
+            burn.composed?.setCamera(null);
+            setCameraBurned(false);
+          }
+          syncBurnedCamera();
+        });
       }
       const track = burn.camera?.getVideoTracks()[0];
       if (!track || track.readyState === 'ended') return;
       const position = parsePosition(
         (await chrome.storage.local.get(BUBBLE_POSITION_KEY).catch(() => ({})))[BUBBLE_POSITION_KEY as never],
       );
+      // Released (recording ended or aborted) or the camera ended during the read above.
+      if (burn.composed !== composed || (track.readyState as MediaStreamTrackState) === 'ended') return;
       burn.on = true;
       composed.setCamera(track, position);
       setCameraBurned(true);
-    });
+    };
+    // One failed step must not stop every later toggle.
+    burn.chain = burn.chain.then(job).catch((err) => console.error('burned camera', err));
   }
 
   function startBurnedCamera(composed: ComposedStream) {
