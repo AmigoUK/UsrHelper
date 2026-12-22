@@ -1,4 +1,8 @@
 {
+  "forward.title": "Pomiń przy kopiowaniu i drukowaniu",
+  "forward.hint": "Zmienia się tylko ten widok. Sprawdź osobno obrazy, podpisy i opisy. Ponowne otwarcie resetuje wybór.",
+  "forward.notes": "Karteczki",
+  "forward.environment": "Urządzenie i przeglądarka",
   "print.direct": "Otwórz Podgląd wydruku w UsrHelper, aby wydrukować pełny raport z obrazami.",
   "review.coveredNote": "Zakryte notatki pominięto w eksporcie. Ich treść pozostaje w edytowalnym szkicu.",
   "print.preview": "Podgląd wydruku",

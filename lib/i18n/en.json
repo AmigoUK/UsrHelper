@@ -1,4 +1,8 @@
 {
+  "forward.title": "Exclude from copy and print",
+  "forward.hint": "Only this view changes. Check images, captions and free text separately. Reopening the report resets these choices.",
+  "forward.notes": "Sticky notes",
+  "forward.environment": "Device and browser",
   "print.direct": "Open Print preview in UsrHelper to print the complete report with images.",
   "review.coveredNote": "Covered notes are excluded from this export. Editable drafts retain their text.",
   "print.preview": "Print preview",

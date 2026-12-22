@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.50.2 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.51.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -261,6 +261,8 @@ Popup pokazuje **ostatnie zgłoszenia** z miniaturami:
 **Udostępnianie profili.** Przycisk **Eksportuj** zapisuje do pliku JSON otwartą zakładkę, w tym niezapisane zmiany i numer klienta w projekcie. Plik pomija ogólne dane zgłaszającego i historię raportów. Po wybraniu **Importuj profil…** sprawdź adresatów, numer i domeny. Kliknij **Dodaj ten profil**, a następnie **Zapisz ustawienia**. Import pozostawia profil domyślny bez zmian.
 
 ## 7. Co zawiera raport
+
+W czytniku możesz pominąć zgłaszającego, stronę, dane urządzenia i przeglądarki, karteczki lub błędy konsoli. Sprawdź podsumowanie przed skopiowaniem lub wydrukiem. Oryginał, podpisy i piksele pozostają bez zmian. Otwarcie kolejnego raportu resetuje wybór.
 
 Przed drukowaniem wybierz Podgląd wydruku w czytniku. Bezpośredni wydruk poza podglądem zawiera tylko instrukcję. Pomija lokalną nazwę klipu, przyciski odtwarzacza i pole kopiowania.
 

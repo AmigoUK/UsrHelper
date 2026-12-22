@@ -60,6 +60,19 @@ export function safeMarkdown(body: string) {
   return fence + 'text\n' + body + '\n' + fence + '\n';
 }
 
+export const forwardingKeys = ['reporter', 'page', 'environment', 'notes', 'errors'] as const;
+export type ForwardExclusions = Partial<Record<typeof forwardingKeys[number], boolean>>;
+
+export function forSharing(report: ReportMetadata, omit: ForwardExclusions) {
+  const result = { ...report };
+  if (omit.reporter) delete result.reporter;
+  if (omit.environment) delete result.environment;
+  if (omit.page) result.pageTitle = result.pageUrl = '';
+  if (omit.notes) result.notes = [];
+  if (omit.errors) result.consoleErrors = [];
+  return result;
+}
+
 export function readerBody(report: ReportMetadata, t: Parameters<typeof buildReportBody>[1]) {
   const meta = report.environment && { ...report.environment, screenResolution: report.environment.screenResolution ?? '',
     viewport: report.environment.viewport ?? '', userAgent: report.environment.userAgent ?? '' };

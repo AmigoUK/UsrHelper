@@ -284,7 +284,7 @@ try {
   const reading = context.waitForEvent('page', { predicate: p => p.url().includes('reader.html') });
   await reports.getByText('Open report JSON').click();
   const reader = await reading;
-  const pick = obj => reader.locator('input').setInputFiles({
+  const pick = obj => reader.locator('input[type=file]').first().setInputFiles({
     name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)),
   });
   const previousHistory = await reader.evaluate(async () => (await chrome.storage.local.get('history')).history);

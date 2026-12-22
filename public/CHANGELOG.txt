@@ -1,10 +1,11 @@
-UsrHelper 0.50.2
+UsrHelper 0.51.0
 Release notes for Chrome Web Store · 22 December 2026
 
-WHAT'S NEW IN 0.50.2
-Choose Print preview in the reader before printing. Direct printing outside preview shows instructions only, protecting the local clip filename, player controls and clipboard fallback.
+WHAT'S NEW IN 0.51.0
+In the reader, exclude the reporter, page, device and browser, notes or console errors. Inspect the summary before copying or printing. Original files, captions and image pixels remain unchanged. Opening another report resets the selection.
 
 RECENT UPDATES
+0.50.2  Choose Print preview in the reader before printing. Direct printing outside preview shows instructions only, protecting the local clip filename, player controls and clipboard fallback.
 0.50.1  Solid redaction over any part of a sticky note omits its text from new exports. Undoing the mask restores it. Drafts keep the text. Mosaic, descriptions and older files still need separate review.
 0.50.0  Open an original screenshot ZIP in the reader and choose Print preview. Check the text and each image, then choose Print or save as PDF. Tall images span several pages. JSON alone lists filenames. Recordings remain separate. Check Chrome headers and footers before sharing.
 0.49.0  In Clips without a report choose Create report. Select a project and check the original part numbers and recipients. Describe what happened and confirm any missing parts. Save creates a JSON report for available clips only. Lost video and previous answers cannot be restored.
@@ -46,14 +47,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.50.2/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.51.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.50.2
-Przed drukowaniem wybierz Podgląd wydruku w czytniku. Bezpośredni wydruk poza podglądem zawiera tylko instrukcję. Pomija lokalną nazwę klipu, przyciski odtwarzacza i pole kopiowania.
+CO NOWEGO W 0.51.0
+W czytniku możesz pominąć zgłaszającego, stronę, dane urządzenia i przeglądarki, karteczki lub błędy konsoli. Sprawdź podsumowanie przed skopiowaniem lub wydrukiem. Oryginał, podpisy i piksele pozostają bez zmian. Otwarcie kolejnego raportu resetuje wybór.
 
 OSTATNIE ZMIANY
+0.50.2  Przed drukowaniem wybierz Podgląd wydruku w czytniku. Bezpośredni wydruk poza podglądem zawiera tylko instrukcję. Pomija lokalną nazwę klipu, przyciski odtwarzacza i pole kopiowania.
 0.50.1  Czarna maska na dowolnej części karteczki wyklucza jej treść z nowych eksportów. Cofnięcie maski przywraca tekst. Szkic go zachowuje. Osobno sprawdź mozaikę, opisy i starsze pliki.
 0.50.0  Otwórz oryginalny ZIP ze zrzutami w czytniku i wybierz Podgląd wydruku. Sprawdź tekst i obrazy, następnie wybierz Drukuj lub zapisz jako PDF. Długie obrazy zajmują kilka stron. Sam JSON zawiera nazwy plików. Nagrania pozostają osobno. Sprawdź nagłówki i stopki Chrome.
 0.49.0  W sekcji klipów bez raportu wybierz Utwórz raport. Wskaż projekt i sprawdź oryginalne numery części oraz odbiorców. Opisz zdarzenie i potwierdź ewentualne braki. Zapis tworzy raport JSON tylko dla dostępnych klipów. Utraconego filmu ani poprzednich odpowiedzi nie można przywrócić.

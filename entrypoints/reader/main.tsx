@@ -6,7 +6,7 @@ import { readPackage } from '@/lib/archive';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import '@/assets/ui.css';
 import { useT } from '@/lib/i18n';
-import { UnsupportedSchema, MAX_REPORT_BYTES, readReport, readerBody, safeMarkdown } from '@/lib/reader';
+import { forwardingKeys, forSharing, type ForwardExclusions, UnsupportedSchema, MAX_REPORT_BYTES, readReport, readerBody, safeMarkdown } from '@/lib/reader';
 import type { ReportMetadata } from '@/lib/types';
 import { copyText } from '@/lib/clipboard';
 
@@ -18,10 +18,17 @@ function Reader() {
   useEffect(() => () => images.forEach(url => URL.revokeObjectURL(url)), [images]);
   const [status, setStatus] = useState('');
   const generation = useRef(0);
-  const body = report && readerBody(report, t);
+  const copyGeneration = useRef(0);
+  const [omit, setOmit] = useState<ForwardExclusions>({});
+  const output = report && forSharing(report, omit);
+  const body = output && readerBody(output, t);
+  const available = report && { reporter: report.reporter, page: report.pageUrl || report.pageTitle,
+    environment: report.environment, notes: report.notes.length, errors: report.consoleErrors.length };
   async function open(file?: File) {
     const id = ++generation.current;
+    copyGeneration.current++;
     setReport(undefined);
+    setOmit({});
     setImages([]);
     setStatus('');
     if (!file) return;
@@ -42,7 +49,7 @@ function Reader() {
     }
   }
   return <main style="max-width:820px;margin:auto;padding:24px">
-    {printing && report && body && <PrintReport report={report} body={body} images={images}
+    {printing && output && body && <PrintReport report={output} body={body} images={images}
       close={() => { setPrinting(false); window.scrollTo(0, 0); }} />}
     {!printing && <div class="direct-print">{t('print.direct')}</div>}
     <div class="reader-controls" hidden={printing}>
@@ -59,12 +66,26 @@ function Reader() {
       </figure>)}
       {report.kind === 'screencast' &&
         <ClipPlayer key={generation.current} report={report} />}
+      {available && forwardingKeys.some(k => available[k]) && <fieldset>
+        <legend>{t('forward.title')}</legend>
+        <div class="row" style="flex-wrap:wrap">
+          {forwardingKeys.map(key => !!available[key] && <label key={key}>
+            <input type="checkbox" checked={!!omit[key]} onChange={e => {
+              copyGeneration.current++;
+              setStatus('');
+              setOmit({ ...omit, [key]: e.currentTarget.checked });
+            }} />
+            {t((key === 'environment' || key === 'notes' ? 'forward.' : 'review.') + key)}
+          </label>)}
+        </div>
+        <p class="hint">{t('forward.hint')}</p>
+      </fieldset>}
       <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{body}</pre>
       <div class="row">
         <button class="primary" onClick={async () => {
-          const id = generation.current;
+          const id = ++copyGeneration.current;
           const ok = await copyText(safeMarkdown(body));
-          if (id === generation.current) setStatus(ok ? 'reader.copied' : 'clipboard.error');
+          if (id === copyGeneration.current) setStatus(ok ? 'reader.copied' : 'clipboard.error');
         }}>{t('reader.copy')}</button>
         <button onClick={() => {
           document.querySelector('video')?.pause();

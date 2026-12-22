@@ -1,6 +1,6 @@
 # UsrHelper roadmap after v0.50.0
 
-22 December 2026 · **Approved · shipped through v0.50.2** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.50.0) · [Previous roadmap](ROADMAP-v0.45-v0.50.md) · [Backlog](BACKLOG.md)
+22 December 2026 · **Approved · shipped through v0.51.0** · [Tested release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.50.0) · [Previous roadmap](ROADMAP-v0.45-v0.50.md) · [Backlog](BACKLOG.md)
 
 **First protect what leaves the reporter’s computer.** A black rectangle can hide a note on the screenshot while the report repeats its text. Printing directly from the reader can also add the local name of a renamed recording. Resolve both before promoting PDF sharing more widely.
 

@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.51.0 Choose what to include when forwarding a report from the reader
 - v0.52.0 Find a report by affected build and see which filters apply
 - v0.53.0 Associate a saved report with a ticket number locally
 - v0.54.0 Record a retest against a newer build without overwriting the original
@@ -40,6 +39,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Choose which details to copy or print** in v0.51.0.
 - **Keep local playback details out of printouts** in v0.50.2.
 - **Exclude covered sticky notes from shared reports** in v0.50.1.
 - **Print a reviewed report or save it as PDF** in v0.50.0.
