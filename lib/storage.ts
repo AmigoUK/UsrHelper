@@ -1,3 +1,5 @@
+import { snapshot } from './settingsDraft';
+import { loadDesks, makeLink, matchesDesk, type Desk } from './desk';
 import { retentionDays } from './captureRetention';
 import { canLink, outcomes, unlinkMissing, type Retest } from './retests';
 import type { HistoryEntry, ProjectProfile, Settings } from './types';
@@ -101,6 +103,7 @@ export async function saveTicket(id: string, previous: string | undefined, value
     const history = await loadHistory();
     const entry = history.find(item => item.id === id);
     if (!entry || entry.ticket !== previous) return false;
+    if (entry.ticket !== ticket) delete entry.ticketLink;
     if (ticket) entry.ticket = ticket;
     else delete entry.ticket;
     await chrome.storage.local.set({ [HISTORY_KEY]: history });
@@ -110,4 +113,35 @@ export async function saveTicket(id: string, previous: string | undefined, value
 
 export function newId(): string {
   return crypto.randomUUID();
+}
+
+export async function ticketAction(row: HistoryEntry, desk: Desk, action: 'open' | 'save' | 'remove', value = '', retest?: HistoryEntry) {
+  return navigator.locks.request('usrhelper-history', async () => {
+    const history = await loadHistory();
+    const entry = history.find(r => r.id === row.id);
+    const project = row.profileId;
+    if (!entry || !project || !entry.ticket || entry.ticket !== row.ticket || entry.profileId !== project ||
+        snapshot(entry.ticketLink) !== snapshot(row.ticketLink)) return false;
+    if (action === 'remove') delete entry.ticketLink;
+    else {
+      const current = (await loadDesks())[project];
+      if (!current || snapshot(current) !== snapshot(desk) ||
+          !(await loadSettings()).profiles.some(p => p.id === project)) return false;
+      if (action === 'open') {
+        if (!entry.ticketLink || !matchesDesk(project, current, entry.ticketLink)) return false;
+        if (retest) {
+          const followUp = history.find(r => r.id === retest.id);
+          if (!followUp || followUp.profileId !== project || followUp.retest?.originalId !== entry.id ||
+              followUp.retest.outcome !== retest.retest?.outcome) return false;
+        }
+        await chrome.tabs.create({ url: entry.ticketLink.url });
+        return true;
+      }
+      const link = makeLink(project, current, value);
+      if (!link) return false;
+      entry.ticketLink = link;
+    }
+    await chrome.storage.local.set({ [HISTORY_KEY]: history });
+    return true;
+  });
 }

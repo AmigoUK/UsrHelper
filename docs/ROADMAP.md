@@ -1,6 +1,6 @@
 # UsrHelper roadmap after v0.55.0
 
-22 December 2026 · **Approved · shipped through v0.58.0** · [Baseline](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.55.0) · [Previous roadmap](ROADMAP-v0.50-v0.55.md) · [Backlog](BACKLOG.md)
+22 December 2026 · **Approved · shipped through v0.59.0** · [Baseline](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.55.0) · [Previous roadmap](ROADMAP-v0.50-v0.55.md) · [Backlog](BACKLOG.md)
 
 ## Recommendation
 
@@ -40,3 +40,10 @@ Each release has an independently testable outcome. Versions are planning slots.
 5. **Validate demand.** Invite five reporters and two recipients across the candidate systems. Compare current Save + Copy with the new route using synthetic reports. Measure completion time, missed attachments, wrong destinations, duplicates and requests for clarification. Aim for at least four reporters finishing unaided, both recipients finding the correct build and zero unintended disclosures or duplicates. Require at least one real test configuration for each advertised provider. Record results before prioritizing direct Jira or Freshdesk delivery.
 
 Run [release tests](TESTING.md#automated) for every shipped version, including an upgrade from 0.55.0. Use mocked network responses in routine tests and authorized test tenants for final delivery checks. Update both guides, the bilingual changelog and store notes. No production tickets are needed for research.
+
+## Pilot readiness after manual handoff
+
+The first four releases cover manual preparation. The direct delivery milestones remain deferred. There is no authorized test tenant or registered client available for this release. Public form addresses used for routing checks confer no permission to submit tickets.
+
+- **0.60.0** needs an authorized test subdomain, a test requester, a registered public OAuth client with a matching redirect URI, and a test form. Confirm global OAuth approval for distribution across Zendesk accounts. Record scope, sign-in, cancellation, expiry, duplicate prevention, lost response and disconnect results without recording credentials.
+- **0.61.0** follows successful direct creation. Use a synthetic PNG and a disposable ticket with an agreed visibility policy. Record the outcome of upload cancellation, rejection, association failure and retry. Do not ship until the recipient verifies the final file and the ticket count stays at one.

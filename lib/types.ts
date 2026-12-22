@@ -121,6 +121,7 @@ export interface ReportMetadata {
 
 export interface HistoryEntry {
   ticket?: string;
+  ticketLink?: import('./desk').TicketLink;
   retest?: import('./retests').Retest;
   build?: string;
   recipientFingerprint?: string;

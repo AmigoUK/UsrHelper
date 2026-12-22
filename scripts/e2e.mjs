@@ -923,6 +923,8 @@ await projectEditor.evaluate(() => { window.open = url => { window.testMail = ur
 const previousFiles = idsOf(await completedDownloads());
 await projectEditor.getByText('Save + Email', { exact: false }).click();
 const report = (await waitNewDownloads(previousFiles, 2)).find(d => d.mime === 'application/json');
+// The history write and email handoff can finish after both downloads.
+await projectEditor.waitForFunction(() => typeof window.testMail === "string");
 const email = await projectEditor.evaluate(() => window.testMail);
 check('Selected project supplies recipients and customer number',
   email?.startsWith('mailto:second@example.com?') && email.includes('P-2') &&

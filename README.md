@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Reopen linked tickets and prepare retest updates.
 - Prepare a Freshdesk support email.
 - Map reviewed values to Jira Service Management Cloud forms.
 - Prepare a ticket from a reviewed report.

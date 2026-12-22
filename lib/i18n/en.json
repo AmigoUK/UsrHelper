@@ -1,4 +1,12 @@
 {
+  "desk.copied": "Ticket text copied",
+  "link.url": "Existing ticket URL",
+  "link.check": "Check the number and use an HTTPS link without tokens from this portal:",
+  "link.save": "Link ticket",
+  "link.open": "Open linked ticket",
+  "link.original": "Open original to paste update",
+  "link.remove": "Remove ticket link",
+  "link.changed": "Portal changed. Verify the destination before linking again.",
   "fresh.address": "Freshdesk mailbox (optional)",
   "fresh.invalid": "Enter one support address.",
   "fresh.subject": "Email subject",

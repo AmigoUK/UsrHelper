@@ -1,4 +1,12 @@
 {
+  "desk.copied": "Skopiowano treść zgłoszenia",
+  "link.url": "Adres istniejącego zgłoszenia",
+  "link.check": "Sprawdź numer i podaj adres HTTPS bez tokenów z tego portalu:",
+  "link.save": "Powiąż zgłoszenie",
+  "link.open": "Otwórz powiązane zgłoszenie",
+  "link.original": "Otwórz pierwotne zgłoszenie, aby wkleić aktualizację",
+  "link.remove": "Usuń link do zgłoszenia",
+  "link.changed": "Portal się zmienił. Sprawdź adres przed ponownym powiązaniem.",
   "fresh.address": "Skrzynka Freshdesk (opcjonalna)",
   "fresh.invalid": "Wpisz jeden adres pomocy.",
   "fresh.subject": "Temat wiadomości",

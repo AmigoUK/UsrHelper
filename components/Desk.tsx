@@ -85,7 +85,7 @@ export function PrepareTicket({ report, body }: { report: ReportMetadata; body: 
       <label>{t('desk.subject')}<input readOnly value={subject} /></label>
       <label>{t('desk.body')}<textarea readOnly rows={9} value={body} /></label>
       <p class="hint">{t('desk.notice')}</p>
-      <button onClick={async () => tell(await copyText(subject + '\n\n' + body) ? 'reader.copied' : 'clipboard.error')}>{t('desk.copy')}</button>
+      <button onClick={async () => tell(await copyText(subject + '\n\n' + body) ? 'desk.copied' : 'clipboard.error')}>{t('desk.copy')}</button>
       <button onClick={() => void chrome.tabs.create({ url: url.href })}>{t('desk.open')}</button>
       {choice.desk.provider === 'freshdesk' && choice.desk.email && mailbox(choice.desk.email) &&
         <FreshMail key={id} email={choice.desk.email} subject={subject} body={body} files={report.files} />}

@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.58.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.59.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -36,6 +36,8 @@ Dalsza część tego rozdziału opisuje instalację ręczną — potrzebujesz je
 **Aktualizacja:** pobierz nowy zip, podmień zawartość folderu i kliknij ⟳ (Odśwież) przy wtyczce na `chrome://extensions`.
 
 ## 2. Pierwsza konfiguracja
+
+W pełnej historii zapisz potwierdzony numer zgłoszenia, a następnie wklej jego adres HTTPS z tego samego portalu. Link pozostaje na urządzeniu. Zmiana numeru usuwa powiązanie. Po zapisaniu ponownego testu sprawdź i skopiuj porównanie. Otwórz pierwotne zgłoszenie i wklej aktualizację. Rozszerzenie nie wysyła jej automatycznie.
 
 Opcjonalnie zapisz jeden adres pomocy Freshdesk obok portalu projektu. W czytniku zmień temat, potwierdź odbiorcę i sprawdź pliki przed otwarciem poczty. Dodaj załączniki ręcznie. Rozszerzenie nie załącza ani nie wysyła plików. Jeśli wiadomość jest zbyt długa lub poczta się nie otwiera, skopiuj pełny tekst. Zapisz numer dopiero po potwierdzeniu zgłoszenia.
 

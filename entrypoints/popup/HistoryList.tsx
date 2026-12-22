@@ -1,3 +1,5 @@
+import { TicketPortal } from './TicketPortal';
+import { loadDesks, type Desks } from '@/lib/desk';
 import { RetestPanel } from './RetestPanel';
 import { confirmAttachments } from '@/lib/limits';
 import { checkedRecipient } from '@/lib/recipient';
@@ -74,6 +76,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
   const [query, setQuery] = useState('');
   const { t } = useT();
   const [expanded, expand] = useState<string>();
+  const [desks, setDesks] = useState<Desks>({});
   const [history, setHistory] = useState<HistoryEntry[]>([]);
 
   const [review, setReview] = useState<{
@@ -100,8 +103,11 @@ export function HistoryList({ full = false }: { full?: boolean }) {
     const refreshProfiles = () => void loadSettings().then(settings => setProfiles(settings.profiles));
     refresh();
     if (!full) return;
+    const refreshDesks = () => void loadDesks().then(setDesks);
+    refreshDesks();
     refreshProfiles();
     const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && changes.desks) refreshDesks();
       if (area === 'local' && changes.history) refresh();
       if (area === 'sync' && changes.settings) { refreshProfiles(); setReview(null); }
     };
@@ -171,7 +177,9 @@ export function HistoryList({ full = false }: { full?: boolean }) {
             {entry.build && <div>{t('field.build')}: {entry.build}</div>}
             <p>{entry.description}</p>
             <TicketReference entry={entry} />
-            {profileOf(entry) && <RetestPanel key={JSON.stringify(entry.retest) ?? 'new'} row={entry} rows={history} />}
+            {profileOf(entry) && entry.profileId && desks[entry.profileId] &&
+              <TicketPortal key={JSON.stringify([entry.ticket, desks[entry.profileId]])} row={entry} desk={desks[entry.profileId]} />}
+            {profileOf(entry) && <RetestPanel desk={entry.profileId ? desks[entry.profileId] : undefined} key={JSON.stringify(entry.retest) ?? 'new'} row={entry} rows={history} />}
             <button onClick={async () => {
               if (window.confirm(t('history.confirm'))) await removeHistoryEntry(entry.id);
             }}>{t('history.remove')}</button>

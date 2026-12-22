@@ -7,9 +7,8 @@ sessions.
 
 ## Release queue
 
-Approved releases in order.
+Manual handoff through v0.59.0 shipped. The API pilots below require authorization and test tenants.
 
-- v0.59.0 Local ticket links and retest updates
 - v0.60.0 Conditional Zendesk requester API pilot
 - v0.61.0 Conditional Zendesk attachment pilot
 
@@ -25,7 +24,7 @@ See the [research and release criteria](ROADMAP.md) for the approved v0.56.0–v
 
 ### Send a reviewed report to Zendesk Support
 
-**Requested on 22 December 2026.** First connector candidate from a product, privacy and QA discussion. Schedule separately after v0.55.0. The current seven releases stay local. No live portal or customer account has been tested.
+**Requested on 22 December 2026.** First connector candidate from a product, privacy and QA discussion. Schedule separately after v0.55.0. The manual releases use local settings. No live customer account or API delivery has been tested.
 
 - **Choice.** [Zendesk Requests API](https://developer.zendesk.com/api-reference/ticketing/tickets/ticket-requests/) is designed for requesters and lists the requests:write scope. [Jira Service Management](https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-request/) would also need service desks, request types and per-type field mapping. [Freshdesk](https://developers.freshdesk.com/api/) documents API key access. Start with one provider to keep setup and support manageable.
 - **Feasibility first.** On an authorized test tenant verify the ordinary requester role, required forms, [PKCE](https://developer.zendesk.com/documentation/authentication/oauth-pkce/), redirect handling and [global OAuth client approval](https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/set-up-a-global-oauth-client/) before public distribution. Never ship a client secret or collect an agent password. If direct authorization is unavailable, offer a reviewed text copy and open the portal. Label that path as manual submission.
@@ -46,6 +45,7 @@ See the [research and release criteria](ROADMAP.md) for the approved v0.56.0–v
 
 ## Shipped
 
+- **Reopen linked tickets and prepare retest updates** in v0.59.0.
 - **Prepare a Freshdesk support email** in v0.58.0.
 - **Map reviewed values to Jira Service Management Cloud forms** in v0.57.0.
 - **Prepare a ticket from a reviewed report** in v0.56.0.

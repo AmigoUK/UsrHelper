@@ -1,3 +1,5 @@
+import { TicketPortal } from './TicketPortal';
+import type { Desk } from '@/lib/desk';
 import type { HistoryEntry } from '@/lib/types';
 import { canLink, outcomes, type Retest } from '@/lib/retests';
 import { saveRetest } from '@/lib/storage';
@@ -8,7 +10,7 @@ function details(row: HistoryEntry) {
   return [new Date(row.createdAt).toLocaleString(), row.build || '—', ...row.files].join(' · ');
 }
 
-export function RetestPanel({ row, rows }: { row: HistoryEntry; rows: HistoryEntry[] }) {
+export function RetestPanel({ row, rows, desk }: { desk?: Desk; row: HistoryEntry; rows: HistoryEntry[] }) {
   const { t } = useT();
   const choices = rows.filter(r => canLink(rows, row, r.id));
   const [id, select] = useState(row.retest?.originalId ?? '');
@@ -47,6 +49,7 @@ export function RetestPanel({ row, rows }: { row: HistoryEntry; rows: HistoryEnt
       try { await navigator.clipboard.writeText(comparison); tell(t('retest.copied')); }
       catch { tell(t('retest.manual')); }
     }}>{t('retest.copy')}</button>}
+    {confirmed && original && desk && <TicketPortal row={original} desk={desk} retest={row} />}
     <span role="status">{status}</span>
   </details>;
 }

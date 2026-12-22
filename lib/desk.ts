@@ -53,3 +53,22 @@ export function freshMail(email: string, subject: string, body: string) {
   const href = 'mailto:' + email + '?' + query;
   return href.length <= MAILTO_MAX_LENGTH ? href : undefined;
 }
+
+export interface TicketLink {
+  project: string;
+  provider: Desk['provider'];
+  form: string;
+  url: string;
+}
+
+export function makeLink(project: string, desk: Desk, value: string): TicketLink | undefined {
+  const form = portal(desk.url);
+  const url = portal(value);
+  if (!form || !url || form.origin !== url.origin || url.href === form.href || url.pathname === '/') return;
+  return { project, provider: desk.provider, form: form.href, url: url.href };
+}
+
+export function matchesDesk(project: string, desk: Desk, link: TicketLink) {
+  const current = makeLink(project, desk, link.url);
+  return !!current && current.project === link.project && current.provider === link.provider && current.form === link.form;
+}

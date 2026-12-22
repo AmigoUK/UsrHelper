@@ -40,3 +40,14 @@ it('ignores key order after Chrome serializes a project destination', () => {
   expect(snapshot(form)).toBe(snapshot(stored));
   expect(snapshot(form)).not.toBe(snapshot({ ...stored, url: 'https://other.invalid' }));
 });
+import { makeLink, matchesDesk } from '../lib/desk';
+
+it('binds a ticket to the full destination and project, never just its number', () => {
+  const desk = { provider: 'jira', url: 'https://qa.invalid/portal/1' } as const;
+  const link = makeLink('one', desk, 'https://qa.invalid/ticket/123')!;
+  expect(matchesDesk('one', desk, link)).toBe(true);
+  expect(matchesDesk('two', desk, link)).toBe(false);
+  expect(matchesDesk('one', { ...desk, provider: 'freshdesk' }, link)).toBe(false);
+  expect(matchesDesk('one', { ...desk, url: 'https://qa.invalid/portal/2' }, link)).toBe(false);
+  expect(makeLink('one', desk, 'https://qa.invalid.other.invalid/123')).toBeUndefined();
+});

@@ -110,7 +110,7 @@ Run on Linux with Node, npm, Playwright Chromium, Xvfb, FFmpeg (including ffprob
 npm run test:release
 ```
 
-This runs TypeScript, Vitest, npm audit, ZIP creation, thirteen Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
+This runs TypeScript, Vitest, npm audit, ZIP creation, fourteen Chromium suites and the resilience checks. Each stage stops on error. Allow at least five minutes for a complete run. On runners with short command timeouts, execute the stages separately. The main Chromium suite alone records for 75 seconds to exercise clip splitting. The [five failing checks in v0.14.0](QA-v0.14.0.md) are covered by the expanded v0.14.1 suite. The annotation suite requires v0.15.0 or newer. The sharing suite requires v0.16.0 or newer. The main suite tests guided reports from v0.17.0. The alignment suite requires v0.18.0 or newer. The resilience suite includes temporary screenshot cleanup from v0.19.0. The audio suite uses a real tab playing an 880 Hz tone and a simulated 440 Hz microphone. It checks the decoded WebM for each source and verifies that missing tab audio offers a retry.
 
 ```bash
 npm run compile
@@ -126,6 +126,7 @@ xvfb-run -a node scripts/e2e-audio.mjs
 xvfb-run -a node scripts/e2e-roadmap.mjs
 xvfb-run -a node scripts/e2e-reports.mjs
 xvfb-run -a node scripts/e2e-history.mjs
+xvfb-run -a node scripts/e2e-desk.mjs
 xvfb-run -a node scripts/e2e-keys.mjs
 xvfb-run -a node scripts/repro-throttle.mjs
 xvfb-run -a node scripts/e2e-roundtrip.mjs
@@ -137,7 +138,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.58.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.59.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
@@ -219,3 +220,5 @@ Regenerate the sample from the built extension with `xvfb-run -a node scripts/e2
 ## Help desk handoff from 0.56.0
 
 With a disposable Chrome profile, configure one project in turn for [Freshdesk](https://support.freshdesk.com/support/tickets/new), [Zendesk](https://support.zendesk.com/hc/en-us/requests/new) and a [Jira Cloud form](https://codedoers.atlassian.net/servicedesk/customer/portal/1/group/1/create/1). These are public examples, never default destinations. Intercept tab creation and the clipboard before clicking. Block external traffic. Verify no write until Save, the exact host and path, no report content in the URL, omitted page title absent from copied text and a cleared selection after changing destination. This routing check passed with a synthetic report on 0.56.0. It does not exercise login, ticket submission or delivery.
+
+The help desk suite switches between all three providers without reloading Settings. It checks that the Freshdesk recipient must be confirmed again after changing the subject, Jira gets the chosen build value and switching tenants disables a saved ticket link. The 0.58.0 build fixes false save conflicts when Chrome returns destination fields in a different order. Recheck this after editing a Jira mapping or Freshdesk mailbox twice.

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.59.0] — 2026-12-22
+
+### Added
+- **Reopen linked tickets and prepare retest updates.** Save the confirmed ticket number in full history, then paste its HTTPS link from the same portal. The link stays on this device. Changing the number unlinks it. For a saved retest, review and copy the comparison and open the original ticket to paste your update. Nothing is submitted automatically.
+
 ## [0.58.0] — 2026-12-22
 
 ### Added
@@ -571,7 +576,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.58.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.59.0...HEAD
+[0.59.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.57.0...v0.58.0
 [0.57.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...v0.56.0
