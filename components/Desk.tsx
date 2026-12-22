@@ -1,3 +1,4 @@
+import { JiraFields, JiraMapping } from './JiraFields';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
 import { copyText } from '@/lib/clipboard';
@@ -5,7 +6,7 @@ import { loadSettings } from '@/lib/storage';
 import { loadDesks, portal, providers, type Desk } from '@/lib/desk';
 import type { ReportMetadata } from '@/lib/types';
 
-export function DeskSettings({ value, change }: { value?: Desk; change: (value?: Desk) => void }) {
+export function DeskSettings({ value, questions, change }: { value?: Desk; questions?: string[]; change: (value?: Desk) => void }) {
   const { t } = useT();
   return <fieldset>
     <legend>Help desk</legend>
@@ -23,6 +24,7 @@ export function DeskSettings({ value, change }: { value?: Desk; change: (value?:
         <input type="url" maxLength={500} placeholder="https://" value={value.url}
           onInput={e => change({ ...value, url: e.currentTarget.value.trim() })} />
       </label>
+      {value.provider === 'jira' && <JiraMapping mapping={value.jira} questions={questions} change={jira => change({ ...value, jira })} />}
       <p class="hint">{t('desk.local')}</p>
       {!portal(value.url) && <p role="alert">{t('desk.invalid')}</p>}
     </>}
@@ -78,6 +80,8 @@ export function PrepareTicket({ report, body }: { report: ReportMetadata; body: 
       <p class="hint">{t('desk.notice')}</p>
       <button onClick={async () => tell(await copyText(subject + '\n\n' + body) ? 'reader.copied' : 'clipboard.error')}>{t('desk.copy')}</button>
       <button onClick={() => void chrome.tabs.create({ url: url.href })}>{t('desk.open')}</button>
+      {choice.desk.provider === 'jira' && <JiraFields key={id} mapping={choice.desk.jira} summary={subject}
+        description={body} build={report.fields?.build} />}
       {status && <p role="status">{t(status)}</p>}
     </>}
   </fieldset>;

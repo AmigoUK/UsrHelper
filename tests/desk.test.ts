@@ -8,3 +8,12 @@ it('limits portal links to plain HTTPS locations', () => {
   }
   expect(portal('https://QA.invalid/form/1')?.href).toBe('https://qa.invalid/form/1');
 });
+
+import { jiraTarget } from '../lib/desk';
+
+it('keeps Jira mappings explicit and respects cleared defaults', () => {
+  expect(jiraTarget(undefined, 'summary')).toBe('Summary');
+  expect(jiraTarget({ summary: '' }, 'summary')).toBe('');
+  expect(jiraTarget({ build: ' Wersja ' }, 'build')).toBe('Wersja');
+  expect(jiraTarget({}, 'q1')).toBe('');
+});

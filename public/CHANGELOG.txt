@@ -1,10 +1,11 @@
-UsrHelper 0.56.0
+UsrHelper 0.57.0
 Release notes for Chrome Web Store · 22 December 2026
 
-WHAT'S NEW IN 0.56.0
-In project settings select a help desk and save its HTTPS form address on this device. Open a saved JSON or ZIP in the reader, exclude sensitive fields, choose Prepare ticket and select the project. Review the text and host. Copying writes to your clipboard. Opening the portal visits that address without sending the report. Paste and submit manually.
+WHAT'S NEW IN 0.57.0
+Save a Jira request form URL and the matching field names in each project. In Prepare ticket copy the summary, reviewed description and build separately. Project answers are part of the description. Select each answer manually for its mapped field. Complete missing or mandatory values in the portal. No Jira email or API submission is attempted.
 
 RECENT UPDATES
+0.56.0  In project settings select a help desk and save its HTTPS form address on this device. Open a saved JSON or ZIP in the reader, exclude sensitive fields, choose Prepare ticket and select the project. Review the text and host. Copying writes to your clipboard. Opening the portal visits that address without sending the report. Paste and submit manually.
 0.55.0  Set up to three optional questions in project settings and save. Labels follow Chrome settings sync and stay out of shared profile files. Answers stay separate while you edit free text or guided sections. Only nonblank answers matching the current project, position and wording enter the description. Earlier answers remain visible in the local draft for manual reuse or removal.
 0.54.0  Open Retest on the follow-up report. Choose an original from the same project, check both dates, builds and filenames, then save an outcome. Unlink to reverse the roles. Copy comparison includes the displayed details and outcome. Removing either report clears the link.
 0.53.0  In full history enter a ticket reference such as QA-217, then save it. Search by reference and filter by project. Clear and save to unlink. References stay on this device and disappear with their history entry. They never change emails or attachments.
@@ -52,14 +53,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.56.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.57.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.56.0
-W ustawieniach projektu wybierz help desk i zapisz adres HTTPS formularza na tym urządzeniu. Otwórz JSON lub ZIP w czytniku, wyklucz wrażliwe pola, wybierz Przygotuj zgłoszenie i wskaż projekt. Sprawdź tekst i domenę. Kopiowanie zapisuje tekst w schowku. Otwarcie portalu nie wysyła raportu. Wklej treść i wyślij zgłoszenie ręcznie.
+CO NOWEGO W 0.57.0
+Zapisz adres formularza Jira i nazwy jego pól dla każdego projektu. W widoku Przygotuj zgłoszenie kopiuj oddzielnie podsumowanie, sprawdzony opis i wersję. Odpowiedzi na pytania projektu są częścią opisu. Zaznacz każdą odpowiedź ręcznie dla przypisanego pola. Brakujące i wymagane dane uzupełnij w portalu. Rozszerzenie nie wysyła zgłoszeń do Jira przez e-mail ani API.
 
 OSTATNIE ZMIANY
+0.56.0  W ustawieniach projektu wybierz help desk i zapisz adres HTTPS formularza na tym urządzeniu. Otwórz JSON lub ZIP w czytniku, wyklucz wrażliwe pola, wybierz Przygotuj zgłoszenie i wskaż projekt. Sprawdź tekst i domenę. Kopiowanie zapisuje tekst w schowku. Otwarcie portalu nie wysyła raportu. Wklej treść i wyślij zgłoszenie ręcznie.
 0.55.0  W ustawieniach projektu wpisz do trzech opcjonalnych pytań i zapisz. Pytania podlegają synchronizacji ustawień Chrome i nie trafiają do pliku profilu. Odpowiedzi pozostają osobno podczas edycji swobodnej i krokowej. Do opisu trafiają tylko niepuste odpowiedzi zgodne z projektem, pozycją i treścią pytania. Wcześniejsze odpowiedzi możesz przepisać lub usunąć z lokalnego szkicu.
 0.54.0  W kolejnym zgłoszeniu otwórz Ponowny test. Wybierz pierwotne zgłoszenie z tego samego projektu, sprawdź daty, wersje i nazwy plików, a następnie zapisz wynik. Usuń powiązanie, aby zamienić role. Kopia porównania zawiera widoczne szczegóły i wynik. Usunięcie dowolnego wpisu usuwa powiązanie.
 0.53.0  W pełnej historii wpisz numer zgłoszenia, np. QA-217, i zapisz go. Wyszukaj numer i wybierz projekt. Aby usunąć powiązanie, wyczyść pole i zapisz. Numer pozostaje na urządzeniu do usunięcia wpisu. Nie zmienia wiadomości ani załączników.

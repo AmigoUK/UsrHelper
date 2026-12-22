@@ -1,6 +1,6 @@
 # UsrHelper roadmap after v0.55.0
 
-22 December 2026 · **Approved · shipped through v0.56.0** · [Baseline](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.55.0) · [Previous roadmap](ROADMAP-v0.50-v0.55.md) · [Backlog](BACKLOG.md)
+22 December 2026 · **Approved · shipped through v0.57.0** · [Baseline](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.55.0) · [Previous roadmap](ROADMAP-v0.50-v0.55.md) · [Backlog](BACKLOG.md)
 
 ## Recommendation
 

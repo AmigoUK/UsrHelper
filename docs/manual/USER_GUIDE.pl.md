@@ -1,6 +1,6 @@
 # UsrHelper — Instrukcja użytkownika
 
-> Wersja wtyczki: 0.56.0 · [English version](USER_GUIDE.en.md)
+> Wersja wtyczki: 0.57.0 · [English version](USER_GUIDE.en.md)
 
 **UsrHelper** to wtyczka do przeglądarki Chrome, która ułatwia zgłaszanie uwag podczas wdrożeń oprogramowania. Robisz zrzut ekranu z adnotacjami albo nagrywasz screencast z komentarzem głosowym, a gotowy raport zapisuje się na Twoim dysku i jednym kliknięciem trafia do emaila. Wszystko zostaje na Twoim komputerze — wtyczka nie wysyła danych na żaden serwer.
 
@@ -36,6 +36,8 @@ Dalsza część tego rozdziału opisuje instalację ręczną — potrzebujesz je
 **Aktualizacja:** pobierz nowy zip, podmień zawartość folderu i kliknij ⟳ (Odśwież) przy wtyczce na `chrome://extensions`.
 
 ## 2. Pierwsza konfiguracja
+
+Zapisz adres formularza Jira i nazwy jego pól dla każdego projektu. W widoku Przygotuj zgłoszenie kopiuj oddzielnie podsumowanie, sprawdzony opis i wersję. Odpowiedzi na pytania projektu są częścią opisu. Zaznacz każdą odpowiedź ręcznie dla przypisanego pola. Brakujące i wymagane dane uzupełnij w portalu. Rozszerzenie nie wysyła zgłoszeń do Jira przez e-mail ani API.
 
 W ustawieniach projektu wybierz help desk i zapisz adres HTTPS formularza na tym urządzeniu. Otwórz JSON lub ZIP w czytniku, wyklucz wrażliwe pola, wybierz Przygotuj zgłoszenie i wskaż projekt. Sprawdź tekst i domenę. Kopiowanie zapisuje tekst w schowku. Otwarcie portalu nie wysyła raportu. Wklej treść i wyślij zgłoszenie ręcznie.
 

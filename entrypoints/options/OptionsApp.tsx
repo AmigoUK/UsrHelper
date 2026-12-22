@@ -529,7 +529,7 @@ export function OptionsApp() {
           {t(template.value === null ? 'options.template.tooLong' : 'options.template.hint')}
         </div>
 
-        <DeskSettings value={draft.desks?.[profile.id]} change={value => {
+        <DeskSettings questions={profile.questions} value={draft.desks?.[profile.id]} change={value => {
           const desks = { ...draft.desks };
           if (value) desks[profile.id] = value;
           else delete desks[profile.id];

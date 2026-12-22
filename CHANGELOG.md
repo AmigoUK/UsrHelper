@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.57.0] — 2026-12-22
+
+### Added
+- **Map reviewed values to Jira Service Management Cloud forms.** Save a Jira request form URL and the matching field names in each project. In Prepare ticket copy the summary, reviewed description and build separately. Project answers are part of the description. Select each answer manually for its mapped field. Complete missing or mandatory values in the portal. No Jira email or API submission is attempted.
+
 ## [0.56.0] — 2026-12-22
 
 ### Added
@@ -561,7 +566,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.56.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.57.0...HEAD
+[0.57.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.53.0...v0.54.0

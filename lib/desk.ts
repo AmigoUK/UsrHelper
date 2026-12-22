@@ -2,6 +2,7 @@ export const providers = { zendesk: 'Zendesk Support', jira: 'Jira Service Manag
 export interface Desk {
   provider: keyof typeof providers;
   url: string;
+  jira?: JiraMap;
 }
 export type Desks = Record<string, Desk>;
 
@@ -28,4 +29,12 @@ export async function storeDesks(previous: Desks, next: Desks) {
     }
     await chrome.storage.local.set({ desks: current });
   });
+}
+
+export const jiraSources = ['summary', 'description', 'build', 'q1', 'q2', 'q3'] as const;
+export type JiraSource = typeof jiraSources[number];
+export type JiraMap = Partial<Record<JiraSource, string>>;
+
+export function jiraTarget(mapping: JiraMap | undefined, key: JiraSource) {
+  return (mapping?.[key] ?? ({ summary: 'Summary', description: 'Description' } as JiraMap)[key] ?? '').trim();
 }
