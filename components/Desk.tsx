@@ -1,3 +1,5 @@
+import { FreshMail } from './FreshMail';
+import { mailbox } from '@/lib/desk';
 import { JiraFields, JiraMapping } from './JiraFields';
 import { useEffect, useState } from 'preact/hooks';
 import { useT } from '@/lib/i18n';
@@ -24,6 +26,11 @@ export function DeskSettings({ value, questions, change }: { value?: Desk; quest
         <input type="url" maxLength={500} placeholder="https://" value={value.url}
           onInput={e => change({ ...value, url: e.currentTarget.value.trim() })} />
       </label>
+      {value.provider === 'freshdesk' && <label>{t('fresh.address')}
+        <input type="email" value={value.email ?? ''} maxLength={254}
+          onInput={e => change({ ...value, email: e.currentTarget.value.trim() || undefined })} />
+        {value.email && !mailbox(value.email) && <span role="alert">{t('fresh.invalid')}</span>}
+      </label>}
       {value.provider === 'jira' && <JiraMapping mapping={value.jira} questions={questions} change={jira => change({ ...value, jira })} />}
       <p class="hint">{t('desk.local')}</p>
       {!portal(value.url) && <p role="alert">{t('desk.invalid')}</p>}
@@ -80,6 +87,8 @@ export function PrepareTicket({ report, body }: { report: ReportMetadata; body: 
       <p class="hint">{t('desk.notice')}</p>
       <button onClick={async () => tell(await copyText(subject + '\n\n' + body) ? 'reader.copied' : 'clipboard.error')}>{t('desk.copy')}</button>
       <button onClick={() => void chrome.tabs.create({ url: url.href })}>{t('desk.open')}</button>
+      {choice.desk.provider === 'freshdesk' && choice.desk.email && mailbox(choice.desk.email) &&
+        <FreshMail key={id} email={choice.desk.email} subject={subject} body={body} files={report.files} />}
       {choice.desk.provider === 'jira' && <JiraFields key={id} mapping={choice.desk.jira} summary={subject}
         description={body} build={report.fields?.build} />}
       {status && <p role="status">{t(status)}</p>}

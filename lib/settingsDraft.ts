@@ -7,8 +7,8 @@ export interface OptionsState {
   bubblePosition: BubblePosition;
 }
 
-function snapshot(state: OptionsState): string {
-  return JSON.stringify(state, (_, value) => {
+export function snapshot(state: unknown): string {
+  return JSON.stringify(state ?? null, (_, value) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
     return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
   });

@@ -17,3 +17,26 @@ it('keeps Jira mappings explicit and respects cleared defaults', () => {
   expect(jiraTarget({ build: ' Wersja ' }, 'build')).toBe('Wersja');
   expect(jiraTarget({}, 'q1')).toBe('');
 });
+
+import { freshMail } from '../lib/desk';
+
+it('hands a single mailbox the exact reviewed text or falls back without truncating', () => {
+  const to = 'support+qa@example.invalid';
+  const body = 'Łódź &cc=other@example.invalid';
+  const url = new URL(freshMail(to, 'QA & #2', body)!);
+  expect(url.pathname).toEqual(to);
+  expect(url.searchParams.get('body')).toEqual(body);
+  expect(url.searchParams.has('cc')).toBe(false);
+  expect(freshMail(to, 'QA', 'ą'.repeat(2000))).toBeUndefined();
+  expect(freshMail(to + ',x@qa.invalid', 'QA', body)).toBeUndefined();
+  expect(freshMail(to, 'QA\nCC: x@qa.invalid', body)).toBeUndefined();
+});
+
+import { snapshot } from '../lib/settingsDraft';
+
+it('ignores key order after Chrome serializes a project destination', () => {
+  const form = { provider: 'jira', url: 'https://qa.invalid', jira: { summary: 'S', build: 'B' } };
+  const stored = { jira: { build: 'B', summary: 'S' }, provider: 'jira', url: 'https://qa.invalid' };
+  expect(snapshot(form)).toBe(snapshot(stored));
+  expect(snapshot(form)).not.toBe(snapshot({ ...stored, url: 'https://other.invalid' }));
+});

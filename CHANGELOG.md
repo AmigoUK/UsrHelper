@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.58.0] — 2026-12-22
+
+### Added
+- **Prepare a Freshdesk support email.** Optionally save one Freshdesk support mailbox with the project portal. In the reader edit the subject, review the recipient and check files before opening your email app. Add files manually. Nothing is attached or sent automatically. Copy the full text if the draft is too long or no mail app opens. Record a ticket number only after confirmation.
+
 ## [0.57.0] — 2026-12-22
 
 ### Added
@@ -566,7 +571,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.57.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.58.0...HEAD
+[0.58.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.57.0...v0.58.0
 [0.57.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...v0.55.0

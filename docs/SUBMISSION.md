@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.57.0
+# Chrome Web Store update · UsrHelper 0.58.0
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.57.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.57.0/usrhelper-0.57.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.57.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.58.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.58.0/usrhelper-0.58.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.58.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,11 +15,13 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.57.0
+WHAT'S NEW IN 0.58.0
 
-Save a Jira request form URL and the matching field names in each project. In Prepare ticket copy the summary, reviewed description and build separately. Project answers are part of the description. Select each answer manually for its mapped field. Complete missing or mandatory values in the portal. No Jira email or API submission is attempted.
+Optionally save one Freshdesk support mailbox with the project portal. In the reader edit the subject, review the recipient and check files before opening your email app. Add files manually. Nothing is attached or sent automatically. Copy the full text if the draft is too long or no mail app opens. Record a ticket number only after confirmation.
 
 RECENT UPDATES
+
+• Save a Jira request form URL and the matching field names in each project. In Prepare ticket copy the summary, reviewed description and build separately. Project answers are part of the description. Select each answer manually for its mapped field. Complete missing or mandatory values in the portal. No Jira email or API submission is attempted.
 
 • In project settings select a help desk and save its HTTPS form address on this device. Open a saved JSON or ZIP in the reader, exclude sensitive fields, choose Prepare ticket and select the project. Review the text and host. Copying writes to your clipboard. Opening the portal visits that address without sending the report. Paste and submit manually.
 
@@ -54,7 +56,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.57.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.58.0/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper

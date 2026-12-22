@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.58.0 Freshdesk mailbox handoff
 - v0.59.0 Local ticket links and retest updates
 - v0.60.0 Conditional Zendesk requester API pilot
 - v0.61.0 Conditional Zendesk attachment pilot
@@ -47,6 +46,7 @@ See the [research and release criteria](ROADMAP.md) for the approved v0.56.0–v
 
 ## Shipped
 
+- **Prepare a Freshdesk support email** in v0.58.0.
 - **Map reviewed values to Jira Service Management Cloud forms** in v0.57.0.
 - **Prepare a ticket from a reviewed report** in v0.56.0.
 - **Add optional project questions to reports** in v0.55.0.

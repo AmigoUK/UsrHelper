@@ -1,5 +1,5 @@
 import { DeskSettings } from '@/components/Desk';
-import { portal, storeDesks, loadDesks } from '@/lib/desk';
+import { mailbox, portal, storeDesks, loadDesks } from '@/lib/desk';
 import { privacyKeys } from '@/lib/reportContext';
 import { fieldKeys } from '@/lib/reportFields';
 import { retentionDays } from '@/lib/captureRetention';
@@ -131,7 +131,8 @@ export function OptionsApp() {
 
   const save = async () => {
     const desks = Object.fromEntries(Object.entries(draft.desks ?? {}).filter(([id]) => settings.profiles.some(p => p.id === id)));
-    const invalid = Object.keys(desks).find(id => !portal(desks[id].url));
+    const invalid = Object.keys(desks).find(id => !portal(desks[id].url) ||
+      (desks[id].email && !mailbox(desks[id].email!)));
     if (invalid) { setTabId(invalid); return; }
     setOversized(false);
     setSaving(true);
