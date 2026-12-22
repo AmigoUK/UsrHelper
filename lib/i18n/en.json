@@ -1,4 +1,5 @@
 {
+  "review.coveredNote": "Covered notes are excluded from this export. Editable drafts retain their text.",
   "print.preview": "Print preview",
   "print.action": "Print or save as PDF",
   "print.back": "Back to report",

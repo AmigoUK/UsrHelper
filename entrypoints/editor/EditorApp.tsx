@@ -17,8 +17,8 @@ import { recipientFingerprint, resolveProfile, reporterFor } from '@/lib/profile
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Annotation, Point, Tool } from '@/lib/annotations/model';
 import { nextStepNumber } from '@/lib/annotations/model';
-import { collectNotes, NOTE_PAPER } from '@/lib/annotations/note';
-import { drawRedactions, notePlacement, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
+import { NOTE_PAPER } from '@/lib/annotations/note';
+import { drawRedactions, exportNotes, notePlacement, renderScene, stampTimestamp, textLayout } from '@/lib/annotations/render';
 import { DEFAULT_STYLE, readStyle } from '@/lib/annotations/style';
 import { AnnotationControls } from '@/components/AnnotationControls';
 import type { CaptureRecord } from '@/lib/captureStore';
@@ -95,6 +95,7 @@ function sheetBlob(sheet: Sheet) {
 }
 
 interface ScreenshotExport {
+  notesHidden: boolean;
   partial?: string;
   second?: Blob;
   base: string;
@@ -819,7 +820,7 @@ export function EditorApp() {
       consoleErrors: context.consoleErrors.map(error => omitDetails && error.source
         ? { ...error, source: omitUrlDetails(error.source) } : error),
       clickPath: context.clickPath,
-      notes: collectNotes(first().layers),
+      notes: [],
       files,
       extensionVersion: extensionVersion(),
     };
@@ -836,12 +837,17 @@ export function EditorApp() {
     if (other) {
       meta.images = sheets.map(s => ({ caption: s.caption,
         source: s.imported || record?.mode === 'import' ? 'import' : 'capture' }));
-      meta.notes = sheets.flatMap((s, i) => collectNotes(s.sheet.layers).map(note =>
-        ({ ...note, text: '[' + (i + 1) + '] ' + note.text })));
     }
+    let notesHidden = false;
+    meta.notes = sheets.flatMap(({ sheet }, i) => {
+      const ctx = sheet.bases[sheet.index].getContext('2d')!;
+      const notes = exportNotes(ctx, sheet.layers);
+      if (notes.length < sheet.layers.filter(a => a.kind === 'note').length) notesHidden = true;
+      return other ? notes.map(n => ({ ...n, text: '[' + (i + 1) + '] ' + n.text })) : notes;
+    });
     const image = await exportImage(sheets[0].sheet, sheets[0].imported);
     const extra = other ? await exportImage(sheets[1].sheet, sheets[1].imported) : undefined;
-    return { base, partial: partialNotice, ...image, second: extra?.blob, meta };
+    return { base, notesHidden, partial: partialNotice, ...image, second: extra?.blob, meta };
   }
 
   async function saveDraft(copy = false) {
@@ -1440,6 +1446,7 @@ function ExportPreview({ data, omit, change, onClose, children, saveZip }: {
     <dialog ref={dialog} class="export-preview" aria-labelledby="preview-title" onCancel={onClose}>
       <h2 id="preview-title">{t('editor.preview')}</h2>
       <p>{t('editor.previewHint')}</p>
+      {data.notesHidden && <p role="status">{t('review.coveredNote')}</p>}
       {data.partial && <p role="alert">{data.partial} {t('partial.region')}</p>}
       {archive ? <p role="status">{archive.names.join(' · ')} · {archive.blob.size.toLocaleString()} B</p>
         : <fieldset disabled={packing}><Review meta={data.meta} omit={omit} change={change} /></fieldset>}

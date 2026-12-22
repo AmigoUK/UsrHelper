@@ -74,7 +74,7 @@ Build & load: `npm run build` → `chrome://extensions` → Developer mode → *
 
 ## Regression checks for 0.45.1 through 0.50.0
 
-Use the [synthetic reproduction cases](ROADMAP.md#reproduction-notes) with disposable profiles and a trusted release ZIP. Record the actual build, browser, devices and results.
+Use the [synthetic reproduction cases](ROADMAP-v0.45-v0.50.md#reproduction-notes) with disposable profiles and a trusted release ZIP. Record the actual build, browser, devices and results.
 
 - Restore a draft from 0.45.0 and check the build field, then save and reopen the report as a ZIP.
 - A 1600 × 15000 screenshot must open. At 1600 × 15500 expect a pixel warning before downloading a ZIP. Save an oversized UTF-8 description as text and retry with a shorter description. Check that only the successful report enters history.
@@ -124,7 +124,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.50.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.50.1-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
@@ -182,7 +182,7 @@ The sharing suite compares two different synthetic originals with identical mask
 
 - [ ] Paste a synthetic masked PNG in two ticket editors and a chat client. Verify the attachment preview, dimensions and covered area in each. Record app names, versions and results. Use disposable test accounts because pasting may start an upload.
 - [ ] Check a tall screenshot at full size. Cancel the preview, move a mask and confirm a fresh preview reflects the change.
-- [ ] Confirm that a masked sticky note still appears in the JSON. Remove it before sharing if its text is sensitive.
+- [ ] Confirm that even partially redacted notes are omitted from JSON, email, Markdown and PDF. Undo the mask to restore the text.
 
 ## Annotation readability check
 

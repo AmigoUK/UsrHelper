@@ -7,11 +7,19 @@ sessions.
 
 ## Release queue
 
-All seven releases through v0.50.0 have shipped.
+Approved releases in order.
+
+- v0.50.2 Keep the local playback filename and player controls out of printouts
+- v0.51.0 Choose what to include when forwarding a report from the reader
+- v0.52.0 Find a report by affected build and see which filters apply
+- v0.53.0 Associate a saved report with a ticket number locally
+- v0.54.0 Record a retest against a newer build without overwriting the original
+- v0.55.0 Reuse project-specific questions in a guided report
 
 ## Under review
 
-- [Validation for the approved roadmap](ROADMAP.md).
+- [Validation of the current roadmap](ROADMAP.md).
+- [Validation for v0.45.1 through v0.50.0](ROADMAP-v0.45-v0.50.md).
 - [Validation for v0.40.1 through v0.45.0](ROADMAP-v0.40-v0.45.md).
 - [Pilot validation for v0.35.1 through v0.40.0](ROADMAP-v0.35-v0.40.md).
 - [Previous roadmap validation](ROADMAP-v0.30-v0.35.md) with reporters and recipients.
@@ -20,6 +28,7 @@ All seven releases through v0.50.0 have shipped.
 
 ## Shipped
 
+- **Exclude covered sticky notes from shared reports** in v0.50.1.
 - **Print a reviewed report or save it as PDF** in v0.50.0.
 - **Finish a report for completed recording clips** in v0.49.0.
 - **Annotate a paused video frame** in v0.48.0.

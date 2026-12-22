@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Exclude covered sticky notes from shared reports.
 - Print a reviewed report or save it as PDF.
 - Finish a report for completed recording clips.
 - Annotate a paused video frame.

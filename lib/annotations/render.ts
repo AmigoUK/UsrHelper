@@ -257,3 +257,18 @@ export function stampTimestamp(ctx: Ctx, width: number, height: number, text: st
   ctx.fillText(text, width - padding, height - padding * 0.8);
   ctx.restore();
 }
+
+/** Exclude the whole note even when only part of its paper is blacked out. */
+export function exportNotes(ctx: Ctx, layers: Annotation[]) {
+  const masks = layers.filter(a => a.kind === 'redact');
+  let index = 0;
+  return layers.flatMap(note => {
+    if (note.kind !== 'note') return [];
+    index++;
+    const { x, y, layout } = notePlacement(ctx, note);
+    const covered = masks.some(m => m.w > 0 && m.h > 0 &&
+      Math.floor(m.x) < x + layout.width && Math.ceil(m.x + m.w) > x &&
+      Math.floor(m.y) < y + layout.height && Math.ceil(m.y + m.h) > y);
+    return covered ? [] : [{ index, text: note.text }];
+  });
+}

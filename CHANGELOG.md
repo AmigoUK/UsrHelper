@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.50.1] — 2026-12-22
+
+### Fixed
+- **Exclude covered sticky notes from shared reports.** Solid redaction over any part of a sticky note omits its text from new exports. Undoing the mask restores it. Drafts keep the text. Mosaic, descriptions and older files still need separate review.
+
 ## [0.50.0] — 2026-12-21
 
 ### Added
@@ -521,7 +526,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.1...HEAD
+[0.50.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.0...v0.50.1
 [0.50.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.49.0...v0.50.0
 [0.49.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.48.0...v0.49.0
 [0.48.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.47.0...v0.48.0
