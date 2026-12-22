@@ -40,8 +40,12 @@ try {
   await project.selectOption('default');
   await page.locator('textarea').fill('Recovered details');
   const save = page.getByText('Save report JSON', { exact: true });
-  page.once('dialog', d => d.dismiss());
-  await save.click();
+  // The confirmation may follow an asynchronous file check. Finish cancelling
+  // before installing the handler that approves later attempts.
+  await Promise.all([
+    page.waitForEvent('dialog').then(dialog => dialog.dismiss()),
+    save.click(),
+  ]);
   assert.equal(await page.evaluate(async () => (await chrome.storage.local.get('history')).history), undefined);
   page.on('dialog', d => d.accept());
   await page.evaluate(async () => {

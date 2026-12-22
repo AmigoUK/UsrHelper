@@ -521,6 +521,18 @@ export function OptionsApp() {
         </div>
 
         <fieldset>
+          <legend>{t('questions.title')}</legend>
+          <p class="hint">{t('questions.hint')}</p>
+          {[0,1,2].map(i => <label key={i}>{t('questions.label')} {i+1}
+            <input type="text" maxLength={80} value={profile.questions?.[i] ?? ''}
+              onInput={event => {
+                const questions = Array.from({length:3}, (_, n) => profile.questions?.[n] ?? '');
+                questions[i] = event.currentTarget.value;
+                updateProfile(profile.id, { questions: questions.some(Boolean) ? questions : undefined });
+              }} />
+          </label>)}
+        </fieldset>
+        <fieldset>
           <legend>{t('field.title')}</legend>
           {fieldKeys.map(key => <label key={key}>
             <input type="checkbox" checked={profile.reportFields?.includes(key) ?? false}

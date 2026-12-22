@@ -1,5 +1,7 @@
 import { confirmAttachments } from '@/lib/limits';
 import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
+import { ProjectQuestions } from '@/components/ProjectQuestions';
+import { withAnswers, type Answer } from '@/lib/questions';
 import { exportDescription } from '@/lib/reportTemplate';
 import { checkedRecipient } from '@/lib/recipient';
 import { ReportFields } from '@/components/ReportFields';
@@ -74,6 +76,7 @@ export function RecorderApp() {
   }
   const [clipIndex, setClipIndex] = useState(1);
   const [paused, setPaused] = useState(false);
+  const [responses, setResponses] = useState<Answer[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
   const [description, setDescription] = useState('');
   const [savedJson, setSavedJson] = useState<SavedFile>();
@@ -616,7 +619,7 @@ export function RecorderApp() {
       moments: moments.length ? moments : undefined,
       fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
-      description: exportDescription(description, profile?.descriptionTemplate),
+      description: withAnswers(exportDescription(description, profile?.descriptionTemplate), profile?.id, profile?.questions, responses),
       capturedAt: startedAtRef.current,
       pageUrl: '',
       pageTitle: '',
@@ -630,10 +633,10 @@ export function RecorderApp() {
   }
 
   const [preview, setPreview] = useState<ReportMetadata>();
-  const revision = () => JSON.stringify([description, !!omit.reporter, moments, reportAnswers(profile?.reportFields, answers)]);
+  const revision = () => JSON.stringify([description, !!omit.reporter, moments, reportAnswers(profile?.reportFields, answers), responses]);
   const guard = useReportGuard((baseline) => !!profile && phase === 'done' &&
-    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', !!profile.privacy?.includes('reporter'), [], null])));
-  const metadata = preview && { ...preview, description: exportDescription(description, profile?.descriptionTemplate), fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
+    revision() !== (baseline ?? JSON.stringify([profile.descriptionTemplate || '', !!profile.privacy?.includes('reporter'), [], null, []])));
+  const metadata = preview && { ...preview, description: withAnswers(exportDescription(description, profile?.descriptionTemplate), profile?.id, profile?.questions, responses), fields: reportAnswers(profile?.reportFields, answers), moments: moments.length ? moments : undefined };
 
   const savingRef = useRef(false);
   const [savingReport, setSavingReport] = useState(false);
@@ -853,6 +856,7 @@ export function RecorderApp() {
             {t('editor.preview')}
           </button>)}
           {omit.reporter && <div class="hint">{t('review.exclude')} · {t('review.reporter')}</div>}
+          <ProjectQuestions profile={profile} answers={responses} change={setResponses} />
           <ReportFields fields={profile?.reportFields} answers={answers} change={setAnswers} />
           <ReportDescription value={description} template={profile?.descriptionTemplate}
             onChange={setDescription} />

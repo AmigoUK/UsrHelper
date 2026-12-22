@@ -8,7 +8,7 @@
     "anyDesk": "123 456 789"
   },
   "description": "Steps: Discount order #1043.\n\nExpected: £320 total.\n\nActual: −£320 total.",
-  "capturedAt": "2026-12-21T22:11:55.874Z",
+  "capturedAt": "2026-12-22T07:10:03.476Z",
   "pageUrl": "http://orders.acme.test:8124/",
   "pageTitle": "ACME Orders — Demo App",
   "environment": {
@@ -25,7 +25,7 @@
     {
       "message": "Uncaught TypeError: InvoiceService: total must not be negative (order 1043)",
       "source": "http://orders.acme.test:8124/:24",
-      "at": "2026-12-21T22:11:55.561Z"
+      "at": "2026-12-22T07:10:03.134Z"
     }
   ],
   "clickPath": [
@@ -35,7 +35,7 @@
       "scrollX": 0,
       "scrollY": 0,
       "button": "left",
-      "at": "2026-12-21T22:11:55.773Z"
+      "at": "2026-12-22T07:10:03.374Z"
     }
   ],
   "notes": [
@@ -45,7 +45,7 @@
     }
   ],
   "files": [
-    "UsrHelper/my-project/UsrHelper_2026-12-21_22-12-02.png"
+    "UsrHelper/my-project/UsrHelper_2026-12-22_07-10-12.png"
   ],
-  "extensionVersion": "0.50.0"
+  "extensionVersion": "0.55.0"
 }

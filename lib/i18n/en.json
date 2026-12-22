@@ -1,4 +1,9 @@
 {
+  "questions.title": "Optional project questions",
+  "questions.hint": "Labels sync with settings and stay out of profile files. Answers are included in the report description.",
+  "questions.label": "Question",
+  "questions.old": "Earlier answers in this draft are excluded from the report. Copy any you want to reuse.",
+  "questions.discard": "Remove answer",
   "retest.title": "Retest",
   "retest.result": "Outcome",
   "retest.original": "Original report",

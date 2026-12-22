@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.55.0] — 2026-12-22
+
+### Added
+- **Add optional project questions to reports.** Set up to three optional questions in project settings and save. Labels follow Chrome settings sync and stay out of shared profile files. Answers stay separate while you edit free text or guided sections. Only nonblank answers matching the current project, position and wording enter the description. Earlier answers remain visible in the local draft for manual reuse or removal.
+
 ## [0.54.0] — 2026-12-22
 
 ### Added
@@ -551,7 +556,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...HEAD
+[0.55.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.51.0...v0.52.0

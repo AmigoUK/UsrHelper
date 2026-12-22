@@ -7,9 +7,7 @@ sessions.
 
 ## Release queue
 
-Approved releases in order.
-
-- v0.55.0 Reuse project-specific questions in a guided report
+All seven releases through v0.55.0 have shipped.
 
 ## Requested after the current release sequence
 
@@ -36,6 +34,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Add optional project questions to reports** in v0.55.0.
 - **Compare a retest with its original report** in v0.54.0.
 - **Keep ticket references in local history** in v0.53.0.
 - **Find saved reports by affected build** in v0.52.0.

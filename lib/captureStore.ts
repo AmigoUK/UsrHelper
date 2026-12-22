@@ -18,6 +18,7 @@ export interface CaptureRecord {
     label?: string;
     edited?: number;
     revision?: string;
+    responses?: import('./questions').Answer[];
     fields?: import('./reportFields').Answers;
     pair?: { blob: Blob; layers: import('./annotations/model').Annotation[]; captions: string[]; reversed: boolean };
     layers: import('./annotations/model').Annotation[];

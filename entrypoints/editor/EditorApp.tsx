@@ -1,5 +1,7 @@
 import { confirmAttachments } from '@/lib/limits';
 import { checkedJSON, explainLimit, ReportLimit } from '@/lib/exportCheck';
+import { ProjectQuestions } from '@/components/ProjectQuestions';
+import { withAnswers, type Answer } from '@/lib/questions';
 import { exportDescription } from '@/lib/reportTemplate';
 import { ImagePair } from '@/components/ImagePair';
 import { packageReport, type ReportPackage } from '@/lib/package';
@@ -39,7 +41,7 @@ import type { ProjectProfile, ReportMetadata, Settings } from '@/lib/types';
 
 function projectContext(settings: Settings, project: ProjectProfile) {
   return JSON.stringify([reporterFor(settings.reporter, project)?.customerNo ?? '',
-    fieldKeys.filter(key => project.reportFields?.includes(key))]);
+    fieldKeys.filter(key => project.reportFields?.includes(key)), ...(project.questions ? [project.questions] : [])]);
 }
 
 const TOOLS: Tool[] = ['select', 'pen', 'rect', 'ellipse', 'arrow', 'text', 'note', 'step', 'redact', 'pixelate', 'crop'];
@@ -116,6 +118,7 @@ export function EditorApp() {
   const [tool, setTool] = useState<Tool>('pen');
   const [style, setStyle] = useState(DEFAULT_STYLE);
   const { color, width: size, font, outline } = style;
+  const [responses, setResponses] = useState<Answer[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
   const [description, setDescription] = useState('');
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -235,12 +238,12 @@ export function EditorApp() {
   }
   const revision = () => JSON.stringify([description, first().index, first().layers,
     other ? [second()!.index, second()!.layers, captions, reversed] : null, record?.mode,
-    omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced]);
+    omitDetails, !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, reportAnswers(profile?.reportFields, answers), replaced, responses]);
   const defaults = projectPrivacy(profile?.privacy, record?.frame ? { reporter: true } : {});
   const activePrivacy = privacyKeys.filter(key => key === 'details' ? omitDetails : omit[key]);
   const guard = useReportGuard((baseline) => !!record && (label.trim() !== (record.draft?.label ?? '') || !!cropRect || !!textAnchor.current ||
     revision() !== (baseline ?? JSON.stringify([record?.frame ? record.frame.caption : profile?.descriptionTemplate || '', 0, [], null, record?.mode,
-      defaults.omitDetails, !!defaults.omit.page, !!defaults.omit.errors, !!defaults.omit.clicks, !!defaults.omit.reporter, null, false]))));
+      defaults.omitDetails, !!defaults.omit.page, !!defaults.omit.errors, !!defaults.omit.clicks, !!defaults.omit.reporter, null, false, []]))));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -292,6 +295,7 @@ export function EditorApp() {
         setDescription(description);
         const restored = reportAnswers(p.reportFields, rec.draft.fields ?? {});
         setAnswers(rec.draft.fields ?? {});
+        setResponses(rec.draft.responses ?? []);
         const pair = rec.draft.pair;
         if (pair) {
           setOther(await loadSheet(pair.blob, pair.layers));
@@ -300,7 +304,7 @@ export function EditorApp() {
         }
         guard.saved.current = JSON.stringify([description, 0, layers,
           pair ? [0, pair.layers, pair.captions, pair.reversed] : null, rec.mode, omitDetails,
-          !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, restored, false]);
+          !!omit.page, !!omit.errors, !!omit.clicks, !!omit.reporter, restored, false, rec.draft.responses ?? []]);
         setRetention(rec.draft.until - Date.now() > 86400000 ? 7 : 1);
       }
       setRecord({ ...rec, ...filterReportContext(s, rec) });
@@ -812,7 +816,7 @@ export function EditorApp() {
       kind: 'screenshot',
       fields: reportAnswers(profile?.reportFields, answers),
       reporter: reporterFor(settings?.reporter, profile!),
-      description: [partialNotice, exportDescription(description, profile?.descriptionTemplate)].filter(Boolean).join('\n\n'),
+      description: [partialNotice, withAnswers(exportDescription(description, profile?.descriptionTemplate), profile?.id, profile?.questions, responses)].filter(Boolean).join('\n\n'),
       capturedAt: record!.mode === 'import' ? '' : record!.capturedAt,
       pageUrl: omitDetails ? omitUrlDetails(record!.pageUrl) : record!.pageUrl,
       pageTitle: record!.pageTitle,
@@ -859,7 +863,7 @@ export function EditorApp() {
       const blob = await sheetBlob(first());
       const pair = other ? { blob: await sheetBlob(second()!), layers: second()!.layers, captions, reversed } : undefined;
       const next = { ...record, id, profileId: profile.id, blob, draft: {
-        label: label.trim(), edited: Date.now(), revision: newId(), fields: reportAnswers(fieldKeys, answers),
+        label: label.trim(), edited: Date.now(), revision: newId(), responses, fields: reportAnswers(fieldKeys, answers),
         projectContext: projectContext(settings!, profile),
         until, description, omit, omitDetails, layers: structuredClone(first().layers), pair,
         fingerprint: await recipientFingerprint(profile),
@@ -1257,6 +1261,7 @@ export function EditorApp() {
         <div style="flex: 1; display: flex; flex-direction: column;">
           {fieldKeys.some(k => answers[k] && !profile?.reportFields?.includes(k)) &&
             <p class="hint">{t('draft.localAnswers')}</p>}
+          <ProjectQuestions profile={profile} answers={responses} change={next => { invalidateExport(); setResponses(next); }} />
           <ReportFields fields={profile?.reportFields} answers={answers} change={next => { invalidateExport(); setAnswers(next); }} />
           {partialNotice && <p role="alert">{partialNotice} {t('partial.region')}</p>}
           <ReportDescription value={description} template={profile?.descriptionTemplate}

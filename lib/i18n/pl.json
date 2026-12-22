@@ -1,4 +1,9 @@
 {
+  "questions.title": "Opcjonalne pytania projektu",
+  "questions.hint": "Pytania synchronizują się z ustawieniami i nie trafiają do pliku profilu. Odpowiedzi trafiają do opisu zgłoszenia.",
+  "questions.label": "Pytanie",
+  "questions.old": "Wcześniejsze odpowiedzi ze szkicu są pomijane w raporcie. Skopiuj te, które chcesz wykorzystać.",
+  "questions.discard": "Usuń odpowiedź",
   "retest.title": "Ponowny test",
   "retest.result": "Wynik",
   "retest.original": "Pierwotne zgłoszenie",
