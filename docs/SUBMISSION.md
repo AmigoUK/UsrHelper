@@ -1,4 +1,4 @@
-# Chrome Web Store update · UsrHelper 0.52.0
+# Chrome Web Store update · UsrHelper 0.53.0
 
 ## 1. Existing listing
 
@@ -6,7 +6,7 @@ Update the existing [UsrHelper item](https://chromewebstore.google.com/detail/us
 
 ## 2. Package
 
-Upload [usrhelper-0.52.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.52.0/usrhelper-0.52.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.52.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
+Upload [usrhelper-0.53.0-chrome.zip](https://github.com/AmigoUK/UsrHelper/releases/download/v0.53.0/usrhelper-0.53.0-chrome.zip) from the [GitHub release](https://github.com/AmigoUK/UsrHelper/releases/tag/v0.53.0). The same build is available locally in `.output/`. Leave the ZIP intact. It contains the [English and Polish changelog](../public/CHANGELOG.txt), also available from Settings. Do not upload either PDF or the separate text file as the extension package.
 
 The permissions are activeTab, tabs, downloads, storage and scripting, with host access to all URLs. The only web-accessible page is camera.html with a dynamic URL. The reports page is internal to the extension and does not replace Chrome history.
 
@@ -15,11 +15,13 @@ The permissions are activeTab, tabs, downloads, storage and scripting, with host
 Keep the name UsrHelper, the Developer Tools category and English listing. Check the summary against the manifest. Paste the English text between the fences into Description. The release notes are included at the top. If keeping a custom description, copy only the section above WHAT IT IS FOR.
 
 ```text
-WHAT'S NEW IN 0.52.0
+WHAT'S NEW IN 0.53.0
 
-The popup lists the five latest reports. Full history holds up to twenty. Search by affected build on new reports. Only the reviewed value is kept locally. Text, project, type and date filters work together. Check the result count or choose Clear filters to start again.
+In full history enter a ticket reference such as QA-217, then save it. Search by reference and filter by project. Clear and save to unlink. References stay on this device and disappear with their history entry. They never change emails or attachments.
 
 RECENT UPDATES
+
+• The popup lists the five latest reports. Full history holds up to twenty. Search by affected build on new reports. Only the reviewed value is kept locally. Text, project, type and date filters work together. Check the result count or choose Clear filters to start again.
 
 • In the reader, exclude the reporter, page, device and browser, notes or console errors. Inspect the summary before copying or printing. Original files, captions and image pixels remain unchanged. Opening another report resets the selection.
 
@@ -60,7 +62,7 @@ LOCAL STORAGE
 No account or automatic upload. Project settings can sync through your Chrome profile. Editable drafts stay on this device and retain the pixels underneath redactions. Share exported images instead of drafts. Search up to 20 local reports. Removing a history entry keeps your downloaded files.
 
 Release history
-https://github.com/AmigoUK/UsrHelper/blob/v0.52.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.53.0/CHANGELOG.md
 
 Source code
 https://github.com/AmigoUK/UsrHelper
@@ -76,7 +78,7 @@ https://github.com/AmigoUK/UsrHelper
 | Promotional video | `https://youtu.be/UESEtxdViBM` (unchanged; it predates the live camera bubble) |
 
 
-The five screenshots were regenerated from v0.52.0 with synthetic project data and simulated camera input. The promotional video is older.
+The five screenshots were regenerated from v0.53.0 with synthetic project data and simulated camera input. The promotional video is older.
 
 ## 4. Privacy and reviewer notes
 

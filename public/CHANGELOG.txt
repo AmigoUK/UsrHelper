@@ -1,10 +1,11 @@
-UsrHelper 0.52.0
+UsrHelper 0.53.0
 Release notes for Chrome Web Store · 22 December 2026
 
-WHAT'S NEW IN 0.52.0
-The popup lists the five latest reports. Full history holds up to twenty. Search by affected build on new reports. Only the reviewed value is kept locally. Text, project, type and date filters work together. Check the result count or choose Clear filters to start again.
+WHAT'S NEW IN 0.53.0
+In full history enter a ticket reference such as QA-217, then save it. Search by reference and filter by project. Clear and save to unlink. References stay on this device and disappear with their history entry. They never change emails or attachments.
 
 RECENT UPDATES
+0.52.0  The popup lists the five latest reports. Full history holds up to twenty. Search by affected build on new reports. Only the reviewed value is kept locally. Text, project, type and date filters work together. Check the result count or choose Clear filters to start again.
 0.51.0  In the reader, exclude the reporter, page, device and browser, notes or console errors. Inspect the summary before copying or printing. Original files, captions and image pixels remain unchanged. Opening another report resets the selection.
 0.50.2  Choose Print preview in the reader before printing. Direct printing outside preview shows instructions only, protecting the local clip filename, player controls and clipboard fallback.
 0.50.1  Solid redaction over any part of a sticky note omits its text from new exports. Undoing the mask restores it. Drafts keep the text. Mosaic, descriptions and older files still need separate review.
@@ -48,14 +49,15 @@ EARLIER HIGHLIGHTS SINCE 0.10.0
 0.11–0.12  Recording controls, countdown and camera improvements.
 
 Full changelog
-https://github.com/AmigoUK/UsrHelper/blob/v0.52.0/CHANGELOG.md
+https://github.com/AmigoUK/UsrHelper/blob/v0.53.0/CHANGELOG.md
 
 ──────────────────────────
 
-CO NOWEGO W 0.52.0
-Okno rozszerzenia pokazuje pięć ostatnich zgłoszeń, a pełna historia przechowuje do dwudziestu. Nowe zgłoszenia wyszukasz po wersji aplikacji zapisanej lokalnie po weryfikacji. Filtry tekstu, projektu, typu i daty działają łącznie. Sprawdź liczbę wyników lub wyczyść filtry.
+CO NOWEGO W 0.53.0
+W pełnej historii wpisz numer zgłoszenia, np. QA-217, i zapisz go. Wyszukaj numer i wybierz projekt. Aby usunąć powiązanie, wyczyść pole i zapisz. Numer pozostaje na urządzeniu do usunięcia wpisu. Nie zmienia wiadomości ani załączników.
 
 OSTATNIE ZMIANY
+0.52.0  Okno rozszerzenia pokazuje pięć ostatnich zgłoszeń, a pełna historia przechowuje do dwudziestu. Nowe zgłoszenia wyszukasz po wersji aplikacji zapisanej lokalnie po weryfikacji. Filtry tekstu, projektu, typu i daty działają łącznie. Sprawdź liczbę wyników lub wyczyść filtry.
 0.51.0  W czytniku możesz pominąć zgłaszającego, stronę, dane urządzenia i przeglądarki, karteczki lub błędy konsoli. Sprawdź podsumowanie przed skopiowaniem lub wydrukiem. Oryginał, podpisy i piksele pozostają bez zmian. Otwarcie kolejnego raportu resetuje wybór.
 0.50.2  Przed drukowaniem wybierz Podgląd wydruku w czytniku. Bezpośredni wydruk poza podglądem zawiera tylko instrukcję. Pomija lokalną nazwę klipu, przyciski odtwarzacza i pole kopiowania.
 0.50.1  Czarna maska na dowolnej części karteczki wyklucza jej treść z nowych eksportów. Cofnięcie maski przywraca tekst. Szkic go zachowuje. Osobno sprawdź mozaikę, opisy i starsze pliki.

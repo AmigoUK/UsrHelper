@@ -1,4 +1,8 @@
 {
+  "history.ticket": "Numer zgłoszenia",
+  "history.saveTicket": "Zapisz numer",
+  "history.conflict": "Nie udało się zapisać. Sprawdź aktualną historię i spróbuj ponownie.",
+  "history.revert": "Odrzuć zmianę",
   "history.results": "Wyniki",
   "forward.title": "Pomiń przy kopiowaniu i drukowaniu",
   "forward.hint": "Zmienia się tylko ten widok. Sprawdź osobno obrazy, podpisy i opisy. Ponowne otwarcie resetuje wybór.",

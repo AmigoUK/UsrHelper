@@ -119,6 +119,7 @@ export interface ReportMetadata {
 }
 
 export interface HistoryEntry {
+  ticket?: string;
   build?: string;
   recipientFingerprint?: string;
   profileId?: string;

@@ -6,9 +6,34 @@ import { useEffect, useState } from 'preact/hooks';
 import { translate, useT } from '@/lib/i18n';
 import { manualMail } from '@/lib/mailFallback';
 import { mailSummary, buildMailtoUrl } from '@/lib/mailto';
-import { loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
+import { saveTicket, loadHistory, loadSettings, removeHistoryEntry } from '@/lib/storage';
 
 import type { HistoryEntry, ProjectProfile } from '@/lib/types';
+
+function TicketReference({ entry }: { entry: HistoryEntry }) {
+  const { t } = useT();
+  const [draft, edit] = useState<{ previous?: string; text: string }>();
+  const [error, fail] = useState(false);
+  const [busy, pending] = useState(false);
+  return <div class="row" style="flex-wrap:wrap;margin-bottom:8px">
+    <label>{t('history.ticket')} <input maxLength={64} disabled={busy} value={draft?.text ?? entry.ticket ?? ''}
+      onInput={e => {
+        fail(false);
+        const text = e.currentTarget.value;
+        edit(text === (entry.ticket ?? '') ? undefined : { previous: draft ? draft.previous : entry.ticket, text });
+      }} /></label>
+    <button disabled={!draft || busy} onClick={async () => {
+      if (!draft) return;
+      pending(true);
+      const ok = await saveTicket(entry.id, draft.previous, draft.text).catch(() => false);
+      fail(!ok);
+      if (ok) edit(undefined);
+      pending(false);
+    }}>{t('history.saveTicket')}</button>
+    {error && <span role="alert">{t('history.conflict')}</span>}
+    {draft && <button disabled={busy} onClick={() => { edit(undefined); fail(false); }}>{t('history.revert')}</button>}
+  </div>;
+}
 
 async function compose(entry: HistoryEntry, original: ProjectProfile): Promise<void> {
   if (!await confirmAttachments(original, entry.files.map((path, i) => ({
@@ -87,7 +112,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
   const results = full ? history.filter(entry =>
     (!project || (profileOf(entry) ? 'id:' + entry.profileId : 'unknown') === project) &&
     (!kind || entry.kind === kind) && (!date || localDate(entry.createdAt) === date) &&
-    [entry.build, entry.pageTitle, entry.pageUrl, entry.description, ...entry.files].join(' ').toLowerCase()
+    [entry.ticket, profileOf(entry)?.name, entry.build, entry.pageTitle, entry.pageUrl, entry.description, ...entry.files].join(' ').toLowerCase()
       .includes(query.trim().toLowerCase())) : history.slice(0, 5);
 
   return (
@@ -144,6 +169,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
             <strong>{profileOf(entry)?.name ?? t('history.unknown')}</strong>
             {entry.build && <div>{t('field.build')}: {entry.build}</div>}
             <p>{entry.description}</p>
+            <TicketReference entry={entry} />
             <button onClick={async () => {
               if (window.confirm(t('history.confirm'))) await removeHistoryEntry(entry.id);
             }}>{t('history.remove')}</button>

@@ -1,4 +1,8 @@
 {
+  "history.ticket": "Ticket reference",
+  "history.saveTicket": "Save reference",
+  "history.conflict": "Could not save. Check the current history and try again.",
+  "history.revert": "Discard edit",
   "history.results": "Results",
   "forward.title": "Exclude from copy and print",
   "forward.hint": "Only this view changes. Check images, captions and free text separately. Reopening the report resets these choices.",

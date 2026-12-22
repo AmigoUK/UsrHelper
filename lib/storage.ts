@@ -77,6 +77,20 @@ export async function removeHistoryEntry(id: string): Promise<void> {
   });
 }
 
+export async function saveTicket(id: string, previous: string | undefined, value: string): Promise<boolean> {
+  const ticket = value.trim();
+  if (ticket.length > 64 || /[\x00-\x1f\x7f]/.test(ticket)) return false;
+  return navigator.locks.request('usrhelper-history', async () => {
+    const history = await loadHistory();
+    const entry = history.find(item => item.id === id);
+    if (!entry || entry.ticket !== previous) return false;
+    if (ticket) entry.ticket = ticket;
+    else delete entry.ticket;
+    await chrome.storage.local.set({ [HISTORY_KEY]: history });
+    return true;
+  });
+}
+
 export function newId(): string {
   return crypto.randomUUID();
 }

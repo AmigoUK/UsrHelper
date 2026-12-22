@@ -9,7 +9,6 @@ sessions.
 
 Approved releases in order.
 
-- v0.53.0 Associate a saved report with a ticket number locally
 - v0.54.0 Record a retest against a newer build without overwriting the original
 - v0.55.0 Reuse project-specific questions in a guided report
 
@@ -38,6 +37,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Keep ticket references in local history** in v0.53.0.
 - **Find saved reports by affected build** in v0.52.0.
 - **Choose which details to copy or print** in v0.51.0.
 - **Keep local playback details out of printouts** in v0.50.2.
