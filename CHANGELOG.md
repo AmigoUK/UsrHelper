@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.54.0] — 2026-12-22
+
+### Added
+- **Compare a retest with its original report.** Open Retest on the follow-up report. Choose an original from the same project, check both dates, builds and filenames, then save an outcome. Unlink to reverse the roles. Copy comparison includes the displayed details and outcome. Removing either report clears the link.
+
 ## [0.53.0] — 2026-12-22
 
 ### Added
@@ -546,7 +551,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.53.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.2...v0.51.0

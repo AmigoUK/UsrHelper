@@ -1,4 +1,5 @@
 import { retentionDays } from './captureRetention';
+import { canLink, outcomes, unlinkMissing, type Retest } from './retests';
 import type { HistoryEntry, ProjectProfile, Settings } from './types';
 
 const SETTINGS_KEY = 'settings';
@@ -66,14 +67,30 @@ export async function addHistoryEntry(entry: HistoryEntry): Promise<void> {
     const history = await loadHistory();
     if (history.some(item => item.id === entry.id)) return;
     history.unshift(entry);
-    await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, HISTORY_LIMIT) });
+    await chrome.storage.local.set({ [HISTORY_KEY]: unlinkMissing(history.slice(0, HISTORY_LIMIT)) });
   });
 }
 
 export async function removeHistoryEntry(id: string): Promise<void> {
   await navigator.locks.request('usrhelper-history', async () => {
     const history = await loadHistory();
-    await chrome.storage.local.set({ [HISTORY_KEY]: history.filter((e) => e.id !== id) });
+    await chrome.storage.local.set({ [HISTORY_KEY]: unlinkMissing(history.filter((e) => e.id !== id)) });
+  });
+}
+
+export async function saveRetest(id: string, previous?: Retest, next?: Retest): Promise<boolean> {
+  return navigator.locks.request('usrhelper-history', async () => {
+    const history = await loadHistory();
+    const entry = history.find(item => item.id === id);
+    if (!entry || entry.retest?.originalId !== previous?.originalId || entry.retest?.outcome !== previous?.outcome) return false;
+    if (next) {
+      const settings = await loadSettings();
+      if (!settings.profiles.some(p => p.id === entry.profileId) || !outcomes.includes(next.outcome) ||
+          !canLink(history, entry, next.originalId)) return false;
+      entry.retest = next;
+    } else delete entry.retest;
+    await chrome.storage.local.set({ [HISTORY_KEY]: history });
+    return true;
   });
 }
 

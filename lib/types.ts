@@ -120,6 +120,7 @@ export interface ReportMetadata {
 
 export interface HistoryEntry {
   ticket?: string;
+  retest?: import('./retests').Retest;
   build?: string;
   recipientFingerprint?: string;
   profileId?: string;

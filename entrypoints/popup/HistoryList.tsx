@@ -1,3 +1,4 @@
+import { RetestPanel } from './RetestPanel';
 import { confirmAttachments } from '@/lib/limits';
 import { checkedRecipient } from '@/lib/recipient';
 import { Attachments } from '@/components/Attachments';
@@ -170,6 +171,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
             {entry.build && <div>{t('field.build')}: {entry.build}</div>}
             <p>{entry.description}</p>
             <TicketReference entry={entry} />
+            {profileOf(entry) && <RetestPanel key={JSON.stringify(entry.retest) ?? 'new'} row={entry} rows={history} />}
             <button onClick={async () => {
               if (window.confirm(t('history.confirm'))) await removeHistoryEntry(entry.id);
             }}>{t('history.remove')}</button>
