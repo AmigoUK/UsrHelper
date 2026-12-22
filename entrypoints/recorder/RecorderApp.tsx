@@ -670,6 +670,7 @@ export function RecorderApp() {
         files: allFiles.map((f) => f.path),
         downloadIds: allFiles.map((f) => f.downloadId),
         description: meta.description,
+        build: meta.fields?.build,
         pageUrl: '',
         pageTitle: '',
       });

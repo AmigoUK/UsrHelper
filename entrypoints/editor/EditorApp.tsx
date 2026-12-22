@@ -972,6 +972,7 @@ export function EditorApp() {
           downloadIds: files.map((f) => f.downloadId),
           thumbnailDataUrl: thumbnail,
           description: meta.description,
+          build: meta.fields?.build,
           pageUrl: meta.pageUrl,
           pageTitle: meta.pageTitle,
         });

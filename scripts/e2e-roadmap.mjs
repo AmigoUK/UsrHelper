@@ -158,6 +158,7 @@ try {
   assert.equal(await other.evaluate(async () => (await chrome.storage.sync.get('settings')).settings.profiles[0].customerNo), 'During-save');
   console.log('PASS sync update while Save waits for settings lock');
   await options.evaluate(() => chrome.storage.local.set({ history: Array.from({ length: 20 }, (_, i) => ({
+    build: i === 19 ? 'BUILD-123abc' : undefined,
     id: String(i), kind: i % 2 ? 'screenshot' : 'screencast',
     profileId: i < 18 ? 'default' : i === 18 ? 'deleted' : undefined,
     createdAt: new Date(2026, 10, 20 - i, 12).toISOString(), pageTitle: 'Issue ' + i,
@@ -165,6 +166,11 @@ try {
   })) }));
   const history = await extensionPage('reports');
   const count = n => history.waitForFunction(n => document.querySelectorAll('.card').length === n, n);
+  await count(20);
+  await history.getByRole('searchbox').fill('build-123AbC');
+  await count(1);
+  await history.getByText('Results 1 / 20').waitFor();
+  await history.getByText('Clear filters').click();
   await count(20);
   await history.getByLabel('All projects').selectOption('unknown');
   await count(2);

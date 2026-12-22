@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.52.0] — 2026-12-22
+
+### Added
+- **Find saved reports by affected build.** The popup lists the five latest reports. Full history holds up to twenty. Search by affected build on new reports. Only the reviewed value is kept locally. Text, project, type and date filters work together. Check the result count or choose Clear filters to start again.
+
 ## [0.51.0] — 2026-12-22
 
 ### Added
@@ -536,7 +541,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.52.0...HEAD
+[0.52.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.2...v0.51.0
 [0.50.2]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.1...v0.50.2
 [0.50.1]: https://github.com/AmigoUK/UsrHelper/compare/v0.50.0...v0.50.1

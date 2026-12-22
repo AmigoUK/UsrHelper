@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Find saved reports by affected build.
 - Choose which details to copy or print.
 - Keep local playback details out of printouts.
 - Exclude covered sticky notes from shared reports.

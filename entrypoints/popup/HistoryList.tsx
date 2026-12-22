@@ -87,7 +87,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
   const results = full ? history.filter(entry =>
     (!project || (profileOf(entry) ? 'id:' + entry.profileId : 'unknown') === project) &&
     (!kind || entry.kind === kind) && (!date || localDate(entry.createdAt) === date) &&
-    [entry.pageTitle, entry.pageUrl, entry.description, ...entry.files].join(' ').toLowerCase()
+    [entry.build, entry.pageTitle, entry.pageUrl, entry.description, ...entry.files].join(' ').toLowerCase()
       .includes(query.trim().toLowerCase())) : history.slice(0, 5);
 
   return (
@@ -112,6 +112,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
           <option value="screencast">{t('mailto.subject.screencast')}</option>
         </select>
         <label>{t('history.date')} <input type="date" value={date} onInput={e => setDate(e.currentTarget.value)} /></label>
+        <span role="status">{t('history.results')} {results.length} / {history.length}</span>
         <button onClick={() => { setQuery(''); setKind(''); setDate(''); setProject(''); }}>{t('history.reset')}</button>
       </div>}
       {full && !!history.length && !results.length && <p>{t('history.empty')}</p>}
@@ -141,6 +142,7 @@ export function HistoryList({ full = false }: { full?: boolean }) {
           </div>
           {full && <div style="overflow-wrap:anywhere">
             <strong>{profileOf(entry)?.name ?? t('history.unknown')}</strong>
+            {entry.build && <div>{t('field.build')}: {entry.build}</div>}
             <p>{entry.description}</p>
             <button onClick={async () => {
               if (window.confirm(t('history.confirm'))) await removeHistoryEntry(entry.id);
