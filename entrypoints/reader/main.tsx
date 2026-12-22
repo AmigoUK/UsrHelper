@@ -44,7 +44,8 @@ function Reader() {
   return <main style="max-width:820px;margin:auto;padding:24px">
     {printing && report && body && <PrintReport report={report} body={body} images={images}
       close={() => { setPrinting(false); window.scrollTo(0, 0); }} />}
-    <div hidden={printing}>
+    {!printing && <div class="direct-print">{t('print.direct')}</div>}
+    <div class="reader-controls" hidden={printing}>
     <h1>{t('reader.open')}</h1>
     <p>{t('reader.hint')}</p>
     <input type="file" accept=".json,.zip,application/json,application/zip" aria-label={t('reader.open')}

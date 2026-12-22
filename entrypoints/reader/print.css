@@ -28,3 +28,10 @@
   .paper { max-width: 166mm; margin: 0 auto; padding: 0; }
   .paper figure { break-before: page; margin: 0; }
 }
+
+/* Browser printing must never serialize the media picker or local clip name. */
+.direct-print { display: none; }
+@media print {
+  .reader-controls { display: none !important; }
+  .direct-print { display: block; color: black; }
+}

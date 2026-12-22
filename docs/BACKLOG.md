@@ -9,12 +9,24 @@ sessions.
 
 Approved releases in order.
 
-- v0.50.2 Keep the local playback filename and player controls out of printouts
 - v0.51.0 Choose what to include when forwarding a report from the reader
 - v0.52.0 Find a report by affected build and see which filters apply
 - v0.53.0 Associate a saved report with a ticket number locally
 - v0.54.0 Record a retest against a newer build without overwriting the original
 - v0.55.0 Reuse project-specific questions in a guided report
+
+## Requested after the current release sequence
+
+### Send a reviewed report to Zendesk Support
+
+**Requested on 22 December 2026.** First connector candidate from a product, privacy and QA discussion. Schedule separately after v0.55.0. The current seven releases stay local. No live portal or customer account has been tested.
+
+- **Choice.** [Zendesk Requests API](https://developer.zendesk.com/api-reference/ticketing/tickets/ticket-requests/) is designed for requesters and lists the requests:write scope. [Jira Service Management](https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-request/) would also need service desks, request types and per-type field mapping. [Freshdesk](https://developers.freshdesk.com/api/) documents API key access. Start with one provider to keep setup and support manageable.
+- **Feasibility first.** On an authorized test tenant verify the ordinary requester role, required forms, [PKCE](https://developer.zendesk.com/documentation/authentication/oauth-pkce/), redirect handling and [global OAuth client approval](https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/set-up-a-global-oauth-client/) before public distribution. Never ship a client secret or collect an agent password. If direct authorization is unavailable, offer a reviewed text copy and open the portal. Label that path as manual submission.
+- **First delivery.** Opt in per project. Validate the HTTPS tenant and show the signed-in account, destination, editable subject and exact reviewed text. Send only on a separate explicit action. Do not send from imported profiles or on Save. Keep tokens out of profile files, sync, history and logs. Provide disconnect, retain offline export and review optional permissions and privacy disclosures before release.
+- **One request per attempt.** Lock duplicate clicks, retain local attempt state across restarts and save the returned ticket ID to the local reference field on confirmation. For an unknown outcome show how to check the portal and associate an existing ticket. Never retry creation automatically.
+- **Later attachments.** [Uploads can precede association with a request](https://developer.zendesk.com/documentation/ticketing/managing-tickets/adding-ticket-attachments-with-the-api/). Require a separate file selection and approval before any upload. Show final names, sizes, visibility and rendered content. Never send editable drafts. Retry only failed attachments on a confirmed ticket.
+- **Accept when** a synthetic test covers cancellation, tenant change, expired authorization, forbidden access, missing required fields, double click, offline restart, lost response and attachment failure. Verify exactly one ticket, no excluded notes or reporter data, and zero external requests before explicit connection or submission.
 
 ## Under review
 
@@ -28,6 +40,7 @@ Approved releases in order.
 
 ## Shipped
 
+- **Keep local playback details out of printouts** in v0.50.2.
 - **Exclude covered sticky notes from shared reports** in v0.50.1.
 - **Print a reviewed report or save it as PDF** in v0.50.0.
 - **Finish a report for completed recording clips** in v0.49.0.
