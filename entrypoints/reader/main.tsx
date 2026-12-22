@@ -1,3 +1,4 @@
+import { PrepareTicket } from '@/components/Desk';
 import { PrintReport } from './PrintReport';
 import { ClipPlayer } from '@/components/ClipPlayer';
 import { ImagePair } from '@/components/ImagePair';
@@ -94,6 +95,7 @@ function Reader() {
         }}>{t('print.preview')}</button>
         <button onClick={() => open()}>{t('reader.clear')}</button>
       </div>
+      {output && <PrepareTicket key={generation.current + JSON.stringify(omit)} report={output} body={body} />}
       {status === 'clipboard.error' && <textarea readOnly value={safeMarkdown(body)} />}
     </section>}
     {status && <p role="status">{t(status)}</p>}

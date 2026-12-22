@@ -1,3 +1,5 @@
+import { DeskSettings } from '@/components/Desk';
+import { portal, storeDesks, loadDesks } from '@/lib/desk';
 import { privacyKeys } from '@/lib/reportContext';
 import { fieldKeys } from '@/lib/reportFields';
 import { retentionDays } from '@/lib/captureRetention';
@@ -59,8 +61,8 @@ export function OptionsApp() {
     return () => window.removeEventListener('focus', refresh);
   }, []);
   useEffect(() => {
-    void Promise.all([loadSettings(), chrome.storage.local.get(BUBBLE_POSITION_KEY)]).then(([settings, local]) => {
-      const saved = { settings, bubblePosition: parsePosition(local[BUBBLE_POSITION_KEY]) };
+    void Promise.all([loadSettings(), chrome.storage.local.get(BUBBLE_POSITION_KEY), loadDesks()]).then(([settings, local, desks]) => {
+      const saved = { settings, desks, bubblePosition: parsePosition(local[BUBBLE_POSITION_KEY]) };
       setState({ saved, draft: saved });
       setTabId(settings.activeProfileId);
     });
@@ -128,6 +130,9 @@ export function OptionsApp() {
   const update = (settings: Settings) => edit({ settings });
 
   const save = async () => {
+    const desks = Object.fromEntries(Object.entries(draft.desks ?? {}).filter(([id]) => settings.profiles.some(p => p.id === id)));
+    const invalid = Object.keys(desks).find(id => !portal(desks[id].url));
+    if (invalid) { setTabId(invalid); return; }
     setOversized(false);
     setSaving(true);
     setSaveFailed(false);
@@ -153,6 +158,10 @@ export function OptionsApp() {
           void sendToBackground({ type: 'captures:cleanup' }).catch(console.error);
         }
         setState(current => current && ({ ...current, saved: { ...current.saved, settings } }));
+      }
+      if (isDirty(saved, { ...saved, desks })) {
+        await storeDesks(saved.desks ?? {}, desks);
+        setState(current => current && ({ saved: { ...current.saved, desks }, draft: { ...current.draft, desks } }));
       }
       // An unrelated edit must never move a bubble dragged on another page.
       if (positionChanged(saved, draft)) {
@@ -520,6 +529,12 @@ export function OptionsApp() {
           {t(template.value === null ? 'options.template.tooLong' : 'options.template.hint')}
         </div>
 
+        <DeskSettings value={draft.desks?.[profile.id]} change={value => {
+          const desks = { ...draft.desks };
+          if (value) desks[profile.id] = value;
+          else delete desks[profile.id];
+          edit({ desks });
+        }} />
         <fieldset>
           <legend>{t('questions.title')}</legend>
           <p class="hint">{t('questions.hint')}</p>

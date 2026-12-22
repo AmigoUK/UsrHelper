@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.56.0] — 2026-12-22
+
+### Added
+- **Prepare a ticket from a reviewed report.** In project settings select a help desk and save its HTTPS form address on this device. Open a saved JSON or ZIP in the reader, exclude sensitive fields, choose Prepare ticket and select the project. Review the text and host. Copying writes to your clipboard. Opening the portal visits that address without sending the report. Paste and submit manually.
+
 ## [0.55.0] — 2026-12-22
 
 ### Added
@@ -556,7 +561,8 @@ _Nothing yet._
 - i18n module with English (default) and Polish dictionaries.
 - Extension icons and base entrypoints (background, content script).
 
-[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...HEAD
+[Unreleased]: https://github.com/AmigoUK/UsrHelper/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/AmigoUK/UsrHelper/compare/v0.52.0...v0.53.0

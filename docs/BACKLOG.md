@@ -7,9 +7,23 @@ sessions.
 
 ## Release queue
 
-All seven releases through v0.55.0 have shipped.
+Approved releases in order.
 
-## Requested after the current release sequence
+- v0.57.0 Jira Cloud form mapping
+- v0.58.0 Freshdesk mailbox handoff
+- v0.59.0 Local ticket links and retest updates
+- v0.60.0 Conditional Zendesk requester API pilot
+- v0.61.0 Conditional Zendesk attachment pilot
+
+## Approved after v0.55.0
+
+See the [research and release criteria](ROADMAP.md) for the approved v0.56.0–v0.61.0 sequence. Direct delivery remains conditional.
+
+- **Jira Service Management Cloud** — open the configured request form, copy reviewed values by field and link the issue key to a local report. Check form requirements before offering email.
+- **Freshdesk** — prepare a reviewed message for a confirmed support mailbox or use the customer portal. Keep file selection explicit and record the ticket number after confirmation.
+- **Shared follow-up** — reopen the correct project ticket and prepare a retest update. Direct Jira and Freshdesk API delivery needs a separate authorization decision.
+
+## Requested connector
 
 ### Send a reviewed report to Zendesk Support
 
@@ -24,7 +38,7 @@ All seven releases through v0.55.0 have shipped.
 
 ## Under review
 
-- [Validation of the current roadmap](ROADMAP.md).
+- [Validation for v0.50.1 through v0.55.0](ROADMAP-v0.50-v0.55.md).
 - [Validation for v0.45.1 through v0.50.0](ROADMAP-v0.45-v0.50.md).
 - [Validation for v0.40.1 through v0.45.0](ROADMAP-v0.40-v0.45.md).
 - [Pilot validation for v0.35.1 through v0.40.0](ROADMAP-v0.35-v0.40.md).
@@ -34,6 +48,7 @@ All seven releases through v0.55.0 have shipped.
 
 ## Shipped
 
+- **Prepare a ticket from a reviewed report** in v0.56.0.
 - **Add optional project questions to reports** in v0.55.0.
 - **Compare a retest with its original report** in v0.54.0.
 - **Keep ticket references in local history** in v0.53.0.

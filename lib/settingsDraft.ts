@@ -2,6 +2,7 @@ import type { BubblePosition } from './bubblePosition';
 import type { Settings } from './types';
 
 export interface OptionsState {
+  desks?: import('./desk').Desks;
   settings: Settings;
   bubblePosition: BubblePosition;
 }

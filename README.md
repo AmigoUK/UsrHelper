@@ -23,6 +23,7 @@ One click, nothing to configure, no account to create. It works offline; if you 
 
 ## Features
 
+- Prepare a ticket from a reviewed report.
 - Add optional project questions to reports.
 - Compare a retest with its original report.
 - Keep ticket references in local history.

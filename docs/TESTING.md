@@ -92,7 +92,7 @@ The hidden recorder test disables focus emulation on Playwright’s own Chromium
 
 ## Regression checks for 0.50.1 through 0.55.0
 
-Use disposable profiles and the [synthetic cases](ROADMAP.md#release-scope-and-acceptance-tests). The following checks passed with Playwright Chromium and unpacked builds on 22 December 2026.
+Use disposable profiles and the [synthetic cases](ROADMAP-v0.50-v0.55.md#release-scope-and-acceptance-tests). The following checks passed with Playwright Chromium and unpacked builds on 22 December 2026.
 
 - Cover a sticky note with solid redaction. Verify the covered pixels and search the JSON, Markdown, PDF and history for the note text. Search for a separate affected build to verify a positive match.
 - Select a renamed WebM. Check browser PDF output before and after opening Print preview. Only the preview includes the report, using the supplied filename. Exclude all five categories on a screenshot report, check text and PDF, then reopen to reset.
@@ -137,7 +137,7 @@ To exercise a trusted released ZIP instead of rebuilding it, extract it into a f
 
 ```bash
 build=$(mktemp -d)
-unzip -q .output/usrhelper-0.55.0-chrome.zip -d "$build"
+unzip -q .output/usrhelper-0.56.0-chrome.zip -d "$build"
 USRHELPER_EXT="$build" npm run test:e2e
 USRHELPER_EXT="$build" npm run test:resilience
 ```
@@ -215,3 +215,7 @@ Regenerate the sample from the built extension with `xvfb-run -a node scripts/e2
 - [ ] Record with physical devices and unplug the microphone or camera mid-recording. Check playback, privacy lights and cleanup after Stop and after closing the recorder.
 - [ ] On a synthetic page with camera restrictions, check live-to-embedded transitions and playback after navigation. Inspect all clips after a long recording.
 - [ ] Record the OS, Chrome channel and version, extension version, language, reproduction steps, expected and actual outcome, and synthetic evidence. Never attach customer data.
+
+## Help desk handoff from 0.56.0
+
+With a disposable Chrome profile, configure one project in turn for [Freshdesk](https://support.freshdesk.com/support/tickets/new), [Zendesk](https://support.zendesk.com/hc/en-us/requests/new) and a [Jira Cloud form](https://codedoers.atlassian.net/servicedesk/customer/portal/1/group/1/create/1). These are public examples, never default destinations. Intercept tab creation and the clipboard before clicking. Block external traffic. Verify no write until Save, the exact host and path, no report content in the URL, omitted page title absent from copied text and a cleared selection after changing destination. This routing check passed with a synthetic report on 0.56.0. It does not exercise login, ticket submission or delivery.

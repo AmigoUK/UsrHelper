@@ -1,6 +1,6 @@
 # UsrHelper — User Guide
 
-> Extension version: 0.55.0 · [Wersja polska](USER_GUIDE.pl.md)
+> Extension version: 0.56.0 · [Wersja polska](USER_GUIDE.pl.md)
 
 **UsrHelper** is a Chrome extension that makes reporting issues during software deployments effortless. Take an annotated screenshot or record a screencast with voice narration — the finished report is saved on your disk and handed to email in one click. Everything stays on your machine; the extension sends no data to any server.
 
@@ -36,6 +36,8 @@ The rest of this section covers the manual install, which you only need if your 
 **Updating:** download the new zip, replace the folder contents, and click ⟳ (Reload) next to the extension on `chrome://extensions`.
 
 ## 2. First-time setup
+
+In project settings select a help desk and save its HTTPS form address on this device. Open a saved JSON or ZIP in the reader, exclude sensitive fields, choose Prepare ticket and select the project. Review the text and host. Copying writes to your clipboard. Opening the portal visits that address without sending the report. Paste and submit manually.
 
 Set up to three optional questions in project settings and save. Labels follow Chrome settings sync and stay out of shared profile files. Answers stay separate while you edit free text or guided sections. Only nonblank answers matching the current project, position and wording enter the description. Earlier answers remain visible in the local draft for manual reuse or removal.
 
